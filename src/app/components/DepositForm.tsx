@@ -1,4 +1,4 @@
-import React, { useEffect, useState  } from "react";
+import React, { useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { useNotification } from "@/context/NotificationProvider";
 import { useTranslation } from "react-i18next";
@@ -31,7 +31,7 @@ const DepositForm: React.FC = () => {
               type: await ccc.Script.fromKnownScript(
                 signer.client,
                 ccc.KnownScript.NervosDao,
-                "0x"
+                "0x",
               ),
             },
           ],
@@ -39,7 +39,7 @@ const DepositForm: React.FC = () => {
         });
         await tx.addCellDepsOfKnownScripts(
           signer.client,
-          ccc.KnownScript.NervosDao
+          ccc.KnownScript.NervosDao,
         );
 
         await tx.completeInputsByCapacity(signer);
@@ -47,8 +47,8 @@ const DepositForm: React.FC = () => {
         setTransactionFee(
           ccc.fixedPointToString(
             (await tx.getInputsCapacity(signer.client)) -
-            tx.getOutputsCapacity()
-          )
+              tx.getOutputsCapacity(),
+          ),
         );
       } catch {
         setTransactionFee("-");
@@ -74,7 +74,7 @@ const DepositForm: React.FC = () => {
             type: await ccc.Script.fromKnownScript(
               signer.client,
               ccc.KnownScript.NervosDao,
-              "0x"
+              "0x",
             ),
           },
         ],
@@ -82,14 +82,14 @@ const DepositForm: React.FC = () => {
       });
       await tx.addCellDepsOfKnownScripts(
         signer.client,
-        ccc.KnownScript.NervosDao
+        ccc.KnownScript.NervosDao,
       );
       if (tx.outputs[0].capacity > ccc.fixedPointFrom(amount)) {
         showNotification(
           "error",
           t("notifications.minimalDepositAmount", {
             amount: ccc.fixedPointToString(tx.outputs[0].capacity),
-          })
+          }),
         );
         return;
       }
@@ -99,16 +99,13 @@ const DepositForm: React.FC = () => {
       const txHash = await signer.sendTransaction(tx);
       progressId = showNotification(
         "progress",
-        t("notifications.pendingTransaction")
+        t("notifications.pendingTransaction"),
       );
       setDepositPending(true);
       await signer.client.waitTransaction(txHash);
       showNotification("success", t("notifications.committed"));
     } catch (error) {
-      showNotification(
-        "error",
-        formatError(error)
-      );
+      showNotification("error", formatError(error));
     } finally {
       if (progressId) removeNotification(progressId);
       setTransTbc(false);
@@ -148,7 +145,7 @@ const DepositForm: React.FC = () => {
           type: await ccc.Script.fromKnownScript(
             signer.client,
             ccc.KnownScript.NervosDao,
-            "0x"
+            "0x",
           ),
         },
       ],
@@ -156,7 +153,7 @@ const DepositForm: React.FC = () => {
     });
     await tx.addCellDepsOfKnownScripts(
       signer.client,
-      ccc.KnownScript.NervosDao
+      ccc.KnownScript.NervosDao,
     );
     await tx.completeInputsAll(signer);
     await tx.completeFeeChangeToOutput(signer, 0);
@@ -167,29 +164,34 @@ const DepositForm: React.FC = () => {
 
   return (
     <div className="bg-gray-800 rounded-lg p-6">
-
       <h2 className="text-2xl font-play font-bold mb-4">
         {t("depositForm.depositToNervosDAO")}
       </h2>
       <p className="text-gray-400 mb-2">{t("depositForm.availableCkb")}</p>
       <p className="text-3xl font-bold font-play mb-4">{balance} CKB</p>
 
-      <div className='relative flex items-center mb-4'>
-        <input className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-16"
+      <div className="relative flex items-center mb-4">
+        <input
+          className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-16"
           type="text"
           inputMode="decimal"
           onChange={handleAmountChange}
           value={amount}
-          placeholder={t("depositForm.enterAmount")} />
+          placeholder={t("depositForm.enterAmount")}
+        />
 
-        <span className="absolute right-0 p-3 flex items-center text-teal-500 cursor-pointer" onClick={handleMax}>
+        <span
+          className="absolute right-0 p-3 flex items-center text-teal-500 cursor-pointer"
+          onClick={handleMax}
+        >
           {t("common.max")}
         </span>
-
       </div>
-      {showMaxBalanceHint && <p className="text-gray-400 text-sm mb-4 -mt-3">
-        {t("depositForm.maxBalanceHint")}
-      </p>}
+      {showMaxBalanceHint && (
+        <p className="text-gray-400 text-sm mb-4 -mt-3">
+          {t("depositForm.maxBalanceHint")}
+        </p>
+      )}
 
       <div className="flex justify-between border-t border-white/20 pt-4">
         <span>{t("depositForm.transactionFee")}</span>
@@ -218,7 +220,6 @@ const DepositForm: React.FC = () => {
           t("depositForm.deposit")
         )}
       </button>
-
     </div>
   );
 };

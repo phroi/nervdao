@@ -6,7 +6,11 @@ import { ickb } from "@ickb/sdk";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { conversionFailureMessage, ickbStateOptions, resetClientCache } from "@/cores/ickb";
+import {
+  conversionFailureMessage,
+  ickbStateOptions,
+  resetClientCache,
+} from "@/cores/ickb";
 import { formatError } from "@/utils/errorUtils";
 
 const CONFIRMATION_WINDOW_MS = 60000;
@@ -17,18 +21,27 @@ interface IckbTransaction {
   /** A sent transaction neither committed nor rejected yet: it blocks every new send. */
   pendingHash: ccc.Hex | undefined;
   /** Builds from a fresh state read, signs, sends and watches one conversion; zero collects. */
-  convert: (direction: ickb.ConversionDirection, amount: bigint) => Promise<void>;
+  convert: (
+    direction: ickb.ConversionDirection,
+    amount: bigint,
+  ) => Promise<void>;
   /** Watches the pending hash for another window, without signing or sending again. */
   recheck: () => Promise<void>;
 }
 
-const IckbTransactionContext = createContext<IckbTransaction | undefined>(undefined);
+const IckbTransactionContext = createContext<IckbTransaction | undefined>(
+  undefined,
+);
 
 /**
  * The app's one iCKB transaction at a time. Session only: a reload starts with nothing
  * pending, and the next conversion is built from committed cells.
  */
-export function IckbTransactionProvider({ children }: { children: React.ReactNode }) {
+export function IckbTransactionProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const signer = ccc.useSigner();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
@@ -65,10 +78,18 @@ export function IckbTransactionProvider({ children }: { children: React.ReactNod
   };
 
   const watch = async (signer: ccc.Signer, txHash: ccc.Hex) => {
-    const progressId = showNotification("progress", t("ickbTx.waiting", { hash: txHash, seconds: CONFIRMATION_WINDOW_MS / 1000 }));
+    const progressId = showNotification(
+      "progress",
+      t("ickbTx.waiting", {
+        hash: txHash,
+        seconds: CONFIRMATION_WINDOW_MS / 1000,
+      }),
+    );
     let done: ickb.WaitTransactionResult;
     try {
-      done = await ickb.waitTransaction(signer.client, txHash, { timeout: CONFIRMATION_WINDOW_MS });
+      done = await ickb.waitTransaction(signer.client, txHash, {
+        timeout: CONFIRMATION_WINDOW_MS,
+      });
     } finally {
       removeNotification(progressId);
     }
@@ -79,11 +100,23 @@ export function IckbTransactionProvider({ children }: { children: React.ReactNod
       resetClientCache(signer.client);
       if (done.reason === "timed-out") {
         // It may still confirm: the hash stays pending and the form offers a recheck.
-        showNotification("warning", t("ickbTx.timedOut", { hash: txHash, seconds: CONFIRMATION_WINDOW_MS / 1000 }));
+        showNotification(
+          "warning",
+          t("ickbTx.timedOut", {
+            hash: txHash,
+            seconds: CONFIRMATION_WINDOW_MS / 1000,
+          }),
+        );
         return;
       }
       setPending(undefined);
-      showNotification("error", t("ickbTx.rejected", { hash: txHash, detail: done.detail ?? t("ickbTx.noDetail") }));
+      showNotification(
+        "error",
+        t("ickbTx.rejected", {
+          hash: txHash,
+          detail: done.detail ?? t("ickbTx.noDetail"),
+        }),
+      );
     }
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["ickbState"] }),
@@ -103,14 +136,25 @@ export function IckbTransactionProvider({ children }: { children: React.ReactNod
         showNotification("info", t("ickbTx.nothingToCollect"));
         return;
       }
-      const built = await ickb.buildConversionTransaction(signer, state, direction, amount);
+      const built = await ickb.buildConversionTransaction(
+        signer,
+        state,
+        direction,
+        amount,
+      );
       if (!built.ok) {
-        showNotification("error", conversionFailureMessage(t, built, direction));
+        showNotification(
+          "error",
+          conversionFailureMessage(t, built, direction),
+        );
         return;
       }
       const sent = await ickb.signAndSendTransaction(signer, built);
       if (!sent.ok && sent.reason === "not-signed") {
-        showNotification("info", t("ickbTx.notSigned", { error: formatError(sent.cause) }));
+        showNotification(
+          "info",
+          t("ickbTx.notSigned", { error: formatError(sent.cause) }),
+        );
         return;
       }
       if (!sent.ok && sent.reason === "expired") {
@@ -122,7 +166,10 @@ export function IckbTransactionProvider({ children }: { children: React.ReactNod
       // watched and never sent again; a resend could not tell what became of the first.
       setPending(sent.txHash);
       if (!sent.ok) {
-        showNotification("warning", t("ickbTx.maybeSent", { hash: sent.txHash }));
+        showNotification(
+          "warning",
+          t("ickbTx.maybeSent", { hash: sent.txHash }),
+        );
       }
       await watch(signer, sent.txHash);
     });
@@ -135,7 +182,9 @@ export function IckbTransactionProvider({ children }: { children: React.ReactNod
     });
 
   return (
-    <IckbTransactionContext.Provider value={{ isBusy, pendingHash, convert, recheck }}>
+    <IckbTransactionContext.Provider
+      value={{ isBusy, pendingHash, convert, recheck }}
+    >
       {children}
     </IckbTransactionContext.Provider>
   );
@@ -144,7 +193,9 @@ export function IckbTransactionProvider({ children }: { children: React.ReactNod
 export function useIckbTransaction(): IckbTransaction {
   const context = useContext(IckbTransactionContext);
   if (context === undefined) {
-    throw new Error("useIckbTransaction must be used within an IckbTransactionProvider");
+    throw new Error(
+      "useIckbTransaction must be used within an IckbTransactionProvider",
+    );
   }
   return context;
 }

@@ -72,7 +72,10 @@ export function resetClientCache(client: ccc.Client): void {
   client.cache = newClientCache();
 }
 
-export type ConversionFailure = Extract<ickb.ConversionTransactionResult, { ok: false }>;
+export type ConversionFailure = Extract<
+  ickb.ConversionTransactionResult,
+  { ok: false }
+>;
 
 /** What a build that returned a failure value tells the user. */
 export function conversionFailureMessage(

@@ -25,7 +25,7 @@ interface DaoWithdrawDetailModalProps {
         bigint,
         ccc.ClientTransactionResponse,
         ccc.ClientBlockHeader,
-        [ccc.ClientTransactionResponse | undefined, ccc.ClientBlockHeader]
+        [ccc.ClientTransactionResponse | undefined, ccc.ClientBlockHeader],
       ]
     | undefined;
 }
@@ -63,8 +63,8 @@ export function DaoWithdrawDetailModal({
       setTransactionFee(
         ccc.fixedPointToString(
           (await transaction.getInputsCapacity(signer.client)) -
-            transaction.getOutputsCapacity()
-        )
+            transaction.getOutputsCapacity(),
+        ),
       );
     })();
     const hash = transaction.hash();
@@ -109,7 +109,9 @@ export function DaoWithdrawDetailModal({
             since: {
               relative: "absolute",
               metric: "epoch",
-              value: ccc.epochToHex(getClaimEpoch(depositHeader, withdrawHeader)),
+              value: ccc.epochToHex(
+                getClaimEpoch(depositHeader, withdrawHeader),
+              ),
             },
           },
         ],
@@ -126,7 +128,7 @@ export function DaoWithdrawDetailModal({
       });
       await tx.addCellDepsOfKnownScripts(
         signer.client,
-        ccc.KnownScript.NervosDao
+        ccc.KnownScript.NervosDao,
       );
 
       await tx.completeInputsByCapacity(signer);
@@ -134,16 +136,16 @@ export function DaoWithdrawDetailModal({
       const result = await signer.sendTransaction(tx);
       progressId = showNotification(
         "progress",
-        t("notifications.pendingTransaction")
+        t("notifications.pendingTransaction"),
       );
       setIsPending(true);
       await signer.client.waitTransaction(result);
-      showNotification("success", t("notifications.withdrawSuccess", { hash: result }));
-    } catch (error) {
       showNotification(
-        "error",
-        formatError(error)
+        "success",
+        t("notifications.withdrawSuccess", { hash: result }),
       );
+    } catch (error) {
+      showNotification("error", formatError(error));
     } finally {
       if (progressId) removeNotification(progressId);
       setIsSubmitting(false);
@@ -184,7 +186,9 @@ export function DaoWithdrawDetailModal({
           <img src="./svg/close.svg" alt="Close" width={18} height={18} />
         </button>
 
-        <h2 className="text-xl font-bold font-play mb-4">{t("daoWithdrawModal.redemption")}</h2>
+        <h2 className="text-xl font-bold font-play mb-4">
+          {t("daoWithdrawModal.redemption")}
+        </h2>
 
         <div className="flex justify-center items-center mb-4">
           <div className="bg-purple-600 rounded-full p-3">
@@ -218,26 +222,34 @@ export function DaoWithdrawDetailModal({
 
         <div className="space-y-2 mb-4">
           <div className="flex justify-between">
-            <span className="text-gray-400">{t("daoWithdrawModal.transactionHash")}</span>
+            <span className="text-gray-400">
+              {t("daoWithdrawModal.transactionHash")}
+            </span>
             <span>{truncateString(txHash, 6, 4)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-400">{t("daoWithdrawModal.depositedDate")}</span>
+            <span className="text-gray-400">
+              {t("daoWithdrawModal.depositedDate")}
+            </span>
             <span>{createTime}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-400">{t("daoWithdrawModal.redeemedDate")}</span>
+            <span className="text-gray-400">
+              {t("daoWithdrawModal.redeemedDate")}
+            </span>
             <span>{withdrawTime}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-400">
-              {remainingDays >= 0 ? t("daoWithdrawModal.settleDate") : t("daoWithdrawModal.settledDate")}
+              {remainingDays >= 0
+                ? t("daoWithdrawModal.settleDate")
+                : t("daoWithdrawModal.settledDate")}
             </span>
             <span>
               {!tip
                 ? "-"
                 : new Date(
-                    Number(tip.timestamp) + remainingDays * 24 * 60 * 60 * 1000
+                    Number(tip.timestamp) + remainingDays * 24 * 60 * 60 * 1000,
                   ).toLocaleString()}
             </span>
           </div>
@@ -245,7 +257,9 @@ export function DaoWithdrawDetailModal({
 
         <div className="space-y-2 mb-4">
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">{t("daoWithdrawModal.status")}</span>
+            <span className="text-gray-400">
+              {t("daoWithdrawModal.status")}
+            </span>
             {infos?.[1].status === "committed" ? (
               remainingDays >= 0 ? (
                 <span className="bg-purple-900 text-purple-400 px-2 py-0.5 rounded text-xs flex items-center">
@@ -264,10 +278,14 @@ export function DaoWithdrawDetailModal({
           </div>
           <div className="flex justify-between">
             <span className="text-gray-400">{t("daoWithdrawModal.cycle")}</span>
-            <span>{t("daoWithdrawModal.cycleNum", { num: Math.ceil(cycle) })}</span>
+            <span>
+              {t("daoWithdrawModal.cycleNum", { num: Math.ceil(cycle) })}
+            </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">{t("daoWithdrawModal.settlementPeriod")}</span>
+            <span className="text-gray-400">
+              {t("daoWithdrawModal.settlementPeriod")}
+            </span>
             <div className="flex items-center gap-2">
               {remainingDays >= 0 ? (
                 <>
@@ -278,7 +296,11 @@ export function DaoWithdrawDetailModal({
                     strokeWidth={2}
                     progressColor="#8C76FF"
                   />
-                  <span>{t("daoWithdrawModal.daysRemaining", { num: Math.ceil(remainingDays) })}</span>
+                  <span>
+                    {t("daoWithdrawModal.daysRemaining", {
+                      num: Math.ceil(remainingDays),
+                    })}
+                  </span>
                 </>
               ) : (
                 t("daoWithdrawModal.ended")

@@ -16,7 +16,7 @@ interface DaoDetailModalProps {
         bigint,
         ccc.ClientTransactionResponse,
         ccc.ClientBlockHeader,
-        [ccc.ClientTransactionResponse | undefined, ccc.ClientBlockHeader]
+        [ccc.ClientTransactionResponse | undefined, ccc.ClientBlockHeader],
       ]
     | undefined;
   amount: string;
@@ -75,23 +75,23 @@ export function DaoDepositDetailModal({
       });
       await tx.addCellDepsOfKnownScripts(
         signer.client,
-        ccc.KnownScript.NervosDao
+        ccc.KnownScript.NervosDao,
       );
       await tx.completeInputsByCapacity(signer);
       await tx.completeFeeBy(signer);
       const result = await signer.sendTransaction(tx);
       progressId = showNotification(
         "progress",
-        t("notifications.pendingTransaction")
+        t("notifications.pendingTransaction"),
       );
       setIsPending(true);
       await signer.client.waitTransaction(result);
-      showNotification("success", t("notifications.redeemSuccess", { hash: result }));
-    } catch (error) {
       showNotification(
-        "error",
-        formatError(error)
+        "success",
+        t("notifications.redeemSuccess", { hash: result }),
       );
+    } catch (error) {
+      showNotification("error", formatError(error));
     } finally {
       if (progressId) removeNotification(progressId);
       setIsSubmitting(false);
@@ -107,8 +107,8 @@ export function DaoDepositDetailModal({
       setTransactionFee(
         ccc.fixedPointToString(
           (await transaction.getInputsCapacity(signer.client)) -
-            transaction.getOutputsCapacity()
-        )
+            transaction.getOutputsCapacity(),
+        ),
       );
       setIsLoading(false);
     })();
@@ -145,7 +145,9 @@ export function DaoDepositDetailModal({
           <img src="./svg/close.svg" alt="Close" width={18} height={18} />
         </button>
 
-        <h2 className="text-2xl font-bold mb-4 font-play">{t("daoDepositModal.deposit")}</h2>
+        <h2 className="text-2xl font-bold mb-4 font-play">
+          {t("daoDepositModal.deposit")}
+        </h2>
 
         <div className="flex flex-col items-center mb-4">
           <div className="bg-cyan-500 rounded-full p-2 mb-2">
@@ -175,11 +177,15 @@ export function DaoDepositDetailModal({
 
         <div className="mb-4">
           <div className="flex justify-between mb-2 font-work-sans">
-            <span className="text-gray-400">{t("daoDepositModal.transactionHash")}</span>
+            <span className="text-gray-400">
+              {t("daoDepositModal.transactionHash")}
+            </span>
             <span>{truncateString(txHash, 6, 4)} </span>
           </div>
           <div className="flex justify-between mb-2">
-            <span className="text-gray-400">{t("daoDepositModal.depositedDate")}</span>
+            <span className="text-gray-400">
+              {t("daoDepositModal.depositedDate")}
+            </span>
             <span> {createTime} </span>
           </div>
           <div className="flex justify-between mb-2">
@@ -198,11 +204,17 @@ export function DaoDepositDetailModal({
 
         <div className="border-t border-gray-700 pt-4 mb-4">
           <div className="flex justify-between mb-2">
-            <span className="text-gray-400">{t("daoDepositModal.currentCycle")}</span>
-            <span>{t("daoDepositModal.cycleNum", { num: Math.ceil(cycle) })}</span>
+            <span className="text-gray-400">
+              {t("daoDepositModal.currentCycle")}
+            </span>
+            <span>
+              {t("daoDepositModal.cycleNum", { num: Math.ceil(cycle) })}
+            </span>
           </div>
           <div className="flex justify-between mb-2">
-            <span className="text-gray-400">{t("daoDepositModal.timeRemaining")}</span>
+            <span className="text-gray-400">
+              {t("daoDepositModal.timeRemaining")}
+            </span>
             <span className="flex items-center gap-2">
               <CircularProgress
                 percentage={(3000 - remainingDays * 100) / 30}
@@ -215,7 +227,9 @@ export function DaoDepositDetailModal({
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-400">{t("daoDepositModal.estimatedCompensation")}</span>
+            <span className="text-gray-400">
+              {t("daoDepositModal.estimatedCompensation")}
+            </span>
             <span>{profit} CKB</span>
           </div>
         </div>
