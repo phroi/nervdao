@@ -13,6 +13,17 @@ export default defineConfig([
       "@typescript-eslint/prefer-namespace-keyword": "off",
       "react-hooks/refs": "off",
       "react-hooks/set-state-in-effect": "off",
+      // ES2023 is the floor: Safari 16.4 to 17.3 lack Promise.withResolvers, and a send
+      // that throws after going out leaves its hash pending.
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "Promise",
+          property: "withResolvers",
+          message:
+            "ES2024; use new Promise so Safari 16.4 to 17.3 keeps working.",
+        },
+      ],
     },
   },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
