@@ -63,7 +63,8 @@ export function l1StateOptions(isFrozen: boolean) {
         refetchOnMount: true,
         refetchIntervalInBackground: false,
         // staleTime: 10000,
-        queryKey: ["l1State"],
+        // Keyed by account: the query cache is app-wide and outlives a wallet switch.
+        queryKey: ["l1State", walletConfig.address],
         queryFn: async () => {
             try {
                 return await getL1State(walletConfig);
