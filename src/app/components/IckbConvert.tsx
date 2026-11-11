@@ -43,13 +43,13 @@ const IckbConvert: React.FC<{ state: ickb.State; direction: ickb.ConversionDirec
     const amount = amountOf(text);
     const settled = amountOf(settledText);
     // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
-    const rate = ickb.quoteConversion(direction, state.exchangeRatio, ONE);
-    const quote = ickb.quoteConversion(direction, state.exchangeRatio, amount);
+    const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
+    const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
 
     const preview = useQuery({
         queryKey: ["ickbPreview", identityKey(signer), identityKey(state), direction, String(settled)],
         queryFn: signer && settled > BigInt(0)
-            ? () => ickb.buildConversionTransaction({ state, signer, direction, amount: settled })
+            ? () => ickb.buildConversionTransaction(signer, state, direction, settled)
             : skipToken,
         // A send builds again from a fresh read; meanwhile the preview stays as it was.
         enabled: !isBusy && !pendingHash,

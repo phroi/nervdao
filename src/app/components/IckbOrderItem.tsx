@@ -9,7 +9,7 @@ export function IckbOrderItem({ order, state }: { order: ickb.OrderGroup; state:
     const isCkb2Udt = order.order.data.info.isCkb2Udt();
     // What the order offered when minted: its origin, since every fill replaces the order cell.
     const offered = isCkb2Udt ? order.origin.ckbUnoccupied : order.origin.udtValue;
-    const { createdAt, readyAt } = ickb.datesOf(order, state);
+    const { createdAt, readyAt } = ickb.datesOf(state, order);
     const isReady = readyAt <= state.tip.timestamp;
 
     return (

@@ -7,7 +7,7 @@ import { formatBalance } from "@/utils/stringUtils";
 
 export function IckbMaturityItems({ group, state }: { group: ickb.WithdrawalGroup; state: ickb.State }) {
     const { t } = useTranslation();
-    const { createdAt, readyAt } = ickb.datesOf(group, state);
+    const { createdAt, readyAt } = ickb.datesOf(state, group);
     return (
         <div className="flex items-center justify-between py-2 ">
             <div className="flex items-center">

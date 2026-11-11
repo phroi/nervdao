@@ -8,7 +8,7 @@ import { formatBalance } from "@/utils/stringUtils";
 /** A receipt is ready from its deposit block: the next transaction turns it into iCKB. */
 export function IckbRecepitsItems({ receipt, state }: { receipt: ickb.ReceiptCell; state: ickb.State }) {
     const { t } = useTranslation();
-    const { createdAt } = ickb.datesOf(receipt, state);
+    const { createdAt } = ickb.datesOf(state, receipt);
     return (
         <div className="flex items-center justify-between py-2 ">
             <div className="flex items-center">

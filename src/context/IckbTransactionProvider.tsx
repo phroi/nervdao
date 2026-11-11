@@ -103,7 +103,7 @@ export function IckbTransactionProvider({ children }: { children: React.ReactNod
         showNotification("info", t("ickbTx.nothingToCollect"));
         return;
       }
-      const built = await ickb.buildConversionTransaction({ state, signer, direction, amount });
+      const built = await ickb.buildConversionTransaction(signer, state, direction, amount);
       if (!built.ok) {
         showNotification("error", conversionFailureMessage(t, built, direction));
         return;
