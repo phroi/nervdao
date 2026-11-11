@@ -12,7 +12,7 @@ const IckbHistoryOrders: React.FC = () => {
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
     const key = identityKey(signer);
-    const { data } = useQuery({
+    const { data, isError } = useQuery({
         queryKey: ["ickbHistory", key, limit],
         queryFn: signer ? () => readHistoryPage(signer, limit) : skipToken,
         refetchInterval: 30000,
@@ -58,7 +58,7 @@ const IckbHistoryOrders: React.FC = () => {
                         </button>
                     ) : undefined}</>
                     : <div className={`flex flex-grow items-center justify-center bg-gray-800 rounded-lg p-4`}>
-                        <p className="text-gray-400">{t("ickbHistoryOrders.noRecentTransactions")}</p>
+                        <p className="text-gray-400">{t(isError ? "ickbForm.stateError" : "ickbHistoryOrders.noRecentTransactions")}</p>
                     </div>}
             </div>
         </>

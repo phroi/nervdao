@@ -17,7 +17,7 @@ const DashboardProfile: React.FC<{
   const [balance, setBalance] = useState<string>("");
   const [address, setAddress] = useState<string>("");
   // The shared iCKB state read also carries the DAO rate, so the dashboard samples no headers itself.
-  const { data: ickbState } = useIckbState();
+  const { data: ickbState, isError: ickbStateError } = useIckbState();
   const apy = ickbState ? `~${ickbState.apyPercent.toFixed(2)}%` : "-";
   const [isLoadingBalance, setIsLoadingBalance] = useState(true);
   const {
@@ -190,6 +190,9 @@ const DashboardProfile: React.FC<{
               {ickbState ? ccc.fixedPointToString(ickbState.ickbNative) : "-"} iCKB
             </span>
           </div>
+          {ickbStateError && !ickbState && (
+            <p className="font-work-sans text-sm text-gray-400 mt-1">{t("ickbForm.stateError")}</p>
+          )}
           {ickbState?.hasCollectable && (
             <p className="font-work-sans text-sm text-cyan-400 mt-1">
               {t("dashboardProfile.ickbCollectable")}
