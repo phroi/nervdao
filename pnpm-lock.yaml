@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@joyid/ckb@1.1.4':
+    hash: d19be4b61698e780a6eb914cf2d654b06b0f8ef49c5e78dc7c68475063355424
+    path: patches/@joyid__ckb@1.1.4.patch
+
 importers:
 
   .:
@@ -3823,7 +3828,7 @@ snapshots:
 
   '@ckb-ccc/core@1.23.0(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
-      '@joyid/ckb': 1.1.4(typescript@6.0.3)(zod@4.6.7)
+      '@joyid/ckb': 1.1.4(patch_hash=d19be4b61698e780a6eb914cf2d654b06b0f8ef49c5e78dc7c68475063355424)(typescript@6.0.3)(zod@4.6.7)
       '@noble/ciphers': 2.4.0
       '@noble/curves': 2.4.0
       '@noble/hashes': 2.4.0
@@ -3866,7 +3871,7 @@ snapshots:
   '@ckb-ccc/joy-id@1.2.6(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@ckb-ccc/core': 1.23.0(typescript@6.0.3)(zod@4.6.7)
-      '@joyid/ckb': 1.1.4(typescript@6.0.3)(zod@4.6.7)
+      '@joyid/ckb': 1.1.4(patch_hash=d19be4b61698e780a6eb914cf2d654b06b0f8ef49c5e78dc7c68475063355424)(typescript@6.0.3)(zod@4.6.7)
       '@joyid/common': 0.2.2(typescript@6.0.3)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
@@ -4256,7 +4261,7 @@ snapshots:
       '@types/yargs': 17.0.35
       chalk: 4.1.2
 
-  '@joyid/ckb@1.1.4(typescript@6.0.3)(zod@4.6.7)':
+  '@joyid/ckb@1.1.4(patch_hash=d19be4b61698e780a6eb914cf2d654b06b0f8ef49c5e78dc7c68475063355424)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@joyid/common': 0.2.2(typescript@6.0.3)(zod@4.6.7)
       '@nervosnetwork/ckb-sdk-utils': 0.109.5
