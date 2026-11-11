@@ -12,9 +12,11 @@
   },
   "dependencies": {
     "@ckb-ccc/connector-react": "2.2.2",
+    "@ckb-ccc/core": "1.23.0",
     "@ckb-lumos/base": "^0.23.0",
     "@ckb-lumos/lumos": "^0.23.0",
     "@ickb/lumos-utils": "1.4.2",
+    "@ickb/sdk": "file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz",
     "@ickb/v1-core": "1.4.2",
     "@tanstack/react-query": "^5.101.4",
     "framer-motion": "^14.0.0",

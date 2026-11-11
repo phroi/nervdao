@@ -11,6 +11,9 @@ importers:
       '@ckb-ccc/connector-react':
         specifier: 2.2.2
         version: 2.2.2(@types/react@19.3.0)(react-native@0.87.1(@babel/core@7.29.7)(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
+      '@ckb-ccc/core':
+        specifier: 1.23.0
+        version: 1.23.0(typescript@6.0.3)(zod@4.6.7)
       '@ckb-lumos/base':
         specifier: ^0.23.0
         version: 0.23.0
@@ -20,6 +23,9 @@ importers:
       '@ickb/lumos-utils':
         specifier: 1.4.2
         version: 1.4.2
+      '@ickb/sdk':
+        specifier: file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz
+        version: file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz(@ckb-ccc/core@1.23.0(typescript@6.0.3)(zod@4.6.7))
       '@ickb/v1-core':
         specifier: 1.4.2
         version: 1.4.2
@@ -415,6 +421,12 @@ packages:
   '@ickb/lumos-utils@1.4.2':
     resolution: {integrity: sha512-sN9wZ5U9sUhK/hvLkRH7TpTgbweszLKNSOSJ6Ber9EKVqyQ0eD7qnJlGzDudmHt1Z/uEPlWBvD0cYOi61sK8Dg==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  '@ickb/sdk@file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz':
+    resolution: {integrity: sha512-NsSC0UqMvKyt7EvYyaIiYIYVDHgQlaQkO2I8Vhs5CuGRE9qK7KLd5FM2niqejJqHCwwAiKy23x/yNaPnSp4fDw==, tarball: file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz}
+    version: 9003.0.0
+    peerDependencies:
+      '@ckb-ccc/core': ^1.23.0
 
   '@ickb/v1-core@1.4.2':
     resolution: {integrity: sha512-39UKHX2DnCO9fWvM2nqLnDHLzHFSNuaWmTnNfc8Tg4/XD/1iNhafKsqcQXtExcHXji5iUPtAbGWqA4H8beIlhw==}
@@ -4437,6 +4449,10 @@ snapshots:
     transitivePeerDependencies:
       - encoding
       - react-native-b4a
+
+  '@ickb/sdk@file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz(@ckb-ccc/core@1.23.0(typescript@6.0.3)(zod@4.6.7))':
+    dependencies:
+      '@ckb-ccc/core': 1.23.0(typescript@6.0.3)(zod@4.6.7)
 
   '@ickb/v1-core@1.4.2':
     dependencies:
