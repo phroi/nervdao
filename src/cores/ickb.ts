@@ -1,5 +1,6 @@
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
+import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 
 /**
  * A client cache sized for the SDK's reads: a pool and an order book span more blocks and
@@ -42,4 +43,21 @@ export async function readHistoryPage(
     }
   }
   return { entries: entries.slice(0, count), hasMore: entries.length > count };
+}
+
+/**
+ * The account's iCKB state, read once per signer and shared by every screen through the
+ * app-wide query cache: what the dashboard and the iCKB page show, and what a conversion
+ * plans with.
+ */
+export function ickbStateOptions(signer: ccc.Signer | undefined) {
+  return queryOptions({
+    queryKey: ["ickbState", signerKey(signer)],
+    queryFn: signer ? () => ickb.readState(signer) : skipToken,
+    refetchInterval: 30000,
+  });
+}
+
+export function useIckbState() {
+  return useQuery(ickbStateOptions(ccc.useSigner()));
 }

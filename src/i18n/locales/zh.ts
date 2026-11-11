@@ -25,6 +25,7 @@ const zh = {
     currentCompensation: "当前补偿",
     apy: "年化收益率",
     ickbBalance: "iCKB 余额",
+    ickbCollectable: "有兑换已可在 iCKB 页面领取",
   },
   dashboard: {
     manageHoldings: "管理 Nervos DAO 持仓",

@@ -7,7 +7,7 @@ import { formatBalance, truncateAddress } from "@/utils/stringUtils";
 import { useDaoDeposits, useDaoRedeems } from "@/hooks/DaoCollect";
 import SkeletonLoader from "./SkeletonLoader";
 import { User } from "lucide-react";
-import { getUserUdtCapacityBySigner } from "@/cores/queries";
+import { useIckbState } from "@/cores/ickb";
 import { useTranslation } from "react-i18next";
 
 const DashboardProfile: React.FC<{
@@ -15,9 +15,10 @@ const DashboardProfile: React.FC<{
 }> = ({ setCurrentPage }) => {
   const { t } = useTranslation();
   const [balance, setBalance] = useState<string>("");
-  const [ickbBbalance, setIckbBbalance] = useState<string>("");
   const [address, setAddress] = useState<string>("");
-  const [apy, setApy] = useState("-");
+  // The shared iCKB state read also carries the DAO rate, so the dashboard samples no headers itself.
+  const { data: ickbState } = useIckbState();
+  const apy = ickbState ? `~${ickbState.apyPercent.toFixed(2)}%` : "-";
   const [isLoadingBalance, setIsLoadingBalance] = useState(true);
   const {
     profitSum: depositProfit,
@@ -37,42 +38,14 @@ const DashboardProfile: React.FC<{
       return;
     }
     (async () => {
-      let ickb = BigInt(0)
-       ickb = await getUserUdtCapacityBySigner(signer);
-      setIckbBbalance(ccc.fixedPointToString(ickb))
-    })();
-    (async () => {
       const addr = await signer.getRecommendedAddress();
       setAddress(addr);
     })();
 
     const refresh = async () => {
       try {
-        const bal = await signer.getBalance();
-        const tip = await signer.client.getTipHeader();
-        // 75600 blocks equals about 7 days
-        const past = await signer.client.getHeaderByNumber(
-          ccc.numMax(tip.number - ccc.numFrom("75600"), 1)
-        );
-        if (past) {
-          setBalance(ccc.fixedPointToString(bal));
-          const times =
-            (ccc.numFrom(365 * 24 * 60 * 60 * 1000) * ccc.fixedPointFrom(1)) /
-            (tip.timestamp - past.timestamp);
-          setApy(
-            `~${ccc.fixedPointToString(
-              ((tip.dao.ar - past.dao.ar) *
-                ccc.numFrom(100) *
-                ccc.fixedPointFrom(1) *
-                times) /
-              past.dao.ar /
-              ccc.fixedPointFrom(1) /
-              ccc.fixedPointFrom(1, 6),
-              2
-            )}%`
-          );
-        }
-      } catch (error) {
+        setBalance(ccc.fixedPointToString(await signer.getBalance()));
+      } catch {
       } finally {
         setIsLoadingBalance(false);
       }
@@ -214,9 +187,14 @@ const DashboardProfile: React.FC<{
           </div>
           <div className="flex justify-between items-center mt-1">
             <span className="font-play text-white text-lg font-bold">
-              {ccc.fixedPointToString(ickbBbalance, 8)} CKB
+              {ickbState ? ccc.fixedPointToString(ickbState.ickbNative) : "-"} iCKB
             </span>
           </div>
+          {ickbState?.hasCollectable && (
+            <p className="font-work-sans text-sm text-cyan-400 mt-1">
+              {t("dashboardProfile.ickbCollectable")}
+            </p>
+          )}
           
         </div>
     </div>
