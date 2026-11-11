@@ -42,7 +42,6 @@ import {
     MyReceipt,
     MyMaturity,
     txInfoFrom,
-    RecentOrder,
     type IckbTxInfoI18nToken,
 } from "./utils";
 import { addChange, base, convert } from "./transaction";
@@ -481,116 +480,6 @@ export const headerPlaceholder = I8Header.from({
     timestamp: "0x16e70e6985c",
     version: "0x0",
 });
-
-export async function* getRecentIckbOrders(signer: ccc.Signer, config: ConfigAdapter) {
-    const limitOrder = limitOrderScript(config);
-    const udtType = ickbUdtType(config);
-    const ickbLogicType = ickbLogicScript(config);
-    const ownedOwner = ownedOwnerScript(config);
-    const unoccupiedCkb = (tx: ccc.Transaction, outputIndex: number) => {
-        const dataBytes = ccc.bytesFrom(tx.outputsData[outputIndex]);
-        const occupiedCkb = BigInt(tx.outputs[outputIndex].occupiedSize + dataBytes.length) * CKB;
-        const ckbCapacity = tx.outputs[outputIndex].capacity;
-        return ckbCapacity - occupiedCkb;
-    };
-    let recentOrders: RecentOrder[] = [];
-    // Find all dao mint
-    for await (const tx of signer.findTransactions({
-        script: ickbLogicType,
-    }, true, "desc")) {
-        const header = await signer.client.getHeaderByNumber(tx.blockNumber);
-        if (!header) {
-            continue;
-        }
-        const inOutput = tx.cells.find(({ isInput }) => !isInput);
-        if (inOutput) {
-            const receiptCell = await signer.client.getCell({
-                txHash: tx.txHash,
-                index: inOutput.cellIndex
-            });
-            if (!receiptCell) {
-                continue;
-            }
-            const receiptData = ReceiptData.unpack(receiptCell.outputData);
-            const ckbAmount = receiptData.depositAmount * BigInt(receiptData.depositQuantity);
-            const timestamp = header.timestamp;
-            const order: RecentOrder = {
-                timestamp,
-                operation: "dao_deposit",
-                amount: ckbAmount,
-                unit: "CKB",
-                txHash: tx.txHash,
-            }
-            recentOrders.push(order);
-        }
-    }
-    // Find all dao withdraw
-    for await (const tx of signer.findTransactions({
-        script: ownedOwner
-    }, true, "desc")) {
-        const header = await signer.client.getHeaderByNumber(tx.blockNumber);
-        if (!header) {
-            continue;
-        }
-        const inOutput = tx.cells.find(({ isInput }) => !isInput);
-        if (inOutput) {
-            const result = await signer.client.getTransaction(tx.txHash);
-            if (!result) {
-                continue;
-            }
-            const { transaction } = result;
-            const daoWithdrawIndex = transaction.outputs.findIndex(cell => scriptEq(cell.lock, ownedOwner));
-            if (daoWithdrawIndex === -1) {
-                continue;
-            }
-            const ckbAmount = unoccupiedCkb(transaction, daoWithdrawIndex);
-            const timestamp = header.timestamp;
-            const order: RecentOrder = {
-                timestamp,
-                operation: "dao_withdraw",
-                amount: ckbAmount,
-                unit: "CKB",
-                txHash: transaction.hash(),
-            }
-            recentOrders.push(order);
-        }
-    }
-    recentOrders = recentOrders.sort((a, b) => Number(a.timestamp - b.timestamp));
-    // Filter order mint and withdraw
-    for await (const tx of signer.findTransactions({
-        script: limitOrder,
-    }, true, "desc")) {
-        const header = await signer.client.getHeaderByNumber(tx.blockNumber);
-        if (!header) {
-            continue;
-        }
-        const inOutput = tx.cells.find(({ isInput }) => !isInput);
-        if (inOutput) {
-            const result = await signer.client.getTransaction(tx.txHash);
-            if (!result) {
-                continue;
-            }
-            const { transaction } = result;
-            const orderIndex = transaction.outputs.findIndex(cell => scriptEq(cell.lock, limitOrder) && scriptEq(cell.type, udtType));
-            if (orderIndex === -1) {
-                continue;
-            }
-            const orderData = transaction.outputsData[orderIndex];
-            const udtAmount = Uint128.unpack(orderData.slice(0, 2 + 16 * 2));
-            const ckbAmount = unoccupiedCkb(transaction, orderIndex);
-            const timestamp = header.timestamp;
-            recentOrders.push({
-                timestamp,
-                operation: udtAmount > 0 ? "order_withdraw" : "order_deposit",
-                amount: udtAmount > 0 ? udtAmount : ckbAmount,
-                unit: udtAmount > 0 ? "iCKB" : "CKB",
-                txHash: transaction.hash(),
-            });
-            recentOrders = recentOrders.sort((a, b) => Number(a.timestamp - b.timestamp));
-            yield recentOrders.pop();
-        }
-    }
-}
 
 export async function getUserUdtCapacityBySigner(signer: ccc.Signer): Promise<bigint> {
     const udtType: ccc.ScriptLike = {

@@ -56,7 +56,7 @@ const IckbForm: React.FC<{ walletConfig: WalletConfig }> = ({ walletConfig }) =>
                 <div className="flex-1 flex-row">
                     <IckbActiveOrders  ickbData={ickbData} walletConfig={walletConfig} onUpdate={handleChildEvent} />
                     <IckbStatus ickbData={ickbData} />
-                    {walletConfig && <IckbHistoryOrders  walletConfig={walletConfig}  />}
+                    <IckbHistoryOrders />
                 </div>
             </>
             }

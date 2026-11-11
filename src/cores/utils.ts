@@ -55,14 +55,6 @@ export type MyMaturity = {
     waitTime: string;
 }
 
-export type RecentOrder = {
-    timestamp: bigint;
-    operation: "order_deposit" | "order_withdraw" | "dao_deposit" | "dao_withdraw";
-    amount: bigint;
-    unit: "CKB" | "iCKB";
-    txHash: string;
-}
-
 export function symbol2Direction(s: string) {
     return s === "C";
 }

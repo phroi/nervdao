@@ -1,9 +1,16 @@
 import React from "react";
 import { icons } from "lucide-react";
-import { RecentOrder } from "@/cores/utils";
 import { ccc } from "@ckb-ccc/connector-react";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
+
+export type RecentOrder = {
+    timestamp: bigint;
+    operation: "order_deposit" | "order_withdraw" | "dao_deposit" | "dao_withdraw";
+    amount: bigint;
+    unit: "CKB" | "iCKB";
+    txHash: string;
+}
 
 interface IckbRecepitsItemProps {
     item: RecentOrder
