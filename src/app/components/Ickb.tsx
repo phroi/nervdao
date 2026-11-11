@@ -1,30 +1,21 @@
 'use client'
-import React, { useEffect, useState } from "react";
+import React from "react";
 import IckbForm from "./IckbForm";
-import { useQueryClient } from "@tanstack/react-query";
 import { Tooltip } from "react-tooltip";
-import { setupWalletConfig, WalletConfig } from "@/cores/config";
-import { ccc } from "@ckb-ccc/connector-react";
 import { MutatingDots } from "react-loader-spinner";
+import { useTranslation } from "react-i18next";
+import { useIckbState } from "@/cores/ickb";
 
 const Ickb: React.FC = () => {
-  const [walletConfig, setWalletConfig] = useState<WalletConfig>();
-  const queryClient = useQueryClient()
-  const signer = ccc.useSigner()
-  useEffect(() => {
-    if (!signer) return;
-    (async () => {
-      const walletConfig = await setupWalletConfig(signer, queryClient)
-      setWalletConfig(walletConfig)
-    })();
-  }, [signer]);
+  const { data: state, isError } = useIckbState();
+  const { t } = useTranslation();
   return (
     <>
 
       <div className="flex flex-col flex-grow lg:flex-row lg:items-stretch gap-6">
 
-        {walletConfig ? <IckbForm walletConfig={walletConfig} /> : <div className="h-full w-full flex  items-center justify-center">
-          <MutatingDots
+        {state ? <IckbForm state={state} /> : <div className="h-full w-full flex  items-center justify-center">
+          {isError ? <p className="text-gray-400">{t("ickbForm.stateError")}</p> : <MutatingDots
             visible={true}
             height="120"
             color="rgba(71,255,246,1)"
@@ -34,7 +25,7 @@ const Ickb: React.FC = () => {
             ariaLabel="fidget-spinner-loading"
             wrapperStyle={{}}
             wrapperClass="fidget-spinner-wrapper"
-          />
+          />}
         </div>
         }
 

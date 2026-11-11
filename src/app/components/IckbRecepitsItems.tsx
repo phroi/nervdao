@@ -1,39 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Download, Info } from "lucide-react";
-import { WalletConfig } from "@/cores/config";
-import { HexNumber } from "@ckb-lumos/base";
-import { getHeadersByNumber } from "@/cores/queries";
-import { CKB } from "@ickb/lumos-utils";
+import { ccc } from "@ckb-ccc/connector-react";
+import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
+import { formatBalance } from "@/utils/stringUtils";
 
-interface IckbRecepitsItemProps {
-    walletConfig: WalletConfig
-    item: {
-        ickbAmount: bigint;
-        ckbAmount: bigint;
-        blockNumber: string | undefined;
-    }
-}
-export function IckbRecepitsItems({
-    walletConfig, item
-}: IckbRecepitsItemProps) {
-    const [orderDate, setOrderDate] = useState<string>('')
+/** A receipt is ready from its deposit block: the next transaction turns it into iCKB. */
+export function IckbRecepitsItems({ receipt, state }: { receipt: ickb.ReceiptCell; state: ickb.State }) {
     const { t } = useTranslation();
-    useEffect(() => {
-        if(!item||!walletConfig){ return }
-
-        const refresh = async () => {
-            const hexArray: Set<HexNumber> = new Set();
-
-            if (item.blockNumber) {
-                hexArray.add(item.blockNumber)
-                const header = await getHeadersByNumber(hexArray, walletConfig)
-                const timer = header.get(item.blockNumber)?.timestamp;
-                timer && setOrderDate(new Date(parseInt(timer, 16)).toLocaleString())
-            }
-        };
-        refresh();
-    }, []);
+    const { createdAt } = ickb.datesOf(receipt, state);
     return (
         <div className="flex items-center justify-between py-2 ">
             <div className="flex items-center">
@@ -47,13 +22,13 @@ export function IckbRecepitsItems({
                             <Info className="w-4 h-4 cursor-pointer ml-2" />
                         </a>
                     </p>
-                    <p className="text-gray-400 font-work-sans text-sm">{orderDate}</p>
+                    <p className="text-gray-400 font-work-sans text-sm">{new Date(Number(createdAt)).toLocaleString()}</p>
                 </div>
             </div>
             <div className="text-white font-work-sans text-body-2 flex items-center" >
                 <div className="mr-4">
                     <p className="text-base font-bold font-play ">
-                        {parseFloat((Number(item.ckbAmount / CKB)).toString()).toFixed(2)} CKB
+                        {formatBalance(ccc.fixedPointToString(receipt.udtValue))} iCKB
                     </p>
                 </div>
 

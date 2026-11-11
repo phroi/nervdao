@@ -15,6 +15,9 @@ import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from "@/i18n/config";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Transfer from "./Transfer";
+import { ccc } from "@ckb-ccc/connector-react";
+import { IckbTransactionProvider } from "@/context/IckbTransactionProvider";
+import { identityKey } from "@/cores/ickb";
 
 function NavItem({
   icon,
@@ -76,6 +79,7 @@ const AppLayout: React.FC = () => {
   const { index } = useGetExplorerLink();
   const [infoOpen, setInfoOpen] = useState(false);
   const { t, i18n } = useTranslation();
+  const signer = ccc.useSigner();
   const currentLang = (Object.keys(SUPPORTED_LANGUAGES).includes(i18n.language) ? i18n.language : "en") as SupportedLanguage;
 
   const getTitle = () => {
@@ -260,7 +264,10 @@ const AppLayout: React.FC = () => {
       </aside>
       <main className="flex-1 flex flex-col py-8 px-4 lg:px-8 overflow-auto">
         <Title languageSwitcher={<LanguageSwitcher />}>{getTitle()}</Title>
-        {renderContent()}
+        {/* Keyed by signer: a pending hash belongs to the wallet that sent it. */}
+        <IckbTransactionProvider key={identityKey(signer)}>
+          {renderContent()}
+        </IckbTransactionProvider>
       </main>
       <Tooltip id="top-tooltip"
         openOnClick

@@ -1,7 +1,7 @@
 import React from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { readHistoryPage, signerKey } from "@/cores/ickb";
+import { readHistoryPage, identityKey } from "@/cores/ickb";
 import { IckbHistoryOrderItems, type RecentOrder } from "./IckbHistoryOrderItems";
 import { useTranslation } from "react-i18next";
 
@@ -11,7 +11,7 @@ const IckbHistoryOrders: React.FC = () => {
     const signer = ccc.useSigner();
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
-    const key = signerKey(signer);
+    const key = identityKey(signer);
     const { data } = useQuery({
         queryKey: ["ickbHistory", key, limit],
         queryFn: signer ? () => readHistoryPage(signer, limit) : skipToken,

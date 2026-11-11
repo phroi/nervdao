@@ -1,6 +1,7 @@
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
+import type { TFunction } from "i18next";
 
 /**
  * A client cache sized for the SDK's reads: a pool and an order book span more blocks and
@@ -10,21 +11,22 @@ export function newClientCache(): ccc.ClientCacheMemory {
   return new ccc.ClientCacheMemory(...ickb.CACHE_SIZES);
 }
 
-const signerKeys = new WeakMap<ccc.Signer, number>();
-let nextSignerKey = 1;
+const identityKeys = new WeakMap<object, number>();
+let nextIdentityKey = 1;
 
 /**
- * A query-key part naming one signer object: the connector replaces the signer when the
- * wallet or its network changes, and a signer has no serializable identity of its own.
+ * A query-key part naming one object, such as a signer or a state read: the connector
+ * replaces the signer when the wallet or its network changes, and neither has a
+ * serializable identity of its own.
  */
-export function signerKey(signer: ccc.Signer | undefined): number {
-  if (signer === undefined) {
+export function identityKey(value: object | undefined): number {
+  if (value === undefined) {
     return 0;
   }
-  let key = signerKeys.get(signer);
+  let key = identityKeys.get(value);
   if (key === undefined) {
-    key = nextSignerKey++;
-    signerKeys.set(signer, key);
+    key = nextIdentityKey++;
+    identityKeys.set(value, key);
   }
   return key;
 }
@@ -52,7 +54,7 @@ export async function readHistoryPage(
  */
 export function ickbStateOptions(signer: ccc.Signer | undefined) {
   return queryOptions({
-    queryKey: ["ickbState", signerKey(signer)],
+    queryKey: ["ickbState", identityKey(signer)],
     queryFn: signer ? () => ickb.readState(signer) : skipToken,
     refetchInterval: 30000,
   });
@@ -60,4 +62,35 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
 
 export function useIckbState() {
   return useQuery(ickbStateOptions(ccc.useSigner()));
+}
+
+/**
+ * Gives the client a new cache after a failed transaction: CCC's `clear()` keeps old
+ * headers, which a reorg can make stale, and SDK sends bypass CCC's marking of spent cells.
+ */
+export function resetClientCache(client: ccc.Client): void {
+  client.cache = newClientCache();
+}
+
+export type ConversionFailure = Extract<ickb.ConversionTransactionResult, { ok: false }>;
+
+/** What a build that returned a failure value tells the user. */
+export function conversionFailureMessage(
+  t: TFunction,
+  failure: ConversionFailure,
+  direction: ickb.ConversionDirection,
+): string {
+  switch (failure.reason) {
+    case "amount-too-small":
+      return t("ickbTxInfo.amountTooSmall", {
+        minimum: ccc.fixedPointToString(failure.minimum),
+        unit: direction === "ckb-to-ickb" ? "CKB" : "iCKB",
+      });
+    case "insufficient-ckb":
+      return t("ickbTxInfo.insufficientCkb");
+    case "insufficient-ickb":
+      return t("ickbTxInfo.insufficientIckb");
+    case "insufficient-capacity":
+      return t("ickbTxInfo.insufficientCapacity");
+  }
 }
