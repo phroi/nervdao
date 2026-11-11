@@ -1,5 +1,6 @@
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { useNotification } from "@/context/NotificationProvider";
+import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { truncateString } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
 import { ccc } from "@ckb-ccc/connector-react";
@@ -49,6 +50,7 @@ export function DaoDepositDetailModal({
 
   const signer = ccc.useSigner();
   const { showNotification, removeNotification } = useNotification();
+  const { isBusy, pendingHash, exclusive } = useIckbTransaction();
 
   const withdraw = async () => {
     if (!signer || !cell || isSubmitting) {
@@ -62,41 +64,44 @@ export function DaoDepositDetailModal({
       return;
     }
     const { blockHash, blockNumber } = _depositTx;
-    setIsSubmitting(true);
-    setIsPending(false);
-    let progressId: string | undefined;
-
-    try {
-      const tx = ccc.Transaction.from({
-        headerDeps: [blockHash],
-        inputs: [{ previousOutput: dao.outPoint }],
-        outputs: [dao.cellOutput],
-        outputsData: [ccc.numLeToBytes(blockNumber, 8)],
-      });
-      await tx.addCellDepsOfKnownScripts(
-        signer.client,
-        ccc.KnownScript.NervosDao,
-      );
-      await tx.completeInputsByCapacity(signer);
-      await tx.completeFeeBy(signer);
-      const result = await signer.sendTransaction(tx);
-      progressId = showNotification(
-        "progress",
-        t("notifications.pendingTransaction"),
-      );
-      setIsPending(true);
-      await signer.client.waitTransaction(result);
-      showNotification(
-        "success",
-        t("notifications.redeemSuccess", { hash: result }),
-      );
-    } catch (error) {
-      showNotification("error", formatError(error));
-    } finally {
-      if (progressId) removeNotification(progressId);
-      setIsSubmitting(false);
+    // The app's one transaction: no send while another is busy or pending.
+    await exclusive(async () => {
+      setIsSubmitting(true);
       setIsPending(false);
-    }
+      let progressId: string | undefined;
+
+      try {
+        const tx = ccc.Transaction.from({
+          headerDeps: [blockHash],
+          inputs: [{ previousOutput: dao.outPoint }],
+          outputs: [dao.cellOutput],
+          outputsData: [ccc.numLeToBytes(blockNumber, 8)],
+        });
+        await tx.addCellDepsOfKnownScripts(
+          signer.client,
+          ccc.KnownScript.NervosDao,
+        );
+        await tx.completeInputsByCapacity(signer);
+        await tx.completeFeeBy(signer);
+        const result = await signer.sendTransaction(tx);
+        progressId = showNotification(
+          "progress",
+          t("notifications.pendingTransaction"),
+        );
+        setIsPending(true);
+        await signer.client.waitTransaction(result);
+        showNotification(
+          "success",
+          t("notifications.redeemSuccess", { hash: result }),
+        );
+      } catch (error) {
+        showNotification("error", formatError(error));
+      } finally {
+        if (progressId) removeNotification(progressId);
+        setIsSubmitting(false);
+        setIsPending(false);
+      }
+    });
   };
 
   useEffect(() => {
@@ -237,7 +242,7 @@ export function DaoDepositDetailModal({
         <button
           className="flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-btn-gradient"
           onClick={withdraw}
-          disabled={isSubmitting}
+          disabled={isSubmitting || isBusy || !!pendingHash}
         >
           {isSubmitting ? (
             <ButtonLoadingContent>

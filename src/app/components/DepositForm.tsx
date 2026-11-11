@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { useNotification } from "@/context/NotificationProvider";
+import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { useTranslation } from "react-i18next";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
@@ -15,6 +16,7 @@ const DepositForm: React.FC = () => {
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState<boolean>(false);
   const signer = ccc.useSigner();
   const { showNotification, removeNotification } = useNotification();
+  const { isBusy, pendingHash, exclusive } = useIckbTransaction();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -61,56 +63,59 @@ const DepositForm: React.FC = () => {
       return;
     }
 
-    setTransTbc(true);
-    setDepositPending(false);
-    let progressId: string | undefined;
-
-    try {
-      const { script: lock } = await signer.getRecommendedAddressObj();
-      const tx = ccc.Transaction.from({
-        outputs: [
-          {
-            lock,
-            type: await ccc.Script.fromKnownScript(
-              signer.client,
-              ccc.KnownScript.NervosDao,
-              "0x",
-            ),
-          },
-        ],
-        outputsData: ["00".repeat(8)],
-      });
-      await tx.addCellDepsOfKnownScripts(
-        signer.client,
-        ccc.KnownScript.NervosDao,
-      );
-      if (tx.outputs[0].capacity > ccc.fixedPointFrom(amount)) {
-        showNotification(
-          "error",
-          t("notifications.minimalDepositAmount", {
-            amount: ccc.fixedPointToString(tx.outputs[0].capacity),
-          }),
-        );
-        return;
-      }
-      tx.outputs[0].capacity = ccc.fixedPointFrom(amount);
-      await tx.completeInputsByCapacity(signer);
-      await tx.completeFeeBy(signer);
-      const txHash = await signer.sendTransaction(tx);
-      progressId = showNotification(
-        "progress",
-        t("notifications.pendingTransaction"),
-      );
-      setDepositPending(true);
-      await signer.client.waitTransaction(txHash);
-      showNotification("success", t("notifications.committed"));
-    } catch (error) {
-      showNotification("error", formatError(error));
-    } finally {
-      if (progressId) removeNotification(progressId);
-      setTransTbc(false);
+    // The app's one transaction: no send while another is busy or pending.
+    await exclusive(async () => {
+      setTransTbc(true);
       setDepositPending(false);
-    }
+      let progressId: string | undefined;
+
+      try {
+        const { script: lock } = await signer.getRecommendedAddressObj();
+        const tx = ccc.Transaction.from({
+          outputs: [
+            {
+              lock,
+              type: await ccc.Script.fromKnownScript(
+                signer.client,
+                ccc.KnownScript.NervosDao,
+                "0x",
+              ),
+            },
+          ],
+          outputsData: ["00".repeat(8)],
+        });
+        await tx.addCellDepsOfKnownScripts(
+          signer.client,
+          ccc.KnownScript.NervosDao,
+        );
+        if (tx.outputs[0].capacity > ccc.fixedPointFrom(amount)) {
+          showNotification(
+            "error",
+            t("notifications.minimalDepositAmount", {
+              amount: ccc.fixedPointToString(tx.outputs[0].capacity),
+            }),
+          );
+          return;
+        }
+        tx.outputs[0].capacity = ccc.fixedPointFrom(amount);
+        await tx.completeInputsByCapacity(signer);
+        await tx.completeFeeBy(signer);
+        const txHash = await signer.sendTransaction(tx);
+        progressId = showNotification(
+          "progress",
+          t("notifications.pendingTransaction"),
+        );
+        setDepositPending(true);
+        await signer.client.waitTransaction(txHash);
+        showNotification("success", t("notifications.committed"));
+      } catch (error) {
+        showNotification("error", formatError(error));
+      } finally {
+        if (progressId) removeNotification(progressId);
+        setTransTbc(false);
+        setDepositPending(false);
+      }
+    });
   };
 
   useEffect(() => {
@@ -207,7 +212,13 @@ const DepositForm: React.FC = () => {
           // } catch (error) {
           //   return true;
           // }
-          return amount === "" || amount === "0" || !!transTbc;
+          return (
+            amount === "" ||
+            amount === "0" ||
+            !!transTbc ||
+            isBusy ||
+            !!pendingHash
+          );
         })()}
       >
         {transTbc ? (

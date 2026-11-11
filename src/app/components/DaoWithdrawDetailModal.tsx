@@ -7,6 +7,7 @@ import Link from "next/link";
 import CircularProgress from "./CircularProgress";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { useNotification } from "@/context/NotificationProvider";
+import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { getClaimEpoch } from "@/utils/epoch";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -53,6 +54,7 @@ export function DaoWithdrawDetailModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const { showNotification, removeNotification } = useNotification();
+  const { isBusy, pendingHash, exclusive } = useIckbTransaction();
 
   useEffect(() => {
     if (!transaction || !signer) {
@@ -96,65 +98,71 @@ export function DaoWithdrawDetailModal({
       showNotification("error", t("notifications.missingRedeemBlockHash"));
       return;
     }
-    setIsSubmitting(true);
-    setIsPending(false);
-    let progressId: string | undefined;
-
-    try {
-      const tx = ccc.Transaction.from({
-        headerDeps: [withdrawTx.blockHash, blockHash],
-        inputs: [
-          {
-            previousOutput: dao.outPoint,
-            since: {
-              relative: "absolute",
-              metric: "epoch",
-              value: ccc.epochToHex(
-                getClaimEpoch(depositHeader, withdrawHeader),
-              ),
-            },
-          },
-        ],
-        outputs: [
-          {
-            lock: (await signer.getRecommendedAddressObj()).script,
-          },
-        ],
-        witnesses: [
-          ccc.WitnessArgs.from({
-            inputType: ccc.numLeToBytes(1, 8),
-          }).toBytes(),
-        ],
-      });
-      await tx.addCellDepsOfKnownScripts(
-        signer.client,
-        ccc.KnownScript.NervosDao,
-      );
-
-      await tx.completeInputsByCapacity(signer);
-      await tx.completeFeeChangeToOutput(signer, 0);
-      const result = await signer.sendTransaction(tx);
-      progressId = showNotification(
-        "progress",
-        t("notifications.pendingTransaction"),
-      );
-      setIsPending(true);
-      await signer.client.waitTransaction(result);
-      showNotification(
-        "success",
-        t("notifications.withdrawSuccess", { hash: result }),
-      );
-    } catch (error) {
-      showNotification("error", formatError(error));
-    } finally {
-      if (progressId) removeNotification(progressId);
-      setIsSubmitting(false);
+    // Narrowed here: the check above doesn't reach into the closure below.
+    const withdrawBlockHash = withdrawTx.blockHash;
+    // The app's one transaction: no send while another is busy or pending.
+    await exclusive(async () => {
+      setIsSubmitting(true);
       setIsPending(false);
-    }
+      let progressId: string | undefined;
+
+      try {
+        const tx = ccc.Transaction.from({
+          headerDeps: [withdrawBlockHash, blockHash],
+          inputs: [
+            {
+              previousOutput: dao.outPoint,
+              since: {
+                relative: "absolute",
+                metric: "epoch",
+                value: ccc.epochToHex(
+                  getClaimEpoch(depositHeader, withdrawHeader),
+                ),
+              },
+            },
+          ],
+          outputs: [
+            {
+              lock: (await signer.getRecommendedAddressObj()).script,
+            },
+          ],
+          witnesses: [
+            ccc.WitnessArgs.from({
+              inputType: ccc.numLeToBytes(1, 8),
+            }).toBytes(),
+          ],
+        });
+        await tx.addCellDepsOfKnownScripts(
+          signer.client,
+          ccc.KnownScript.NervosDao,
+        );
+
+        await tx.completeInputsByCapacity(signer);
+        await tx.completeFeeChangeToOutput(signer, 0);
+        const result = await signer.sendTransaction(tx);
+        progressId = showNotification(
+          "progress",
+          t("notifications.pendingTransaction"),
+        );
+        setIsPending(true);
+        await signer.client.waitTransaction(result);
+        showNotification(
+          "success",
+          t("notifications.withdrawSuccess", { hash: result }),
+        );
+      } catch (error) {
+        showNotification("error", formatError(error));
+      } finally {
+        if (progressId) removeNotification(progressId);
+        setIsSubmitting(false);
+        setIsPending(false);
+      }
+    });
   }, [
     signer,
     infos,
     isSubmitting,
+    exclusive,
     dao,
     showNotification,
     removeNotification,
@@ -312,7 +320,9 @@ export function DaoWithdrawDetailModal({
         <button
           className="flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
           onClick={withdraw}
-          disabled={remainingDays >= 0 || isSubmitting}
+          disabled={
+            remainingDays >= 0 || isSubmitting || isBusy || !!pendingHash
+          }
         >
           {isSubmitting ? (
             <ButtonLoadingContent>

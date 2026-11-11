@@ -27,6 +27,13 @@ interface IckbTransaction {
   ) => Promise<void>;
   /** Watches the pending hash for another window, without signing or sending again. */
   recheck: () => Promise<void>;
+  /**
+   * Runs a send built outside the SDK (DAO deposit, DAO withdraw, Transfer) as the app's one
+   * transaction, then reads the iCKB state again. It does nothing while another transaction
+   * is busy or pending: those sends pick cells through CCC, which an SDK send doesn't mark
+   * spent, so a send right after a conversion would double-spend and the node would refuse it.
+   */
+  exclusive: (send: () => Promise<void>) => Promise<void>;
 }
 
 const IckbTransactionContext = createContext<IckbTransaction | undefined>(
@@ -34,8 +41,9 @@ const IckbTransactionContext = createContext<IckbTransaction | undefined>(
 );
 
 /**
- * The app's one iCKB transaction at a time. Session only: a reload starts with nothing
- * pending, and the next conversion is built from committed cells.
+ * The app's one transaction at a time, iCKB conversions and every other send alike.
+ * Session only: a reload starts with nothing pending, and the next conversion is built
+ * from committed cells.
  */
 export function IckbTransactionProvider({
   children,
@@ -118,11 +126,14 @@ export function IckbTransactionProvider({
         }),
       );
     }
-    await Promise.all([
+    await refresh();
+  };
+
+  const refresh = () =>
+    Promise.all([
       queryClient.invalidateQueries({ queryKey: ["ickbState"] }),
       queryClient.invalidateQueries({ queryKey: ["ickbHistory"] }),
     ]);
-  };
 
   const convert = (direction: ickb.ConversionDirection, amount: bigint) =>
     run(async (signer) => {
@@ -181,9 +192,21 @@ export function IckbTransactionProvider({
       }
     });
 
+  const exclusive = (send: () => Promise<void>) =>
+    run(async () => {
+      if (pending.current) {
+        return;
+      }
+      try {
+        await send();
+      } finally {
+        await refresh();
+      }
+    });
+
   return (
     <IckbTransactionContext.Provider
-      value={{ isBusy, pendingHash, convert, recheck }}
+      value={{ isBusy, pendingHash, convert, recheck, exclusive }}
     >
       {children}
     </IckbTransactionContext.Provider>
