@@ -15,9 +15,11 @@ const identityKeys = new WeakMap<object, number>();
 let nextIdentityKey = 1;
 
 /**
- * A query-key part naming one object, such as a signer or a state read: the connector
- * replaces the signer when the wallet or its network changes, and neither has a
- * serializable identity of its own.
+ * A query-key part naming one object, such as a signer or a state read, neither of which
+ * has a serializable identity of its own. The connector replaces the signer when the
+ * wallet switches account or network while connected, but a reconnect can reuse the same
+ * signer object for another account: the state read asks the signer for its addresses
+ * every time, so a refetch heals that.
  */
 export function identityKey(value: object | undefined): number {
   if (value === undefined) {
