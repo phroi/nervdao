@@ -13,20 +13,18 @@ import {
 } from "@/cores/ickb";
 import { formatError } from "@/utils/errorUtils";
 
-const CONFIRMATION_WINDOW_MS = 60000;
+// How long after the send the watch waits for a last step before it unlocks the app. The
+// SDK keeps no timeout of its own: breaking its loop is the cancel.
+const WATCH_LIMIT_MS = 10 * 60 * 1000;
 
 interface IckbTransaction {
-  /** A conversion is being built, signed, sent or watched: no other may start. */
+  /** From the click to the last step: no other conversion may start. */
   isBusy: boolean;
-  /** A sent transaction neither committed nor rejected yet: it blocks every new send. */
-  pendingHash: ccc.Hex | undefined;
-  /** Builds from a fresh state read, signs, sends and watches one conversion; zero collects. */
+  /** Builds from a fresh state read, then signs, sends and watches one conversion; zero collects. */
   convert: (
     direction: ickb.ConversionDirection,
     amount: bigint,
   ) => Promise<void>;
-  /** Watches the pending hash for another window, without signing or sending again. */
-  recheck: () => Promise<void>;
 }
 
 const IckbTransactionContext = createContext<IckbTransaction | undefined>(
@@ -34,8 +32,8 @@ const IckbTransactionContext = createContext<IckbTransaction | undefined>(
 );
 
 /**
- * The app's one iCKB transaction at a time. Session only: a reload starts with nothing
- * pending, and the next conversion is built from committed cells.
+ * The app's one iCKB transaction at a time. Session only: a reload drops the watch, and
+ * the next conversion is built from committed cells.
  */
 export function IckbTransactionProvider({
   children,
@@ -47,15 +45,8 @@ export function IckbTransactionProvider({
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
   const [isBusy, setIsBusy] = useState(false);
-  const [pendingHash, setPendingHash] = useState<ccc.Hex>();
-  // Mirrors of the state above, read synchronously so a double click cannot start two sends.
+  // A mirror of isBusy, read synchronously so a double click cannot start two sends.
   const busy = useRef(false);
-  const pending = useRef<ccc.Hex | undefined>(undefined);
-
-  const setPending = (txHash: ccc.Hex | undefined) => {
-    pending.current = txHash;
-    setPendingHash(txHash);
-  };
 
   const run = async (action: (signer: ccc.Signer) => Promise<void>) => {
     if (!signer || busy.current) {
@@ -67,7 +58,7 @@ export function IckbTransactionProvider({
       await action(signer);
     } catch (error) {
       // A throw is a defect, a node that cannot answer or an answer that fails a check, not
-      // an outcome a user acts on. A hash already sent stays pending for a recheck.
+      // an outcome a user acts on. The SDK throws only before the broadcast.
       console.error("iCKB transaction failed:", error);
       showNotification("error", t("ickbTx.unexpectedError"));
       resetClientCache(signer.client);
@@ -77,46 +68,60 @@ export function IckbTransactionProvider({
     }
   };
 
-  const watch = async (signer: ccc.Signer, txHash: ccc.Hex) => {
-    const progressId = showNotification(
-      "progress",
-      t("ickbTx.waiting", {
-        hash: txHash,
-        seconds: CONFIRMATION_WINDOW_MS / 1000,
-      }),
-    );
-    let done: ickb.WaitTransactionResult;
+  // Runs the SDK's commit loop to its last step, or to the watch limit, one notification
+  // per step.
+  const commit = async (
+    signer: ccc.Signer,
+    built: Extract<ickb.ConversionTransactionResult, { ok: true }>,
+  ) => {
+    let progressId: string | undefined;
+    let shown: string | undefined;
+    // Replaced only when the text changes, so a step every 10 s doesn't flicker it.
+    const progress = (message: string) => {
+      if (message === shown) return;
+      if (progressId) removeNotification(progressId);
+      progressId = showNotification("progress", message);
+      shown = message;
+    };
+    let sentAt: number | undefined;
     try {
-      done = await ickb.waitTransaction(signer.client, txHash, {
-        timeout: CONFIRMATION_WINDOW_MS,
-      });
-    } finally {
-      removeNotification(progressId);
-    }
-    if (done.ok) {
-      setPending(undefined);
-      showNotification("success", t("ickbTx.confirmed", { hash: txHash }));
-    } else {
-      resetClientCache(signer.client);
-      if (done.reason === "timed-out") {
-        // It may still confirm: the hash stays pending and the form offers a recheck.
-        showNotification(
-          "warning",
-          t("ickbTx.timedOut", {
-            hash: txHash,
-            seconds: CONFIRMATION_WINDOW_MS / 1000,
-          }),
-        );
-        return;
+      for await (const step of ickb.commitTransaction(signer, built)) {
+        const hash = step.txHash;
+        if (step.ok && step.status === "committed") {
+          showNotification("success", t("ickbTx.confirmed", { hash }));
+        } else if (step.ok) {
+          sentAt ??= Date.now();
+          // A cause on a step that isn't last is a read or broadcast the SDK retries.
+          progress(
+            step.cause
+              ? t("ickbTx.retrying", { hash, error: step.cause.message })
+              : t("ickbTx.waiting", { hash }),
+          );
+          if (Date.now() - sentAt >= WATCH_LIMIT_MS) {
+            showNotification("warning", t("ickbTx.stillPending", { hash }));
+            break;
+          }
+        } else if (step.reason === "not-signed") {
+          showNotification(
+            "info",
+            t("ickbTx.notSigned", { error: formatError(step.cause) }),
+          );
+        } else if (step.reason === "expired") {
+          showNotification("error", t("ickbTx.expired"));
+        } else if (step.reason === "abandoned") {
+          showNotification("error", t("ickbTx.abandoned", { hash }));
+        } else {
+          showNotification(
+            "error",
+            t("ickbTx.rejected", {
+              hash,
+              detail: step.cause?.message ?? t("ickbTx.noDetail"),
+            }),
+          );
+        }
       }
-      setPending(undefined);
-      showNotification(
-        "error",
-        t("ickbTx.rejected", {
-          hash: txHash,
-          detail: done.detail ?? t("ickbTx.noDetail"),
-        }),
-      );
+    } finally {
+      if (progressId) removeNotification(progressId);
     }
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["ickbState"] }),
@@ -126,9 +131,6 @@ export function IckbTransactionProvider({
 
   const convert = (direction: ickb.ConversionDirection, amount: bigint) =>
     run(async (signer) => {
-      if (pending.current) {
-        return;
-      }
       // A fresh read: the previewed state can be a refetch interval old, its cells spent since.
       const state = await queryClient.fetchQuery(ickbStateOptions(signer));
       if (amount === BigInt(0) && !state.hasCollectable) {
@@ -149,42 +151,11 @@ export function IckbTransactionProvider({
         );
         return;
       }
-      const sent = await ickb.signAndSendTransaction(signer, built);
-      if (!sent.ok && sent.reason === "not-signed") {
-        showNotification(
-          "info",
-          t("ickbTx.notSigned", { error: formatError(sent.cause) }),
-        );
-        return;
-      }
-      if (!sent.ok && sent.reason === "expired") {
-        showNotification("error", t("ickbTx.expired"));
-        resetClientCache(signer.client);
-        return;
-      }
-      // Sent, or maybe: a lost answer may still have reached the node, so the hash is
-      // watched and never sent again; a resend could not tell what became of the first.
-      setPending(sent.txHash);
-      if (!sent.ok) {
-        showNotification(
-          "warning",
-          t("ickbTx.maybeSent", { hash: sent.txHash }),
-        );
-      }
-      await watch(signer, sent.txHash);
-    });
-
-  const recheck = () =>
-    run(async (signer) => {
-      if (pending.current) {
-        await watch(signer, pending.current);
-      }
+      await commit(signer, built);
     });
 
   return (
-    <IckbTransactionContext.Provider
-      value={{ isBusy, pendingHash, convert, recheck }}
-    >
+    <IckbTransactionContext.Provider value={{ isBusy, convert }}>
       {children}
     </IckbTransactionContext.Provider>
   );

@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 
 const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
-    const { isBusy, pendingHash, convert } = useIckbTransaction();
+    const { isBusy, convert } = useIckbTransaction();
     const orders = [...state.availableOrders, ...state.pendingOrders];
     // Extract is a conversion of zero, which collects what is ready (filled orders, ones the
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
@@ -42,7 +42,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                             className="ml-2 hidden h-[36px] w-[123px] items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:melt-disabled-gradient disabled:hover:bg-btn-gradient sm:flex"
 
                             onClick={collect}
-                            disabled={isBusy || !!pendingHash}
+                            disabled={isBusy}
                         >
                             {t("ickbActiveOrders.extract")}
                         </button>}
@@ -77,7 +77,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                         <button
                             className="flex h-[44px] w-full items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:melt-disabled-gradient disabled:hover:bg-btn-gradient sm:ml-2 sm:hidden"
                             onClick={collect}
-                            disabled={isBusy || !!pendingHash}
+                            disabled={isBusy}
                         >
                             {t("ickbActiveOrders.extract")}
                         </button>}

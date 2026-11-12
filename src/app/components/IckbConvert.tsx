@@ -38,7 +38,7 @@ const IckbConvert: React.FC<{
 
   const { t } = useTranslation();
   const signer = ccc.useSigner();
-  const { isBusy, pendingHash, convert, recheck } = useIckbTransaction();
+  const { isBusy, convert } = useIckbTransaction();
   const [text, setText] = useState("");
   const [settledText, setSettledText] = useState("");
   useEffect(() => {
@@ -65,7 +65,7 @@ const IckbConvert: React.FC<{
             ickb.buildConversionTransaction(signer, state, direction, settled)
         : skipToken,
     // A send builds again from a fresh read; meanwhile the preview stays as it was.
-    enabled: !isBusy && !pendingHash,
+    enabled: !isBusy,
     retry: false,
   });
   const built = preview.data;
@@ -80,10 +80,6 @@ const IckbConvert: React.FC<{
   };
 
   const handleSubmit = async () => {
-    if (pendingHash) {
-      await recheck();
-      return;
-    }
     await convert(direction, amount);
     setText("");
   };
@@ -91,13 +87,8 @@ const IckbConvert: React.FC<{
   const buttonText = (() => {
     if (isBusy) {
       return (
-        <ButtonLoadingContent>
-          {pendingHash ? t("depositForm.pending") : t(`${ns}.toBeConfirmed`)}
-        </ButtonLoadingContent>
+        <ButtonLoadingContent>{t(`${ns}.toBeConfirmed`)}</ButtonLoadingContent>
       );
-    }
-    if (pendingHash) {
-      return t("ickbTx.checkAgain");
     }
     if (text === "") {
       return t(`${ns}.enterAmount`);
@@ -240,10 +231,7 @@ const IckbConvert: React.FC<{
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Converting zero would only collect; the Extract button owns that.
-        disabled={
-          isBusy ||
-          (!pendingHash && (amount === BigInt(0) || built?.ok === false))
-        }
+        disabled={isBusy || amount === BigInt(0) || built?.ok === false}
       >
         {buttonText}
       </button>
