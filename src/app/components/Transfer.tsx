@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -14,7 +13,6 @@ const Transfer: React.FC = () => {
   const { client } = ccc.useCcc();
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
-  const { isBusy, pendingHash, exclusive } = useIckbTransaction();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [balance, setBalance] = useState("-");
@@ -160,35 +158,32 @@ const Transfer: React.FC = () => {
       return;
     }
 
-    // The app's one transaction: no send while another is busy or pending.
-    await exclusive(async () => {
-      setIsSubmitting(true);
-      let progressId: string | undefined;
-      try {
-        const tx = await buildTransaction();
-        const txHash = await signer.sendTransaction(tx);
-        progressId = showNotification(
-          "progress",
-          t("notifications.pendingTransaction"),
-        );
-        setIsPending(true);
-        await signer.client.waitTransaction(txHash);
-        showNotification(
-          "success",
-          t("transferForm.transferSuccess", { hash: txHash }),
-        );
-        setAmount("");
-        setTransactionFee("-");
-        setShowMaxBalanceHint(false);
-        await refreshBalance();
-      } catch (error) {
-        showNotification("error", formatError(error));
-      } finally {
-        if (progressId) removeNotification(progressId);
-        setIsSubmitting(false);
-        setIsPending(false);
-      }
-    });
+    setIsSubmitting(true);
+    let progressId: string | undefined;
+    try {
+      const tx = await buildTransaction();
+      const txHash = await signer.sendTransaction(tx);
+      progressId = showNotification(
+        "progress",
+        t("notifications.pendingTransaction"),
+      );
+      setIsPending(true);
+      await signer.client.waitTransaction(txHash);
+      showNotification(
+        "success",
+        t("transferForm.transferSuccess", { hash: txHash }),
+      );
+      setAmount("");
+      setTransactionFee("-");
+      setShowMaxBalanceHint(false);
+      await refreshBalance();
+    } catch (error) {
+      showNotification("error", formatError(error));
+    } finally {
+      if (progressId) removeNotification(progressId);
+      setIsSubmitting(false);
+      setIsPending(false);
+    }
   };
 
   return (
@@ -269,9 +264,7 @@ const Transfer: React.FC = () => {
             !!addressError ||
             !!amountError ||
             transactionFee === "-" ||
-            isSubmitting ||
-            isBusy ||
-            !!pendingHash
+            isSubmitting
           }
         >
           {isSubmitting ? (

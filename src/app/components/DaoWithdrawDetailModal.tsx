@@ -7,7 +7,6 @@ import Link from "next/link";
 import CircularProgress from "./CircularProgress";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { useNotification } from "@/context/NotificationProvider";
-import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { getClaimEpoch } from "@/utils/epoch";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -26,7 +25,7 @@ interface DaoWithdrawDetailModalProps {
         bigint,
         ccc.ClientTransactionResponse,
         ccc.ClientBlockHeader,
-        [ccc.ClientTransactionResponse | undefined, ccc.ClientBlockHeader],
+        [ccc.ClientTransactionResponse | undefined, ccc.ClientBlockHeader]
       ]
     | undefined;
 }
@@ -54,7 +53,6 @@ export function DaoWithdrawDetailModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const { showNotification, removeNotification } = useNotification();
-  const { isBusy, pendingHash, exclusive } = useIckbTransaction();
 
   useEffect(() => {
     if (!transaction || !signer) {
@@ -65,8 +63,8 @@ export function DaoWithdrawDetailModal({
       setTransactionFee(
         ccc.fixedPointToString(
           (await transaction.getInputsCapacity(signer.client)) -
-            transaction.getOutputsCapacity(),
-        ),
+            transaction.getOutputsCapacity()
+        )
       );
     })();
     const hash = transaction.hash();
@@ -98,71 +96,63 @@ export function DaoWithdrawDetailModal({
       showNotification("error", t("notifications.missingRedeemBlockHash"));
       return;
     }
-    // Narrowed here: the check above doesn't reach into the closure below.
-    const withdrawBlockHash = withdrawTx.blockHash;
-    // The app's one transaction: no send while another is busy or pending.
-    await exclusive(async () => {
-      setIsSubmitting(true);
+    setIsSubmitting(true);
+    setIsPending(false);
+    let progressId: string | undefined;
+
+    try {
+      const tx = ccc.Transaction.from({
+        headerDeps: [withdrawTx.blockHash, blockHash],
+        inputs: [
+          {
+            previousOutput: dao.outPoint,
+            since: {
+              relative: "absolute",
+              metric: "epoch",
+              value: ccc.epochToHex(getClaimEpoch(depositHeader, withdrawHeader)),
+            },
+          },
+        ],
+        outputs: [
+          {
+            lock: (await signer.getRecommendedAddressObj()).script,
+          },
+        ],
+        witnesses: [
+          ccc.WitnessArgs.from({
+            inputType: ccc.numLeToBytes(1, 8),
+          }).toBytes(),
+        ],
+      });
+      await tx.addCellDepsOfKnownScripts(
+        signer.client,
+        ccc.KnownScript.NervosDao
+      );
+
+      await tx.completeInputsByCapacity(signer);
+      await tx.completeFeeChangeToOutput(signer, 0);
+      const result = await signer.sendTransaction(tx);
+      progressId = showNotification(
+        "progress",
+        t("notifications.pendingTransaction")
+      );
+      setIsPending(true);
+      await signer.client.waitTransaction(result);
+      showNotification("success", t("notifications.withdrawSuccess", { hash: result }));
+    } catch (error) {
+      showNotification(
+        "error",
+        formatError(error)
+      );
+    } finally {
+      if (progressId) removeNotification(progressId);
+      setIsSubmitting(false);
       setIsPending(false);
-      let progressId: string | undefined;
-
-      try {
-        const tx = ccc.Transaction.from({
-          headerDeps: [withdrawBlockHash, blockHash],
-          inputs: [
-            {
-              previousOutput: dao.outPoint,
-              since: {
-                relative: "absolute",
-                metric: "epoch",
-                value: ccc.epochToHex(
-                  getClaimEpoch(depositHeader, withdrawHeader),
-                ),
-              },
-            },
-          ],
-          outputs: [
-            {
-              lock: (await signer.getRecommendedAddressObj()).script,
-            },
-          ],
-          witnesses: [
-            ccc.WitnessArgs.from({
-              inputType: ccc.numLeToBytes(1, 8),
-            }).toBytes(),
-          ],
-        });
-        await tx.addCellDepsOfKnownScripts(
-          signer.client,
-          ccc.KnownScript.NervosDao,
-        );
-
-        await tx.completeInputsByCapacity(signer);
-        await tx.completeFeeChangeToOutput(signer, 0);
-        const result = await signer.sendTransaction(tx);
-        progressId = showNotification(
-          "progress",
-          t("notifications.pendingTransaction"),
-        );
-        setIsPending(true);
-        await signer.client.waitTransaction(result);
-        showNotification(
-          "success",
-          t("notifications.withdrawSuccess", { hash: result }),
-        );
-      } catch (error) {
-        showNotification("error", formatError(error));
-      } finally {
-        if (progressId) removeNotification(progressId);
-        setIsSubmitting(false);
-        setIsPending(false);
-      }
-    });
+    }
   }, [
     signer,
     infos,
     isSubmitting,
-    exclusive,
     dao,
     showNotification,
     removeNotification,
@@ -194,9 +184,7 @@ export function DaoWithdrawDetailModal({
           <img src="./svg/close.svg" alt="Close" width={18} height={18} />
         </button>
 
-        <h2 className="text-xl font-bold font-play mb-4">
-          {t("daoWithdrawModal.redemption")}
-        </h2>
+        <h2 className="text-xl font-bold font-play mb-4">{t("daoWithdrawModal.redemption")}</h2>
 
         <div className="flex justify-center items-center mb-4">
           <div className="bg-purple-600 rounded-full p-3">
@@ -230,34 +218,26 @@ export function DaoWithdrawDetailModal({
 
         <div className="space-y-2 mb-4">
           <div className="flex justify-between">
-            <span className="text-gray-400">
-              {t("daoWithdrawModal.transactionHash")}
-            </span>
+            <span className="text-gray-400">{t("daoWithdrawModal.transactionHash")}</span>
             <span>{truncateString(txHash, 6, 4)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-400">
-              {t("daoWithdrawModal.depositedDate")}
-            </span>
+            <span className="text-gray-400">{t("daoWithdrawModal.depositedDate")}</span>
             <span>{createTime}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-400">
-              {t("daoWithdrawModal.redeemedDate")}
-            </span>
+            <span className="text-gray-400">{t("daoWithdrawModal.redeemedDate")}</span>
             <span>{withdrawTime}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-gray-400">
-              {remainingDays >= 0
-                ? t("daoWithdrawModal.settleDate")
-                : t("daoWithdrawModal.settledDate")}
+              {remainingDays >= 0 ? t("daoWithdrawModal.settleDate") : t("daoWithdrawModal.settledDate")}
             </span>
             <span>
               {!tip
                 ? "-"
                 : new Date(
-                    Number(tip.timestamp) + remainingDays * 24 * 60 * 60 * 1000,
+                    Number(tip.timestamp) + remainingDays * 24 * 60 * 60 * 1000
                   ).toLocaleString()}
             </span>
           </div>
@@ -265,9 +245,7 @@ export function DaoWithdrawDetailModal({
 
         <div className="space-y-2 mb-4">
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">
-              {t("daoWithdrawModal.status")}
-            </span>
+            <span className="text-gray-400">{t("daoWithdrawModal.status")}</span>
             {infos?.[1].status === "committed" ? (
               remainingDays >= 0 ? (
                 <span className="bg-purple-900 text-purple-400 px-2 py-0.5 rounded text-xs flex items-center">
@@ -286,14 +264,10 @@ export function DaoWithdrawDetailModal({
           </div>
           <div className="flex justify-between">
             <span className="text-gray-400">{t("daoWithdrawModal.cycle")}</span>
-            <span>
-              {t("daoWithdrawModal.cycleNum", { num: Math.ceil(cycle) })}
-            </span>
+            <span>{t("daoWithdrawModal.cycleNum", { num: Math.ceil(cycle) })}</span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-gray-400">
-              {t("daoWithdrawModal.settlementPeriod")}
-            </span>
+            <span className="text-gray-400">{t("daoWithdrawModal.settlementPeriod")}</span>
             <div className="flex items-center gap-2">
               {remainingDays >= 0 ? (
                 <>
@@ -304,11 +278,7 @@ export function DaoWithdrawDetailModal({
                     strokeWidth={2}
                     progressColor="#8C76FF"
                   />
-                  <span>
-                    {t("daoWithdrawModal.daysRemaining", {
-                      num: Math.ceil(remainingDays),
-                    })}
-                  </span>
+                  <span>{t("daoWithdrawModal.daysRemaining", { num: Math.ceil(remainingDays) })}</span>
                 </>
               ) : (
                 t("daoWithdrawModal.ended")
@@ -320,9 +290,7 @@ export function DaoWithdrawDetailModal({
         <button
           className="flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
           onClick={withdraw}
-          disabled={
-            remainingDays >= 0 || isSubmitting || isBusy || !!pendingHash
-          }
+          disabled={remainingDays >= 0 || isSubmitting}
         >
           {isSubmitting ? (
             <ButtonLoadingContent>
