@@ -6,11 +6,7 @@ import { ickb } from "@ickb/sdk";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import {
-  conversionFailureMessage,
-  ickbStateOptions,
-  resetClientCache,
-} from "@/cores/ickb";
+import { conversionFailureMessage, ickbStateOptions } from "@/cores/ickb";
 import { formatError } from "@/utils/errorUtils";
 
 // How long after the send the watch waits for a last step before it unlocks the app. The
@@ -61,7 +57,6 @@ export function IckbTransactionProvider({
       // an outcome a user acts on. The SDK throws only before the broadcast.
       console.error("iCKB transaction failed:", error);
       showNotification("error", t("ickbTx.unexpectedError"));
-      resetClientCache(signer.client);
     } finally {
       busy.current = false;
       setIsBusy(false);

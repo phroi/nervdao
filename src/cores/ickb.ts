@@ -64,14 +64,6 @@ export function useIckbState() {
   return useQuery(ickbStateOptions(ccc.useSigner()));
 }
 
-/**
- * Gives the client a new cache after a failed transaction: CCC's `clear()` keeps old
- * headers, which a reorg can make stale, and SDK sends bypass CCC's marking of spent cells.
- */
-export function resetClientCache(client: ccc.Client): void {
-  client.cache = newClientCache();
-}
-
 export type ConversionFailure = Extract<
   ickb.ConversionTransactionResult,
   { ok: false }
