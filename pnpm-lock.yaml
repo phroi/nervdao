@@ -357,7 +357,7 @@ packages:
     engines: {node: '>=18.18'}
 
   '@ickb/sdk@file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz':
-    resolution: {integrity: sha512-cnNw8oimze3J8cBr91r0clFjx4VDTnn/7Ktv7Jpr7ktpG4QDQbgRAwOnwso+zyR87cnRVav3DBx7VI6kCZTV3w==, tarball: file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz}
+    resolution: {integrity: sha512-k2KB98VODZ/Gm4p+hVTUoZ5rypwP4B2eWVJSwI7pyxLpZUlRaE/tjzsGTDq8h8+LCL6jTWCvdnk+saLH0Fs/vg==, tarball: file:../sdk-tarballs/ickb-sdk-9003.0.0.tgz}
     version: 9003.0.0
     peerDependencies:
       '@ckb-ccc/core': ^1.23.0
