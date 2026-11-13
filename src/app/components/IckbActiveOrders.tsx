@@ -20,8 +20,8 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
 
     return (
         <>
-            <div className="bg-gray-900 rounded-lg p-4 flex flex-col mb-4 flex-grow">
-                <h3 className="text-xl font-play font-bold mb-4 flex items-center justify-between pr-4">
+            <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
+                <h3 className="text-xl font-play font-bold mb-4 flex items-center justify-between">
                     <span className="flex items-center">{t("ickbActiveOrders.activeOrders")}
                     <a
                         className="hidden sm:flex"

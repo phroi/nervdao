@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 const PAGE_SIZE = 5;
 
-const IckbHistoryOrders: React.FC = () => {
+const IckbHistoryOrders: React.FC<{ className?: string }> = ({ className = "" }) => {
     const signer = ccc.useSigner();
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
@@ -38,7 +38,7 @@ const IckbHistoryOrders: React.FC = () => {
 
     return (
         <>
-            <div className="bg-gray-900 rounded-lg p-4 flex flex-col flex-grow mt-6 text-left">
+            <div className={`bg-gray-900 rounded-lg p-4 flex flex-col ${className}`}>
                 <h3 className="text-xl font-play font-bold mb-4">{t("ickbHistoryOrders.recentOrders")}</h3>
                 {txs.length > 0 ? <>
                     {txs.map((item, index) => {

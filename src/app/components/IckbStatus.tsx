@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
   const { t } = useTranslation();
   return (
-    <div className="bg-gray-900 rounded-lg p-6 mb-4 mt-4">
+    <div className="bg-gray-900 rounded-lg p-4">
       <h3 className="text-xl font-play font-bold mb-4">{t("ickbStatus.liquidity")}</h3>
       <div className="flex flex-col  sm:flex-row item-center justify-between ">
         <div className="bg-gray-800 relative rounded-lg p-3 pr-5 mb-2 w-full sm:w-[30%]" >

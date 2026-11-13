@@ -23,7 +23,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     <div className={status !== 'deposit' ? 'block' : 'hidden'}><IckbConvert state={state} direction="ickb-to-ckb" /></div>
                 </div>
                 {withdrawals.length > 0 &&
-                    <div className="bg-gray-900 rounded-lg p-6 flex flex-col  mt-6">
+                    <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
                         <h3 className="text-xl font-play font-bold mb-4">{t("ickbForm.pendingNervosDAOWithdraw")}</h3>
                         <div>
                             {withdrawals.map((group) => (
@@ -36,12 +36,14 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </div>
                     </div>
                 }
+                {/* As on the Deposit page: history under the form on wide screens, last on narrow ones. */}
+                <IckbHistoryOrders className="flex-grow hidden lg:flex" />
             </div>
-            <div className="flex-1 flex-row">
+            <div className="space-y-6 flex flex-col flex-1">
                 <IckbActiveOrders state={state} />
                 <IckbStatus state={state} />
-                <IckbHistoryOrders />
             </div>
+            <IckbHistoryOrders className="flex-grow lg:hidden" />
         </>
     );
 };
