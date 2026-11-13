@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { Info, TriangleAlert } from "lucide-react";
+import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { conversionFailureMessage, identityKey } from "@/cores/ickb";
@@ -49,6 +49,7 @@ const IckbConvert: React.FC<{
     return () => clearTimeout(handler);
   }, [text]);
   const amount = amountOf(text);
+  const hasAmount = amount > BigInt(0);
   const settled = amountOf(settledText);
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
@@ -162,67 +163,55 @@ const IckbConvert: React.FC<{
             unit={outUnit}
           />
         </div>
+        {/* The preview continues the Rate rows, as the iCKB DApp lists its intent, Ready and Fee:
+            ordinary figures, so only a failure takes Transfer's error color. */}
+        {hasAmount && built?.ok && (
+          <>
+            <p className="text-gray-400">
+              {t(
+                built.conversionKind === "order"
+                  ? "ickbTxInfo.order"
+                  : "ickbTxInfo.directPlusOrder",
+              )}
+            </p>
+            <div className="flex justify-between">
+              <span>{t("ickbTxInfo.conversionFee")}</span>
+              <Amount
+                value={t("ickbTxInfo.atMost", {
+                  fee: ccc.fixedPointToString(quote.ok ? quote.ckbFee : BigInt(0)),
+                })}
+                unit="CKB"
+              />
+            </div>
+            <div className="flex justify-between">
+              <span>{t("ickbTxInfo.networkFee")}</span>
+              <Amount value={ccc.fixedPointToString(built.plannedFee)} unit="CKB" />
+            </div>
+            <div className="flex justify-between">
+              <span>{t("ickbTxInfo.cellSpace")}</span>
+              <Amount
+                value={ccc.fixedPointToString(built.orderOccupiedCapacity)}
+                unit="CKB"
+              />
+            </div>
+            <div className="flex justify-between">
+              <span>{t("ickbTxInfo.ready")}</span>
+              <span>{new Date(Number(built.estimatedMaturity)).toLocaleString()}</span>
+            </div>
+            {state.hasCollectable && (
+              <p className="text-gray-400">{t("ickbTxInfo.collectsReady")}</p>
+            )}
+          </>
+        )}
+        {hasAmount && built && !built.ok && (
+          <p className="text-red-300 text-sm">
+            {conversionFailureMessage(t, built, direction)}
+          </p>
+        )}
+        {hasAmount && preview.isError && (
+          <p className="text-red-300 text-sm">{t("ickbTx.unexpectedError")}</p>
+        )}
       </div>
-      {amount > BigInt(0) && (built || preview.isError) && (
-        <div className="rounded border border-yellow-500 p-4 bg-yellow-500/[.12] mt-4">
-          <h3 className="text-lg flex items-center">
-            <TriangleAlert size={24} className="block mr-1" />
-            <span className="block">{t(`${ns}.note`)}</span>
-          </h3>
-          <ul className="mt-2 text-sm">
-            {built?.ok && (
-              <>
-                <li className="list-disc list-inside">
-                  {t(
-                    built.conversionKind === "order"
-                      ? "ickbTxInfo.order"
-                      : "ickbTxInfo.directPlusOrder",
-                  )}
-                </li>
-                <li className="list-disc list-inside">
-                  {t("ickbTxInfo.orderFee", {
-                    fee: ccc.fixedPointToString(
-                      quote.ok ? quote.ckbFee : BigInt(0),
-                    ),
-                  })}
-                </li>
-                <li className="list-disc list-inside">
-                  {t("ickbTxInfo.orderCells", {
-                    amount: ccc.fixedPointToString(built.orderOccupiedCapacity),
-                  })}
-                </li>
-                <li className="list-disc list-inside">
-                  {t("ickbTxInfo.networkFee", {
-                    fee: ccc.fixedPointToString(built.plannedFee),
-                  })}
-                </li>
-                <li className="list-disc list-inside">
-                  {t("ickbTxInfo.estimatedReady", {
-                    date: new Date(
-                      Number(built.estimatedMaturity),
-                    ).toLocaleString(),
-                  })}
-                </li>
-                {state.hasCollectable && (
-                  <li className="list-disc list-inside">
-                    {t("ickbTxInfo.collectsReady")}
-                  </li>
-                )}
-              </>
-            )}
-            {built && !built.ok && (
-              <li className="list-disc list-inside text-red-500">
-                {conversionFailureMessage(t, built, direction)}
-              </li>
-            )}
-            {preview.isError && (
-              <li className="list-disc list-inside text-red-500">
-                {t("ickbTx.unexpectedError")}
-              </li>
-            )}
-          </ul>
-        </div>
-      )}
       <button
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
