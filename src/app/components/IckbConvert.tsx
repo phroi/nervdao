@@ -81,7 +81,9 @@ const IckbConvert: React.FC<{
         ? previous
         : undefined,
   });
-  const built = preview.data;
+  // A build for an amount still being typed describes another conversion.
+  const isCurrent = hasAmount && settled === amount;
+  const built = isCurrent ? preview.data : undefined;
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = sanitizeNumericInput(e.target.value);
@@ -172,54 +174,62 @@ const IckbConvert: React.FC<{
             unit={outUnit}
           />
         </div>
-        {/* The preview continues the Rate rows, as the iCKB DApp lists its intent, Ready and Fee:
-            ordinary figures, so only a failure takes Transfer's error color. */}
-        {hasAmount && built?.ok && (
-          <>
-            <p className="text-gray-400">
-              {t(
-                built.conversionKind === "order"
-                  ? "ickbTxInfo.order"
-                  : "ickbTxInfo.directPlusOrder",
-              )}
-            </p>
-            <div className="flex justify-between">
-              <span>{t("ickbTxInfo.conversionFee")}</span>
-              <Amount
-                value={t("ickbTxInfo.atMost", {
-                  fee: ccc.fixedPointToString(quote.ok ? quote.ckbFee : BigInt(0)),
-                })}
-                unit="CKB"
-              />
-            </div>
-            <div className="flex justify-between">
-              <span>{t("ickbTxInfo.networkFee")}</span>
-              <Amount value={ccc.fixedPointToString(built.plannedFee)} unit="CKB" />
-            </div>
-            <div className="flex justify-between">
-              <span>{t("ickbTxInfo.cellSpace")}</span>
-              <Amount
-                value={ccc.fixedPointToString(built.orderOccupiedCapacity)}
-                unit="CKB"
-              />
-            </div>
-            <div className="flex justify-between">
-              <span>{t("ickbTxInfo.ready")}</span>
-              <span>{new Date(Number(built.estimatedMaturity)).toLocaleString()}</span>
-            </div>
-            {state.hasCollectable && (
-              <p className="text-gray-400">{t("ickbTxInfo.collectsReady")}</p>
-            )}
-          </>
-        )}
-        {hasAmount && built && !built.ok && (
-          <p className="text-red-300 text-sm">
-            {conversionFailureMessage(t, built, direction)}
-          </p>
-        )}
-        {hasAmount && preview.isError && (
-          <p className="text-red-300 text-sm">{t("ickbTx.unexpectedError")}</p>
-        )}
+        {/* The preview continues the Rate rows, as the iCKB DApp lists its Ready and Fee: every
+            row always there, "..." until a build for this amount exists, and a two-line caption,
+            so the button below never moves. */}
+        <div className="flex justify-between">
+          <span>{t("ickbTxInfo.conversionFee")}</span>
+          <Amount
+            value={hasAmount && quote.ok ? `≤${ccc.fixedPointToString(quote.ckbFee)}` : "..."}
+            unit="CKB"
+          />
+        </div>
+        <div className="flex justify-between">
+          <span>{t("ickbTxInfo.networkFee")}</span>
+          <Amount
+            value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : "..."}
+            unit="CKB"
+          />
+        </div>
+        <div className="flex justify-between">
+          <span className="flex items-center">
+            {t("ickbTxInfo.cellSpace")}
+            <Info
+              size={16}
+              className="ml-1 inline-block"
+              data-tooltip-id="my-tooltip"
+              data-tooltip-content={t("ickbTxInfo.cellSpaceTooltip")}
+            />
+          </span>
+          <Amount
+            value={built?.ok ? ccc.fixedPointToString(built.orderOccupiedCapacity) : "..."}
+            unit="CKB"
+          />
+        </div>
+        <div className="flex justify-between">
+          <span>{t("ickbTxInfo.ready")}</span>
+          <span>
+            {built?.ok ? new Date(Number(built.estimatedMaturity)).toLocaleString() : "..."}
+          </span>
+        </div>
+        <div className="min-h-10 text-sm text-gray-400">
+          {built?.ok ? (
+            <>
+              <p>
+                {t(
+                  built.conversionKind === "order"
+                    ? "ickbTxInfo.order"
+                    : "ickbTxInfo.directPlusOrder",
+                )}
+              </p>
+              {state.hasCollectable && <p>{t("ickbTxInfo.collectsReady")}</p>}
+            </>
+          ) : built ? (
+            <p className="text-red-300">{conversionFailureMessage(t, built, direction)}</p>
+          ) : isCurrent && preview.isError ? (
+            <p className="text-red-300">{t("ickbTx.unexpectedError")}</p>
+          ) : undefined}
+        </div>
       </div>
       <button
         onClick={handleSubmit}
