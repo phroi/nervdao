@@ -178,7 +178,7 @@ const zh = {
   ickbOrderItem: {
     youSwap: "您兑换",
     youWithdraw: "您兑换",
-    completed: "已就绪",
+    completed: "可领取",
     pending: "兑换中",
     swapCkbToIckb: "CKB 兑换 iCKB 订单",
     withdrawCkbFromIckb: "iCKB 兑换 CKB 订单",
@@ -198,7 +198,7 @@ const zh = {
   ickbMaturityItems: {
     withdrawFromNervosDAO: "Nervos DAO 提取",
     withdrawTooltip: "iCKB 兑换 CKB 时，有一部分从 Nervos DAO 提取了一笔临近可提取时间的池存款：就绪后即可领取其 CKB",
-    matured: "已就绪",
+    matured: "可领取",
     readyAt: "就绪：{{date}}",
   },
   ickbRecepitsItems: {
@@ -219,10 +219,10 @@ const zh = {
     desc: "“兑换中”列出您的兑换，直到它们被领取到您的钱包。其中的订单分为：",
     pendingOrders: "兑换中：",
     pendingOrdersDesc: "等待机器人成交的订单。",
-    completedOrders: "已就绪：",
+    completedOrders: "可领取：",
     completedOrdersDesc: "机器人已成交或没有机器人会成交、可领取到钱包的订单。",
     tip: "提示",
-    tipDesc: "如果您不手动领取，您下次兑换时也会领取已就绪的部分。兑换中的订单会继续等待机器人成交。",
+    tipDesc: "如果您不手动领取，您下次兑换时也会一并领取。兑换中的订单会继续等待机器人成交。",
   },
   ickbTxInfo: {
     order: "机器人成交时完成兑换，预计时间见下",

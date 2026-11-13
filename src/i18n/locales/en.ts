@@ -178,7 +178,7 @@ const en = {
   ickbOrderItem: {
     youSwap: "You Convert",
     youWithdraw: "You Convert",
-    completed: "Ready",
+    completed: "Collectable",
     pending: "Converting",
     swapCkbToIckb: "CKB to iCKB order",
     withdrawCkbFromIckb: "iCKB to CKB order",
@@ -198,7 +198,7 @@ const en = {
   ickbMaturityItems: {
     withdrawFromNervosDAO: "Nervos DAO Withdrawal",
     withdrawTooltip: "Part of an iCKB to CKB conversion withdrew a pool deposit close to its claim from Nervos DAO: its CKB is collectable once ready",
-    matured: "ready",
+    matured: "collectable",
     readyAt: "Ready: {{date}}",
   },
   ickbRecepitsItems: {
@@ -219,10 +219,10 @@ const en = {
     desc: "Converting lists your conversions until they are collected into your wallet. Their orders are:",
     pendingOrders: "Converting: ",
     pendingOrdersDesc: "Orders waiting for a bot to fill them.",
-    completedOrders: "Ready: ",
+    completedOrders: "Collectable: ",
     completedOrdersDesc: "Orders a bot filled, or that no bot would fill, ready to collect into your wallet.",
     tip: "Tip",
-    tipDesc: "If you don't collect them yourself, your next conversion also collects what is ready. Converting orders keep waiting for a bot to fill them.",
+    tipDesc: "If you don't collect them yourself, your next conversion also collects them. Converting orders keep waiting for a bot to fill them.",
   },
   ickbTxInfo: {
     order: "Converts when a bot fills it, estimated below",
