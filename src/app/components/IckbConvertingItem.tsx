@@ -3,6 +3,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { formatBalance } from "@/utils/stringUtils";
+import { directionIcons } from "@/cores/ickb";
 
 /** One conversion still in progress, until all of it is collected. */
 export function IckbConvertingItem({
@@ -11,6 +12,7 @@ export function IckbConvertingItem({
   position: ickb.Position;
 }) {
   const { t } = useTranslation();
+  const Icon = directionIcons[direction];
   // Styled as the Dashboard's DaoCard: emerald once some of it can be collected, purple while
   // all of it is on its way.
   const [badgeColor, barColor] = collectable
@@ -20,7 +22,8 @@ export function IckbConvertingItem({
   return (
     <div className="bg-gray-900 rounded-lg p-4 w-full border border-gray-400">
       <div className="flex justify-between items-center mb-1">
-        <span className="text-gray-400 text-sm">
+        <span className="flex items-center text-gray-400 text-sm">
+          <Icon className="w-4 h-4 mr-1" />
           {t(`ickbDirection.${direction}`)}
         </span>
         <span className={`px-2 py-0.5 rounded text-xs ${badgeColor}`}>

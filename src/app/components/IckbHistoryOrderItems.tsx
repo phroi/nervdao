@@ -1,15 +1,11 @@
 import React from "react";
-import { Droplet, Hexagon } from "lucide-react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
+import { directionIcons } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
 import { Amount } from "./Amount";
-
-// Each direction drawn as what it yields: iCKB as the sidebar's droplet, CKB as an outlined
-// hexagon, the same stroke and size.
-const directionIcons = { "ckb-to-ickb": Droplet, "ickb-to-ckb": Hexagon };
 
 export function IckbHistoryOrderItems({
     entry: { txHash, timestamp, direction, amount },
