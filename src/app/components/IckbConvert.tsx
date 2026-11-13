@@ -208,9 +208,12 @@ const IckbConvert: React.FC<{
         </div>
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.ready")}</span>
-          <span>
-            {built?.ok ? new Date(Number(built.estimatedMaturity)).toLocaleString() : "..."}
-          </span>
+          {/* Its "..." stands where the other rows' "..." do, in the number column. */}
+          {built?.ok ? (
+            <span>{new Date(Number(built.estimatedMaturity)).toLocaleString()}</span>
+          ) : (
+            <Amount value="..." unit="" />
+          )}
         </div>
         <div className="min-h-10 text-sm text-gray-400">
           {built?.ok ? (
