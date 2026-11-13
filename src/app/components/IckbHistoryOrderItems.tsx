@@ -3,6 +3,7 @@ import { icons } from "lucide-react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
+import { formatBalance } from "@/utils/stringUtils";
 
 export type RecentOrder = {
     timestamp: bigint;
@@ -60,7 +61,7 @@ export function IckbHistoryOrderItems({
                 </div>
             </div>
             <div className="text-white font-work-sans text-body-2">
-                {ccc.fixedPointToString(item.amount)} {item.unit}
+                {formatBalance(ccc.fixedPointToString(item.amount))} {item.unit}
             </div>
         </a>
     );
