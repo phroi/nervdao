@@ -47,22 +47,24 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                             {t("ickbActiveOrders.extract")}
                         </button>}
                 </h3>
-                <div className="pb-2  grid lg:grid-cols-2 gap-2">
-                    {orders.length ?
-                        <>
-                            {orders.map((order) => (
-                                <IckbOrderItem
-                                    key={order.master.cell.outPoint.toHex()}
-                                    order={order}
-                                    state={state}
-                                />
-                            ))}
-                        </> : t("ickbActiveOrders.noActiveOrders")
-                    }
-
-                </div>
+                {orders.length > 0 &&
+                    <div className="grid lg:grid-cols-2 gap-2">
+                        {orders.map((order) => (
+                            <IckbOrderItem
+                                key={order.master.cell.outPoint.toHex()}
+                                order={order}
+                                state={state}
+                            />
+                        ))}
+                    </div>
+                }
+                {orders.length === 0 && state.receipts.length === 0 &&
+                    <div className="flex items-center justify-center bg-gray-800 rounded-lg p-4">
+                        <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
+                    </div>
+                }
                 {state.receipts.length ?
-                    <div className="border-t border-white/20 py-2">
+                    <div className={orders.length > 0 ? "border-t border-white/20 mt-4 pt-2" : ""}>
                         {state.receipts.map((receipt) => (
                             <IckbRecepitsItems
                                 key={receipt.cell.outPoint.toHex()}
@@ -75,7 +77,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {state.hasCollectable &&
 
                         <button
-                            className="flex h-[44px] w-full items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:melt-disabled-gradient disabled:hover:bg-btn-gradient sm:ml-2 sm:hidden"
+                            className="flex h-[44px] w-full items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:melt-disabled-gradient disabled:hover:bg-btn-gradient mt-4 sm:hidden"
                             onClick={collect}
                             disabled={isBusy}
                         >

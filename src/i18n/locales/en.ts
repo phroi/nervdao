@@ -175,7 +175,7 @@ const en = {
   ickbActiveOrders: {
     activeOrders: "Converting",
     extract: "Collect",
-    noActiveOrders: "no orders",
+    noActiveOrders: "No conversions",
   },
   ickbOrderItem: {
     youSwap: "You Convert",

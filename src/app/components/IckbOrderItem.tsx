@@ -20,20 +20,21 @@ export function IckbOrderItem({
   const { createdAt, readyAt } = ickb.datesOf(state, order);
   const isReady = readyAt <= state.tip.timestamp;
 
+  // Styled as the Dashboard's DaoCard: emerald for funds to collect, purple for funds on their way.
   return (
-    <div className="bg-gray-800 rounded-lg p-4 ">
-      <div className="flex items-center justify-between">
-        <span className="text-white text-body-2">
+    <div className="bg-gray-900 rounded-lg p-4 w-full border border-gray-400">
+      <div className="flex justify-between items-center mb-1">
+        <span className="text-gray-400 text-sm">
           {isCkb2Udt
             ? t("ickbOrderItem.youSwap")
             : t("ickbOrderItem.youWithdraw")}
         </span>
         {isReady ? (
-          <span className="px-2 py-0.5 rounded text-xs bg-green-500/[.12] text-green-500">
+          <span className="px-2 py-0.5 rounded text-xs bg-emerald-900 text-emerald-400">
             {t("ickbOrderItem.completed")}
           </span>
         ) : (
-          <span className="px-2 py-0.5 rounded text-xs bg-yellow-500/[.12] text-yellow-500">
+          <span className="px-2 py-0.5 rounded text-xs bg-purple-900 text-purple-400">
             {t("ickbOrderItem.pending")}
           </span>
         )}
@@ -42,23 +43,20 @@ export function IckbOrderItem({
         {formatBalance(ccc.fixedPointToString(offered))}
         {isCkb2Udt ? " CKB" : " iCKB"}
       </div>
-      <div className="divide-y divide-white-200">
-        <p className="text-white font-work-sans mb-2 flex items-center">
+      <div className="text-sm text-gray-400 space-y-1">
+        <p>
           {isCkb2Udt
             ? t("ickbOrderItem.swapCkbToIckb")
             : t("ickbOrderItem.withdrawCkbFromIckb")}
         </p>
-        <p className="text-gray-400 font-work-sans  pt-2 text-sm">
-          {new Date(Number(createdAt)).toLocaleString()}
-          {!isReady && (
-            <>
-              <br />
-              {t("ickbOrderItem.estimatedFill", {
-                date: new Date(Number(readyAt)).toLocaleString(),
-              })}
-            </>
-          )}
-        </p>
+        <p>{new Date(Number(createdAt)).toLocaleString()}</p>
+        {!isReady && (
+          <p>
+            {t("ickbOrderItem.estimatedFill", {
+              date: new Date(Number(readyAt)).toLocaleString(),
+            })}
+          </p>
+        )}
       </div>
     </div>
   );

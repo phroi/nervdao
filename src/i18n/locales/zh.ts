@@ -175,7 +175,7 @@ const zh = {
   ickbActiveOrders: {
     activeOrders: "兑换中",
     extract: "领取",
-    noActiveOrders: "暂无订单",
+    noActiveOrders: "暂无兑换",
   },
   ickbOrderItem: {
     youSwap: "您兑换",
