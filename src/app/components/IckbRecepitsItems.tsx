@@ -4,6 +4,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { formatBalance } from "@/utils/stringUtils";
+import { Amount } from "./Amount";
 
 /** A receipt is ready from its deposit block: the next transaction turns it into iCKB. */
 export function IckbRecepitsItems({
@@ -38,7 +39,7 @@ export function IckbRecepitsItems({
         </div>
       </div>
       <div className="text-white font-work-sans text-body-2">
-        {formatBalance(ccc.fixedPointToString(receipt.udtValue))} iCKB
+        <Amount value={formatBalance(ccc.fixedPointToString(receipt.udtValue))} unit="iCKB" />
       </div>
     </div>
   );

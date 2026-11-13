@@ -4,6 +4,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { formatBalance } from "@/utils/stringUtils";
+import { Amount } from "./Amount";
 
 export type RecentOrder = {
     timestamp: bigint;
@@ -61,7 +62,7 @@ export function IckbHistoryOrderItems({
                 </div>
             </div>
             <div className="text-white font-work-sans text-body-2">
-                {formatBalance(ccc.fixedPointToString(item.amount))} {item.unit}
+                <Amount value={formatBalance(ccc.fixedPointToString(item.amount))} unit={item.unit} />
             </div>
         </a>
     );

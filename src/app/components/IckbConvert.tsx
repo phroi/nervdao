@@ -8,6 +8,7 @@ import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { conversionFailureMessage, identityKey } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
+import { Amount } from "./Amount";
 
 // The preview completes a real transaction, so it follows the amount only once typing settles.
 const PREVIEW_SETTLE_MS = 300;
@@ -149,19 +150,17 @@ const IckbConvert: React.FC<{
       <div className="border-t border-white/20 pt-4 space-y-2">
         <div className="flex justify-between">
           <span>{t(`${ns}.rate`)}</span>
-          <span>
-            1 {inUnit} ≈{" "}
-            {rate.ok ? ccc.fixedPointToString(rate.convertedAmount) : "-"}{" "}
-            {outUnit}
-          </span>
+          <Amount
+            value={`1 ${inUnit} ≈ ${rate.ok ? ccc.fixedPointToString(rate.convertedAmount) : "-"}`}
+            unit={outUnit}
+          />
         </div>
         <div className="flex justify-between">
           <span>{t(`${ns}.receive`)}</span>
-          <span>
-            ≈
-            {ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0))}{" "}
-            {outUnit}
-          </span>
+          <Amount
+            value={`≈${ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0))}`}
+            unit={outUnit}
+          />
         </div>
       </div>
       {amount > BigInt(0) && (built || preview.isError) && (

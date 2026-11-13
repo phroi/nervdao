@@ -5,6 +5,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { formatBalance } from "@/utils/stringUtils";
 import { useTranslation } from "react-i18next";
+import { Amount } from "./Amount";
 
 
 const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
@@ -12,14 +13,14 @@ const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
   const rows = [
     {
       label: t("ickbStatus.totalLiquidity"),
-      value: `${formatBalance(ccc.fixedPointToString(state.poolIckb))} iCKB`,
+      value: <Amount value={formatBalance(ccc.fixedPointToString(state.poolIckb))} unit="iCKB" />,
     },
     {
       label: t("ickbStatus.poolBalance"),
       tooltip: t("ickbStatus.poolBalanceTooltip"),
-      value: `${formatBalance(ccc.fixedPointToString(state.poolCkb))} CKB`,
+      value: <Amount value={formatBalance(ccc.fixedPointToString(state.poolCkb))} unit="CKB" />,
     },
-    { label: t("ickbStatus.apy"), value: `~${state.apyPercent.toFixed(2)}%` },
+    { label: t("ickbStatus.apy"), value: <Amount value={`~${state.apyPercent.toFixed(2)}`} unit="%" /> },
   ];
   // The conversion form's Rate and You'll receive rows: one line per figure, label left, value right.
   return (
@@ -34,7 +35,7 @@ const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
                 <Info size={16} className="ml-1 inline-block" data-tooltip-id="my-tooltip" data-tooltip-content={tooltip} />
               )}
             </span>
-            <span>{value}</span>
+            {value}
           </div>
         ))}
       </div>

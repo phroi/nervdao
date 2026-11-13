@@ -4,6 +4,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { formatBalance } from "@/utils/stringUtils";
+import { Amount } from "./Amount";
 
 export function IckbMaturityItems({
   group,
@@ -38,7 +39,7 @@ export function IckbMaturityItems({
       </div>
       <div className="text-white font-work-sans text-body-2 text-right">
         {/* The request and its owner cell both return to the wallet at the claim. */}
-        <p>{formatBalance(ccc.fixedPointToString(group.ckbValue))} CKB</p>
+        <p><Amount value={formatBalance(ccc.fixedPointToString(group.ckbValue))} unit="CKB" /></p>
         <p className="text-gray-400 text-sm">
           {readyAt <= state.tip.timestamp
             ? t("ickbMaturityItems.matured")
