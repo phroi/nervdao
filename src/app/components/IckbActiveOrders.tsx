@@ -39,7 +39,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     </span>
                     {state.hasCollectable &&
                         <button
-                            className="ml-2 hidden h-[36px] w-[123px] items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:melt-disabled-gradient disabled:hover:bg-btn-gradient sm:flex"
+                            className="ml-2 hidden h-[36px] w-[123px] items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:opacity-50 disabled:hover:bg-melt-gradient sm:flex"
 
                             onClick={collect}
                             disabled={isBusy}
@@ -77,7 +77,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {state.hasCollectable &&
 
                         <button
-                            className="flex h-[44px] w-full items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:melt-disabled-gradient disabled:hover:bg-btn-gradient mt-4 sm:hidden"
+                            className="flex h-[44px] w-full items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:opacity-50 disabled:hover:bg-melt-gradient mt-4 sm:hidden"
                             onClick={collect}
                             disabled={isBusy}
                         >
