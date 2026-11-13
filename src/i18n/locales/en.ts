@@ -136,9 +136,11 @@ const en = {
   recentDeposits: {
     recentDeposits: "Recent Deposits",
   },
+  ickbDirection: {
+    "ckb-to-ickb": "CKB to iCKB",
+    "ickb-to-ckb": "iCKB to CKB",
+  },
   ickbForm: {
-    deposit: "CKB to iCKB",
-    withdraw: "iCKB to CKB",
     stateError: "Unable to load iCKB data. Retrying...",
   },
   ickbDeposit: {
@@ -175,24 +177,14 @@ const en = {
     noActiveOrders: "No conversions",
   },
   ickbOrderItem: {
-    youSwap: "You Convert",
-    youWithdraw: "You Convert",
     completed: "Collectable",
     pending: "Converting",
-    swapCkbToIckb: "CKB to iCKB",
-    withdrawCkbFromIckb: "iCKB to CKB",
     estimatedFill: "Ready: {{date}}",
   },
   ickbHistoryOrders: {
     recentOrders: "History",
     noRecentTransactions: "No recent transactions",
     viewAllHistory: "View all history",
-  },
-  ickbHistoryOrderItems: {
-    swapCkbToIckb: "CKB to iCKB",
-    withdrawCkbFromIckb: "iCKB to CKB",
-    nervosDAODeposit: "Nervos DAO Deposit",
-    nervosDAOWithdraw: "Nervos DAO Withdrawal",
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",

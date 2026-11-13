@@ -11,44 +11,6 @@ import { useTranslation } from "react-i18next";
 const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
     const { isBusy, convert } = useIckbTransaction();
-    const isReady = (readyAt: bigint) => readyAt <= state.tip.timestamp;
-    // Orders, and the direct parts of conversions: a withdrawal returns CKB, a receipt iCKB, so
-    // each shows what collecting it returns. Newest first, keeping one conversion's parts together.
-    const items = [
-        ...[...state.availableOrders, ...state.pendingOrders].map((order) => {
-            const isCkb2Udt = order.order.data.info.isCkb2Udt();
-            const dates = ickb.datesOf(state, order);
-            return {
-                key: order.master.cell.outPoint.toHex(),
-                isCkb2Udt,
-                // What the order offered when minted: its origin, since every fill replaces the order cell.
-                amount: isCkb2Udt ? order.origin.ckbUnoccupied : order.origin.udtValue,
-                unit: isCkb2Udt ? "CKB" as const : "iCKB" as const,
-                ...dates,
-                isCollectable: isReady(dates.readyAt),
-            };
-        }),
-        ...[...state.readyWithdrawals, ...state.pendingWithdrawals].map((group) => ({
-            key: group.owner.cell.outPoint.toHex(),
-            isCkb2Udt: false,
-            // The request and its owner cell both return to the wallet at the claim.
-            amount: group.ckbValue,
-            unit: "CKB" as const,
-            ...ickb.datesOf(state, group),
-            isCollectable: state.readyWithdrawals.includes(group),
-        })),
-        ...state.receipts.map((receipt) => {
-            const dates = ickb.datesOf(state, receipt);
-            return {
-                key: receipt.cell.outPoint.toHex(),
-                isCkb2Udt: true,
-                amount: receipt.udtValue,
-                unit: "iCKB" as const,
-                ...dates,
-                isCollectable: isReady(dates.readyAt),
-            };
-        }),
-    ].sort((a, b) => Number(b.createdAt - a.createdAt));
     // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
     const collect = () => convert("ckb-to-ickb", BigInt(0));
@@ -83,9 +45,9 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                             {t("ickbActiveOrders.extract")}
                         </button>}
                 </h3>
-                {items.length > 0 ?
+                {state.positions.length > 0 ?
                     <div className="grid gap-2">
-                        {items.map(({ key, ...item }) => <IckbConvertingItem key={key} {...item} />)}
+                        {state.positions.map((position) => <IckbConvertingItem key={position.txHash} position={position} />)}
                     </div>
                     : <div className="flex items-center justify-center bg-gray-800 rounded-lg p-4">
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>

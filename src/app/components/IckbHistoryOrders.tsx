@@ -2,11 +2,11 @@ import React from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
-import { IckbHistoryOrderItems, type RecentOrder } from "./IckbHistoryOrderItems";
+import { IckbHistoryOrderItems } from "./IckbHistoryOrderItems";
 import { useTranslation } from "react-i18next";
 
-// Rows, not entries: enough to fill the card beside the form with a conversion preview open,
-// at desktop height. Idle, the form is shorter and this column already the taller one.
+// Enough rows to fill the card beside the form with a conversion preview open, at desktop
+// height. Idle, the form is shorter and this column already the taller one.
 const PAGE_SIZE = 7;
 
 const IckbHistoryOrders: React.FC = () => {
@@ -22,35 +22,14 @@ const IckbHistoryOrders: React.FC = () => {
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === key ? previous : undefined,
     });
-    const txs: RecentOrder[] = (data?.entries ?? []).flatMap(({ txHash, timestamp, operations }) =>
-        operations.map((operation): RecentOrder => {
-            switch (operation.kind) {
-                case "deposit":
-                    return { txHash, timestamp, operation: "dao_deposit", amount: operation.ckb, unit: "CKB" };
-                case "withdrawal":
-                    return { txHash, timestamp, operation: "dao_withdraw", amount: operation.ckb, unit: "CKB" };
-                case "order":
-                    // A user order offers one side: iCKB to sell, or CKB to buy with.
-                    return operation.ickb > BigInt(0)
-                        ? { txHash, timestamp, operation: "order_withdraw", amount: operation.ickb, unit: "iCKB" }
-                        : { txHash, timestamp, operation: "order_deposit", amount: operation.ckb, unit: "CKB" };
-            }
-        }),
-    );
+    const entries = data?.entries ?? [];
 
     return (
         <>
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
                 <h3 className="text-xl font-play font-bold mb-4">{t("ickbHistoryOrders.recentOrders")}</h3>
-                {txs.length > 0 ? <>
-                    {txs.map((item, index) => {
-                        return (
-                            <IckbHistoryOrderItems
-                                key={`${item.txHash}-${index}`}
-                                item={item}
-                            />
-                        )
-                    })}
+                {entries.length > 0 ? <>
+                    {entries.map((entry) => <IckbHistoryOrderItems key={entry.txHash} entry={entry} />)}
                     {data?.hasMore ? (
                         <button
                             className="text-cyan-400 mt-4 hover:underline"

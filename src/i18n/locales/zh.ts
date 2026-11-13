@@ -136,9 +136,11 @@ const zh = {
   recentDeposits: {
     recentDeposits: "最近存款",
   },
+  ickbDirection: {
+    "ckb-to-ickb": "CKB 兑换 iCKB",
+    "ickb-to-ckb": "iCKB 兑换 CKB",
+  },
   ickbForm: {
-    deposit: "CKB 兑换 iCKB",
-    withdraw: "iCKB 兑换 CKB",
     stateError: "无法加载 iCKB 数据，正在重试……",
   },
   ickbDeposit: {
@@ -175,24 +177,14 @@ const zh = {
     noActiveOrders: "暂无兑换",
   },
   ickbOrderItem: {
-    youSwap: "您兑换",
-    youWithdraw: "您兑换",
     completed: "可领取",
     pending: "兑换中",
-    swapCkbToIckb: "CKB 兑换 iCKB",
-    withdrawCkbFromIckb: "iCKB 兑换 CKB",
     estimatedFill: "就绪：{{date}}",
   },
   ickbHistoryOrders: {
     recentOrders: "历史记录",
     noRecentTransactions: "暂无最近交易",
     viewAllHistory: "查看全部历史",
-  },
-  ickbHistoryOrderItems: {
-    swapCkbToIckb: "CKB 兑换 iCKB",
-    withdrawCkbFromIckb: "iCKB 兑换 CKB",
-    nervosDAODeposit: "Nervos DAO 存款",
-    nervosDAOWithdraw: "Nervos DAO 提取",
   },
   ickbInfo: {
     whatIsIckb: "什么是 iCKB？",

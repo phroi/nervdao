@@ -34,23 +34,20 @@ export function identityKey(value: object | undefined): number {
 }
 
 /**
- * The account's newest conversions filling at least `rows` History rows, one per operation,
- * and whether older ones exist. Counted in rows, not entries, since an entry holds one or
- * more operations; whole entries only, so a transaction is never shown in part.
+ * The account's newest `rows` conversions, one History row each, and whether older ones
+ * exist.
  */
 export async function readHistoryPage(
   signer: ccc.Signer,
   rows: number,
 ): Promise<{ entries: ickb.HistoryEntry[]; hasMore: boolean }> {
   const entries: ickb.HistoryEntry[] = [];
-  let count = 0;
   // One entry past the page tells whether to offer more; returning stops the reads.
   for await (const entry of ickb.readHistory(signer)) {
-    if (count >= rows) {
+    if (entries.length >= rows) {
       return { entries, hasMore: true };
     }
     entries.push(entry);
-    count += entry.operations.length;
   }
   return { entries, hasMore: false };
 }

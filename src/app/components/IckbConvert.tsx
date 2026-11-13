@@ -31,13 +31,13 @@ const IckbConvert: React.FC<{
   const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
-  const [native, available, balance] = isCkb
-    ? [state.ckbNative, state.ckbAvailable, state.ckbBalance]
-    : [state.ickbNative, state.ickbAvailable, state.ickbBalance];
-  // As the iCKB DApp shows them: what the wallet holds, then what a conversion still holds,
+  const [native, collectable, converting] = isCkb
+    ? [state.ckbNative, state.ckbCollectable, state.ckbConverting]
+    : [state.ickbNative, state.ickbCollectable, state.ickbConverting];
+  // As the iCKB DApp shows them: what the wallet holds, then what conversions still hold,
   // collectable when all of it returns with the next transaction, else converting.
-  const held = balance - native;
-  const isCollectable = held > BigInt(0) && balance === available;
+  const held = collectable + converting;
+  const isCollectable = collectable > BigInt(0) && converting === BigInt(0);
 
   const { t } = useTranslation();
   const signer = ccc.useSigner();
