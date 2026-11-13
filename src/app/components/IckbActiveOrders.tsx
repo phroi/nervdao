@@ -48,7 +48,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </button>}
                 </h3>
                 {orders.length > 0 &&
-                    <div className="grid lg:grid-cols-2 gap-2">
+                    <div className="grid gap-2">
                         {orders.map((order) => (
                             <IckbOrderItem
                                 key={order.master.cell.outPoint.toHex()}

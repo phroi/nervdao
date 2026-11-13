@@ -43,19 +43,20 @@ export function IckbOrderItem({
         {formatBalance(ccc.fixedPointToString(offered))}
         {isCkb2Udt ? " CKB" : " iCKB"}
       </div>
-      <div className="text-sm text-gray-400 space-y-1">
-        <p>
-          {isCkb2Udt
-            ? t("ickbOrderItem.swapCkbToIckb")
-            : t("ickbOrderItem.withdrawCkbFromIckb")}
-        </p>
-        <p>{new Date(Number(createdAt)).toLocaleString()}</p>
+      <p className="text-sm text-gray-400 mb-1">
+        {isCkb2Udt
+          ? t("ickbOrderItem.swapCkbToIckb")
+          : t("ickbOrderItem.withdrawCkbFromIckb")}
+      </p>
+      {/* DaoCard's cycle row: when it began on the left, when it is ready on the right. */}
+      <div className="flex flex-wrap justify-between items-center gap-x-4 text-sm text-gray-400">
+        <span>{new Date(Number(createdAt)).toLocaleString()}</span>
         {!isReady && (
-          <p>
+          <span>
             {t("ickbOrderItem.estimatedFill", {
               date: new Date(Number(readyAt)).toLocaleString(),
             })}
-          </p>
+          </span>
         )}
       </div>
     </div>
