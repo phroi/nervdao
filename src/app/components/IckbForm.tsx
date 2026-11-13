@@ -16,8 +16,8 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
             <div className="space-y-6 flex flex-col flex-1">
                 <div className="bg-gray-800 rounded-lg p-6">
                     <div className="flex flex-row font-play mb-6 border border-[#777] rounded-lg text-center">
-                        <div className={`basis-1/2 py-4 rounded-l-lg cursor-pointer  ${status === 'deposit' && 'bg-cyan-500 text-gray-800 font-bold'}`} onClick={() => setStatus('deposit')}>{t("ickbForm.deposit")}</div>
-                        <div className={`basis-1/2 py-4 rounded-r-lg cursor-pointer  ${status === 'withdraw' && 'bg-cyan-500 text-gray-800 font-bold'}`} onClick={() => setStatus('withdraw')}>{t("ickbForm.withdraw")}</div>
+                        <div className={`basis-1/2 py-4 rounded-l-lg cursor-pointer  ${status === 'deposit' && 'bg-btn-gradient text-gray-800 font-bold'}`} onClick={() => setStatus('deposit')}>{t("ickbForm.deposit")}</div>
+                        <div className={`basis-1/2 py-4 rounded-r-lg cursor-pointer  ${status === 'withdraw' && 'bg-btn-gradient text-gray-800 font-bold'}`} onClick={() => setStatus('withdraw')}>{t("ickbForm.withdraw")}</div>
                     </div>
                     <div className={status === 'deposit' ? 'block' : 'hidden'}><IckbConvert state={state} direction="ckb-to-ickb" /></div>
                     <div className={status !== 'deposit' ? 'block' : 'hidden'}><IckbConvert state={state} direction="ickb-to-ckb" /></div>
