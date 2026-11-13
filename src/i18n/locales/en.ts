@@ -211,7 +211,7 @@ const en = {
     fasterWithdrawals: "No 30-Day Wait: ",
     fasterWithdrawalsDesc: "Convert back to CKB from a pool deposit close to its claim, or through a bot, instead of waiting through your own ~30-day Nervos DAO cycle.",
     greaterLiquidity: "Greater Liquidity: ",
-    greaterLiquidityDesc: "Use or trade iCKB tokens anytime, unlike traditional locked NervosDAO deposits.",
+    greaterLiquidityDesc: "Use or trade iCKB tokens anytime, unlike traditional locked Nervos DAO deposits.",
     learnMore: "Learn more",
   },
   ickbOrderInfo: {

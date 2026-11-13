@@ -211,7 +211,7 @@ const zh = {
     fasterWithdrawals: "无需等待 30 天：",
     fasterWithdrawalsDesc: "通过临近可提取时间的池存款或机器人兑换回 CKB，无需等待您自己约 30 天的 Nervos DAO 周期。",
     greaterLiquidity: "流动性更高：",
-    greaterLiquidityDesc: "随时使用或交易 iCKB 代币，不像传统锁定的 NervosDAO 存款。",
+    greaterLiquidityDesc: "随时使用或交易 iCKB 代币，不像传统锁定的 Nervos DAO 存款。",
     learnMore: "了解更多",
   },
   ickbOrderInfo: {
