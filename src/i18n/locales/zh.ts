@@ -137,6 +137,8 @@ const zh = {
     recentDeposits: "最近存款",
   },
   ickbForm: {
+    deposit: "CKB 兑换 iCKB",
+    withdraw: "iCKB 兑换 CKB",
     pendingNervosDAOWithdraw: "通过 Nervos DAO 提取兑换中",
     stateError: "无法加载 iCKB 数据，正在重试……",
   },
@@ -178,8 +180,8 @@ const zh = {
     youWithdraw: "您兑换",
     completed: "已就绪",
     pending: "兑换中",
-    swapCkbToIckb: "CKB → iCKB 订单",
-    withdrawCkbFromIckb: "iCKB → CKB 订单",
+    swapCkbToIckb: "CKB 兑换 iCKB 订单",
+    withdrawCkbFromIckb: "iCKB 兑换 CKB 订单",
     estimatedFill: "就绪：{{date}}",
   },
   ickbHistoryOrders: {
@@ -188,20 +190,20 @@ const zh = {
     viewAllHistory: "查看全部历史",
   },
   ickbHistoryOrderItems: {
-    swapCkbToIckb: "CKB → iCKB 订单",
-    withdrawCkbFromIckb: "iCKB → CKB 订单",
+    swapCkbToIckb: "CKB 兑换 iCKB 订单",
+    withdrawCkbFromIckb: "iCKB 兑换 CKB 订单",
     nervosDAODeposit: "Nervos DAO 存款",
     nervosDAOWithdraw: "Nervos DAO 提取",
   },
   ickbMaturityItems: {
     withdrawFromNervosDAO: "Nervos DAO 提取",
-    withdrawTooltip: "iCKB → CKB 兑换的一部分从 Nervos DAO 提取了一笔临近可提取时间的池存款：就绪后即可领取其 CKB",
+    withdrawTooltip: "iCKB 兑换 CKB 时，有一部分从 Nervos DAO 提取了一笔临近可提取时间的池存款：就绪后即可领取其 CKB",
     matured: "已就绪",
     readyAt: "就绪：{{date}}",
   },
   ickbRecepitsItems: {
     depositIntoNervosDAO: "Nervos DAO 存款",
-    depositTooltip: "CKB → iCKB 兑换的一部分直接存入了 Nervos DAO：领取时将转换为 iCKB",
+    depositTooltip: "CKB 兑换 iCKB 时，有一部分直接存入了 Nervos DAO：领取时将转换为 iCKB",
   },
   ickbInfo: {
     whatIsIckb: "什么是 iCKB？",

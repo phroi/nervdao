@@ -21,7 +21,7 @@ function amountOf(text: string): bigint {
   }
 }
 
-/** The CKB → iCKB and iCKB → CKB tabs: the same flow, each its own texts. */
+/** The CKB to iCKB and iCKB to CKB tabs: the same flow, each its own texts. */
 const IckbConvert: React.FC<{
   state: ickb.State;
   direction: ickb.ConversionDirection;
