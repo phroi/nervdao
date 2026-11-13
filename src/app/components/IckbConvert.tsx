@@ -55,14 +55,15 @@ const IckbConvert: React.FC<{
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
 
+  const previewKey = [
+    "ickbPreview",
+    identityKey(signer),
+    identityKey(state),
+    direction,
+    String(settled),
+  ];
   const preview = useQuery({
-    queryKey: [
-      "ickbPreview",
-      identityKey(signer),
-      identityKey(state),
-      direction,
-      String(settled),
-    ],
+    queryKey: previewKey,
     queryFn:
       signer && settled > BigInt(0)
         ? () =>
@@ -71,6 +72,14 @@ const IckbConvert: React.FC<{
     // A send builds again from a fresh read; meanwhile the preview stays as it was.
     enabled: !isBusy,
     retry: false,
+    // Each 30 s state refetch is a new key: keep the last build on screen while it rebuilds,
+    // but only for the same signer, direction and amount.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey.every(
+        (part, i) => i === 2 || part === previewKey[i],
+      )
+        ? previous
+        : undefined,
   });
   const built = preview.data;
 
