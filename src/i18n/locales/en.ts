@@ -195,13 +195,13 @@ const en = {
   },
   ickbMaturityItems: {
     withdrawFromNervosDAO: "Nervos DAO Withdrawal",
-    withdrawTooltip: "Order more than 100,000 iCKB will directly withdraw from Nervos DAO",
+    withdrawTooltip: "Part of an iCKB → CKB conversion withdrew a pool deposit close to its claim from Nervos DAO: its CKB is collectable once ready",
     matured: "ready",
     readyAt: "Ready: {{date}}",
   },
   ickbRecepitsItems: {
     depositIntoNervosDAO: "Nervos DAO Deposit",
-    depositTooltip: "Order more than 100,000 iCKB will directly deposit into Nervos DAO",
+    depositTooltip: "Part of a CKB → iCKB conversion went straight into a Nervos DAO deposit: collecting turns it into iCKB",
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",

@@ -195,13 +195,13 @@ const zh = {
   },
   ickbMaturityItems: {
     withdrawFromNervosDAO: "Nervos DAO 提取",
-    withdrawTooltip: "超过 100,000 iCKB 的订单将直接从 Nervos DAO 提取",
+    withdrawTooltip: "iCKB → CKB 兑换的一部分从 Nervos DAO 提取了一笔临近可提取时间的池存款：就绪后即可领取其 CKB",
     matured: "已就绪",
     readyAt: "就绪：{{date}}",
   },
   ickbRecepitsItems: {
     depositIntoNervosDAO: "Nervos DAO 存款",
-    depositTooltip: "超过 100,000 iCKB 的订单将直接存入 Nervos DAO",
+    depositTooltip: "CKB → iCKB 兑换的一部分直接存入了 Nervos DAO：领取时将转换为 iCKB",
   },
   ickbInfo: {
     whatIsIckb: "什么是 iCKB？",
