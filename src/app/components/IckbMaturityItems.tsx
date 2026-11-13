@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUp, Info } from "lucide-react";
+import { ClockArrowUp, Info } from "lucide-react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
@@ -18,8 +18,8 @@ export function IckbMaturityItems({
   return (
     <div className="flex items-center justify-between py-2">
       <div className="flex items-center">
-        <div className="bg-green-600 rounded-full p-2 mr-3">
-          <ArrowUp className="w-4 h-4" />
+        <div className="bg-purple-600 rounded-full p-2 mr-3">
+          <ClockArrowUp className="w-4 h-4" />
         </div>
         <div>
           <p className="text-white font-work-sans text-body-2 flex items-center">

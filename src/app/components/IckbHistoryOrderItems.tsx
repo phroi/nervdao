@@ -24,12 +24,13 @@ export function IckbHistoryOrderItems({
     const { t } = useTranslation();
     const { index } = useGetExplorerLink();
 
+    // The Converting badges' palette: cyan into iCKB, emerald back to CKB, purple while a
+    // Nervos DAO withdrawal matures; the Nervos DAO steps keep the Dashboard's own glyphs.
     const iconColor = {
-        order_withdraw: "bg-green-600",
-        dao_deposit: "bg-cyan-600",
-        dao_withdraw: "bg-green-600",
         order_deposit: "bg-cyan-600",
-
+        order_withdraw: "bg-emerald-600",
+        dao_deposit: "bg-cyan-600",
+        dao_withdraw: "bg-purple-600",
     }[item.operation];
     const actionText = {
         order_deposit: t("ickbHistoryOrderItems.swapCkbToIckb"),
@@ -37,12 +38,11 @@ export function IckbHistoryOrderItems({
         dao_deposit: t("ickbHistoryOrderItems.nervosDAODeposit"),
         dao_withdraw: t("ickbHistoryOrderItems.nervosDAOWithdraw"),
     }[item.operation];
-    // As on the Dashboard: in toward Nervos DAO and iCKB downloads in cyan, out to CKB goes up in green.
     const Icon = {
-        order_deposit: icons["Download"],
-        order_withdraw: icons["ArrowUp"],
+        order_deposit: icons["ArrowRightLeft"],
+        order_withdraw: icons["ArrowRightLeft"],
         dao_deposit: icons["Download"],
-        dao_withdraw: icons["ArrowUp"],
+        dao_withdraw: icons["ClockArrowUp"],
     }[item.operation];
 
     return (
