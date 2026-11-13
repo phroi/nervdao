@@ -2,7 +2,7 @@
 import React from "react";
 import IckbForm from "./IckbForm";
 import { Tooltip } from "react-tooltip";
-import { MutatingDots } from "react-loader-spinner";
+import SkeletonLoader from "./SkeletonLoader";
 import { useTranslation } from "react-i18next";
 import { useIckbState } from "@/cores/ickb";
 
@@ -14,20 +14,23 @@ const Ickb: React.FC = () => {
 
       <div className="flex flex-col flex-grow lg:flex-row lg:items-stretch gap-6">
 
-        {state ? <IckbForm state={state} /> : <div className="h-full w-full flex  items-center justify-center">
-          {isError ? <p className="text-gray-400">{t("ickbForm.stateError")}</p> : <MutatingDots
-            visible={true}
-            height="120"
-            color="rgba(71,255,246,1)"
-            secondaryColor="rgba(71,255,246,0.8)"
-
-            width="120"
-            ariaLabel="fidget-spinner-loading"
-            wrapperStyle={{}}
-            wrapperClass="fidget-spinner-wrapper"
-          />}
-        </div>
-        }
+        {state ? <IckbForm state={state} /> : isError ? (
+          <div className="h-full w-full flex items-center justify-center">
+            <p className="text-gray-400">{t("ickbForm.stateError")}</p>
+          </div>
+        ) : (
+          // As DashboardProfile stands in for its card: one SkeletonLoader per card of IckbForm's two columns.
+          <>
+            <div className="space-y-6 flex flex-col flex-1">
+              <SkeletonLoader showHeader={false} itemCount={3} />
+              <SkeletonLoader showHeader={false} itemCount={1} />
+            </div>
+            <div className="space-y-6 flex flex-col flex-1">
+              <SkeletonLoader showHeader={false} itemCount={1} />
+              <SkeletonLoader showHeader={false} itemCount={3} />
+            </div>
+          </>
+        )}
 
       </div>
       <Tooltip id="my-tooltip" />
