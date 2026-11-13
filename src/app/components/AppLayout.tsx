@@ -91,23 +91,22 @@ const AppLayout: React.FC = () => {
       case "transfer":
         return t("common.transfer");
       case "ickb":
-        return <>
+        return <span className="flex items-center">
           iCKB
           <a
             data-tooltip-id="top-tooltip"
-            className="hidden sm:inline-block "
+            className="hidden sm:flex"
             data-tooltip-html={ReactDOMServer.renderToStaticMarkup(IckbInfo({ whatIsIckb: t("ickbInfo.whatIsIckb"), desc: t("ickbInfo.desc"), fasterWithdrawals: t("ickbInfo.fasterWithdrawals"), fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"), greaterLiquidity: t("ickbInfo.greaterLiquidity"), greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"), learnMore: t("ickbInfo.learnMore") }))}
           >
             <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
           </a>
           <a
-
-            className="inline-block sm:hidden "
+            className="flex sm:hidden"
             onClick={()=>{setInfoOpen(true)}}
           >
             <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
           </a>
-        </>;
+        </span>;
       default:
         return currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
     }
