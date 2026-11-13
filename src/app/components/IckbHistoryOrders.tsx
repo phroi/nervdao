@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 // at desktop height. Idle, the form is shorter and this column already the taller one.
 const PAGE_SIZE = 7;
 
-const IckbHistoryOrders: React.FC<{ className?: string }> = ({ className = "" }) => {
+const IckbHistoryOrders: React.FC = () => {
     const signer = ccc.useSigner();
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
@@ -40,7 +40,7 @@ const IckbHistoryOrders: React.FC<{ className?: string }> = ({ className = "" })
 
     return (
         <>
-            <div className={`bg-gray-900 rounded-lg p-4 flex flex-col ${className}`}>
+            <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
                 <h3 className="text-xl font-play font-bold mb-4">{t("ickbHistoryOrders.recentOrders")}</h3>
                 {txs.length > 0 ? <>
                     {txs.map((item, index) => {

@@ -24,7 +24,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
             </div>
             <div className="space-y-6 flex flex-col flex-1">
                 <IckbActiveOrders state={state} />
-                <IckbHistoryOrders className="flex-grow" />
+                <IckbHistoryOrders />
             </div>
         </>
     );
