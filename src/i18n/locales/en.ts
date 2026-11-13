@@ -200,7 +200,7 @@ const en = {
   ickbMaturityItems: {
     withdrawFromNervosDAO: "Nervos DAO Withdrawal",
     withdrawTooltip: "Part of an iCKB to CKB conversion withdrew a pool deposit close to its claim from Nervos DAO: its CKB is collectable once ready",
-    matured: "collectable",
+    matured: "Collectable",
     readyAt: "Ready: {{date}}",
   },
   ickbRecepitsItems: {

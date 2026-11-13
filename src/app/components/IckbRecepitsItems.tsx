@@ -16,13 +16,13 @@ export function IckbRecepitsItems({
   const { t } = useTranslation();
   const { createdAt } = ickb.datesOf(state, receipt);
   return (
-    <div className="flex items-center justify-between py-2 ">
+    <div className="flex items-center justify-between py-2">
       <div className="flex items-center">
-        <div className={"bg-green-600 rounded-full p-2 mr-3"}>
+        <div className="bg-cyan-600 rounded-full p-2 mr-3">
           <Download className="w-4 h-4" />
         </div>
         <div>
-          <p className="text-white font-work-sans flex items-center">
+          <p className="text-white font-work-sans text-body-2 flex items-center">
             {" "}
             <span>{t("ickbRecepitsItems.depositIntoNervosDAO")}</span>
             <a
@@ -37,12 +37,8 @@ export function IckbRecepitsItems({
           </p>
         </div>
       </div>
-      <div className="text-white font-work-sans text-body-2 flex items-center">
-        <div className="mr-4">
-          <p className="text-base font-bold font-play ">
-            {formatBalance(ccc.fixedPointToString(receipt.udtValue))} iCKB
-          </p>
-        </div>
+      <div className="text-white font-work-sans text-body-2">
+        {formatBalance(ccc.fixedPointToString(receipt.udtValue))} iCKB
       </div>
     </div>
   );

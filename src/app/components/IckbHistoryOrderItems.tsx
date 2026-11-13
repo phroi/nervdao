@@ -35,11 +35,12 @@ export function IckbHistoryOrderItems({
         dao_deposit: t("ickbHistoryOrderItems.nervosDAODeposit"),
         dao_withdraw: t("ickbHistoryOrderItems.nervosDAOWithdraw"),
     }[item.operation];
+    // As on the Dashboard: in toward Nervos DAO and iCKB downloads in cyan, out to CKB goes up in green.
     const Icon = {
-        order_deposit: icons["ArrowUp"],
-        order_withdraw: icons["Download"],
-        dao_deposit: icons["ArrowUp"],
-        dao_withdraw: icons["Download"],
+        order_deposit: icons["Download"],
+        order_withdraw: icons["ArrowUp"],
+        dao_deposit: icons["Download"],
+        dao_withdraw: icons["ArrowUp"],
     }[item.operation];
 
     return (
@@ -50,22 +51,16 @@ export function IckbHistoryOrderItems({
             className="flex items-center justify-between py-2 rounded-lg px-2 -mx-2 transition-colors hover:bg-white/10"
         >
             <div className="flex items-center">
-                <div className={`${iconColor}  rounded-full p-2 mr-3`}>
+                <div className={`${iconColor} rounded-full p-2 mr-3`}>
                     <Icon className="w-4 h-4" />
                 </div>
                 <div>
-                    <p className="text-white font-work-sans text-body-2 flex items-center"> {actionText}</p>
+                    <p className="text-white font-work-sans text-body-2">{actionText}</p>
                     <p className="text-gray-400 font-work-sans text-sm">{new Date(Number(item.timestamp)).toLocaleString()}</p>
                 </div>
             </div>
-            <div className="text-white font-work-sans text-body-2 flex items-center" >
-                <div className="mr-4">
-                    <p className="text-base font-bold font-play ">
-                        
-                        {Number(ccc.fixedPointToString(item.amount)).toFixed(2)} {item.unit}
-                        {/* {parseFloat((Number(item.amount / CKB)).toString()).toFixed(2)} {item.unit} */}
-                    </p>
-                </div>
+            <div className="text-white font-work-sans text-body-2">
+                {ccc.fixedPointToString(item.amount)} {item.unit}
             </div>
         </a>
     );
