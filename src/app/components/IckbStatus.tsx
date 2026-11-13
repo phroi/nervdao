@@ -20,7 +20,7 @@ const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
       tooltip: t("ickbStatus.poolBalanceTooltip"),
       value: <Amount value={formatBalance(ccc.fixedPointToString(state.poolCkb))} unit="CKB" />,
     },
-    { label: t("ickbStatus.apy"), value: <Amount value={`~${state.apyPercent.toFixed(2)}`} unit="%" /> },
+    { label: t("ickbStatus.apy"), value: <span className="tabular-nums">~{state.apyPercent.toFixed(2)}%</span> },
   ];
   // The conversion form's Rate and You'll receive rows: one line per figure, label left, value right.
   return (
