@@ -137,8 +137,6 @@ const en = {
     recentDeposits: "Recent Deposits",
   },
   ickbForm: {
-    deposit: "CKB → iCKB",
-    withdraw: "iCKB → CKB",
     pendingNervosDAOWithdraw: "Converting via Nervos DAO Withdrawals",
     stateError: "Unable to load iCKB data. Retrying...",
   },

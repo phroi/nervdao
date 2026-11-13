@@ -137,8 +137,6 @@ const zh = {
     recentDeposits: "最近存款",
   },
   ickbForm: {
-    deposit: "CKB → iCKB",
-    withdraw: "iCKB → CKB",
     pendingNervosDAOWithdraw: "通过 Nervos DAO 提取兑换中",
     stateError: "无法加载 iCKB 数据，正在重试……",
   },

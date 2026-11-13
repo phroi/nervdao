@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ickb } from "@ickb/sdk";
+import { ArrowRight } from "lucide-react";
 import IckbConvert from "./IckbConvert";
 import IckbStatus from "./IckbStatus";
 import { IckbMaturityItems } from "./IckbMaturityItems";
@@ -16,8 +17,8 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
             <div className="space-y-6 flex flex-col flex-1">
                 <div className="bg-gray-900 rounded-lg p-6">
                     <div className="flex flex-row font-play mb-4 mt-4 border border-[#777] rounded-lg text-center">
-                        <div className={`basis-1/2 py-4 rounded-l-lg cursor-pointer  ${status === 'deposit' && 'bg-cyan-500 text-gray-800 font-bold'}`} onClick={() => setStatus('deposit')}>{t("ickbForm.deposit")}</div>
-                        <div className={`basis-1/2 py-4 rounded-r-lg cursor-pointer  ${status === 'withdraw' && 'bg-cyan-500 text-gray-800 font-bold'}`} onClick={() => setStatus('withdraw')}>{t("ickbForm.withdraw")}</div>
+                        <div className={`basis-1/2 py-4 rounded-l-lg cursor-pointer  ${status === 'deposit' && 'bg-cyan-500 text-gray-800 font-bold'}`} onClick={() => setStatus('deposit')}><Direction from="CKB" to="iCKB" /></div>
+                        <div className={`basis-1/2 py-4 rounded-r-lg cursor-pointer  ${status === 'withdraw' && 'bg-cyan-500 text-gray-800 font-bold'}`} onClick={() => setStatus('withdraw')}><Direction from="iCKB" to="CKB" /></div>
                     </div>
                     <div className={status === 'deposit' ? 'block' : 'hidden'}><IckbConvert state={state} direction="ckb-to-ickb" /></div>
                     <div className={status !== 'deposit' ? 'block' : 'hidden'}><IckbConvert state={state} direction="ickb-to-ckb" /></div>
@@ -45,5 +46,14 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
         </>
     );
 };
+
+// An icon, not a "→" in the text: the glyph sits off the middle of the tab font.
+const Direction: React.FC<{ from: string; to: string }> = ({ from, to }) => (
+    <span className="inline-flex items-center gap-1.5">
+        {from}
+        <ArrowRight size={16} aria-hidden="true" />
+        {to}
+    </span>
+);
 
 export default IckbForm;
