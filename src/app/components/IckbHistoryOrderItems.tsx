@@ -24,11 +24,11 @@ export function IckbHistoryOrderItems({
     const { t } = useTranslation();
     const { index } = useGetExplorerLink();
 
-    // The Converting badges' palette: cyan into iCKB, emerald back to CKB, purple while a
-    // Nervos DAO withdrawal matures; the Nervos DAO steps keep the Dashboard's own glyphs.
+    // The selected direction tab's fill, each direction drawn as what it yields: iCKB as the
+    // sidebar's droplet, CKB as coins. The Nervos DAO steps keep the Dashboard's glyphs.
     const iconColor = {
-        order_deposit: "bg-cyan-600",
-        order_withdraw: "bg-emerald-600",
+        order_deposit: "bg-btn-gradient text-gray-800",
+        order_withdraw: "bg-btn-gradient text-gray-800",
         dao_deposit: "bg-cyan-600",
         dao_withdraw: "bg-purple-600",
     }[item.operation];
@@ -39,8 +39,8 @@ export function IckbHistoryOrderItems({
         dao_withdraw: t("ickbHistoryOrderItems.nervosDAOWithdraw"),
     }[item.operation];
     const Icon = {
-        order_deposit: icons["ArrowRightLeft"],
-        order_withdraw: icons["ArrowRightLeft"],
+        order_deposit: icons["Droplet"],
+        order_withdraw: icons["Coins"],
         dao_deposit: icons["Download"],
         dao_withdraw: icons["ClockArrowUp"],
     }[item.operation];
@@ -53,8 +53,9 @@ export function IckbHistoryOrderItems({
             className="flex items-center justify-between py-2 rounded-lg px-2 -mx-2 transition-colors hover:bg-white/10"
         >
             <div className="flex items-center">
-                <div className={`${iconColor} rounded-full p-2 mr-3`}>
-                    <Icon className="w-4 h-4" />
+                {/* The Dashboard's 32px circle, its glyph spanning nearly 60% of it so it reads at a glance. */}
+                <div className={`${iconColor} rounded-full p-[5px] mr-3`}>
+                    <Icon className="w-[22px] h-[22px]" />
                 </div>
                 <div>
                     <p className="text-white font-work-sans text-body-2">{actionText}</p>
