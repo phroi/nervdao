@@ -13,7 +13,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
     const { isBusy, convert } = useIckbTransaction();
     const orders = [...state.availableOrders, ...state.pendingOrders];
-    // Extract is a conversion of zero, which collects what is ready (filled orders, ones the
+    // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
     const collect = () => convert("ckb-to-ickb", BigInt(0));
     const [infoOpen, setInfoOpen] = useState(false);

@@ -21,7 +21,7 @@ function amountOf(text: string): bigint {
   }
 }
 
-/** The deposit (CKB to iCKB) and withdraw (iCKB to CKB) tab: the same flow, each its own texts. */
+/** The CKB → iCKB and iCKB → CKB tabs: the same flow, each its own texts. */
 const IckbConvert: React.FC<{
   state: ickb.State;
   direction: ickb.ConversionDirection;
@@ -230,7 +230,7 @@ const IckbConvert: React.FC<{
       <button
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
-        // Converting zero would only collect; the Extract button owns that.
+        // Converting zero would only collect; the Collect button owns that.
         disabled={isBusy || amount === BigInt(0) || built?.ok === false}
       >
         {buttonText}
