@@ -49,7 +49,6 @@ const IckbConvert: React.FC<{
     return () => clearTimeout(handler);
   }, [text]);
   const amount = amountOf(text);
-  const hasAmount = amount > BigInt(0);
   const settled = amountOf(settledText);
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
@@ -82,7 +81,7 @@ const IckbConvert: React.FC<{
         : undefined,
   });
   // A build for an amount still being typed describes another conversion.
-  const isCurrent = hasAmount && settled === amount;
+  const isCurrent = amount > BigInt(0) && settled === amount;
   const built = isCurrent ? preview.data : undefined;
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -180,7 +179,7 @@ const IckbConvert: React.FC<{
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.conversionFee")}</span>
           <Amount
-            value={hasAmount && quote.ok ? `≤${ccc.fixedPointToString(quote.ckbFee)}` : "..."}
+            value={built?.ok ? ccc.fixedPointToString(built.conversionFee) : "..."}
             unit="CKB"
           />
         </div>
