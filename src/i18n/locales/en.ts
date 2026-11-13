@@ -139,7 +139,6 @@ const en = {
   ickbForm: {
     deposit: "CKB to iCKB",
     withdraw: "iCKB to CKB",
-    pendingNervosDAOWithdraw: "Converting via Nervos DAO Withdrawals",
     stateError: "Unable to load iCKB data. Retrying...",
   },
   ickbDeposit: {
@@ -194,16 +193,6 @@ const en = {
     withdrawCkbFromIckb: "iCKB to CKB",
     nervosDAODeposit: "Nervos DAO Deposit",
     nervosDAOWithdraw: "Nervos DAO Withdrawal",
-  },
-  ickbMaturityItems: {
-    withdrawFromNervosDAO: "Nervos DAO Withdrawal",
-    withdrawTooltip: "Part of an iCKB to CKB conversion withdrew a pool deposit close to its claim from Nervos DAO: its CKB is collectable once ready",
-    matured: "Collectable",
-    readyAt: "Ready: {{date}}",
-  },
-  ickbRecepitsItems: {
-    depositIntoNervosDAO: "Nervos DAO Deposit",
-    depositTooltip: "Part of a CKB to iCKB conversion went straight into a Nervos DAO deposit: collecting turns it into iCKB",
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",

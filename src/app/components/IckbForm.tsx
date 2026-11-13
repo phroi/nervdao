@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
 import IckbStatus from "./IckbStatus";
-import { IckbMaturityItems } from "./IckbMaturityItems";
 import IckbActiveOrders from "./IckbActiveOrders";
 import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
@@ -10,7 +9,6 @@ import { useTranslation } from "react-i18next";
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [status, setStatus] = useState<string>("deposit");
     const { t } = useTranslation();
-    const withdrawals = [...state.readyWithdrawals, ...state.pendingWithdrawals];
     return (
         <>
             <div className="space-y-6 flex flex-col flex-1">
@@ -22,20 +20,6 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     <div className={status === 'deposit' ? 'block' : 'hidden'}><IckbConvert state={state} direction="ckb-to-ickb" /></div>
                     <div className={status !== 'deposit' ? 'block' : 'hidden'}><IckbConvert state={state} direction="ickb-to-ckb" /></div>
                 </div>
-                {withdrawals.length > 0 &&
-                    <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-                        <h3 className="text-xl font-play font-bold mb-4">{t("ickbForm.pendingNervosDAOWithdraw")}</h3>
-                        <div>
-                            {withdrawals.map((group) => (
-                                <IckbMaturityItems
-                                    key={group.owner.cell.outPoint.toHex()}
-                                    group={group}
-                                    state={state}
-                                />
-                            ))}
-                        </div>
-                    </div>
-                }
                 <IckbStatus state={state} />
             </div>
             <div className="space-y-6 flex flex-col flex-1">

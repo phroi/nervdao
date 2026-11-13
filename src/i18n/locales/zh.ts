@@ -139,7 +139,6 @@ const zh = {
   ickbForm: {
     deposit: "CKB 兑换 iCKB",
     withdraw: "iCKB 兑换 CKB",
-    pendingNervosDAOWithdraw: "通过 Nervos DAO 提取兑换中",
     stateError: "无法加载 iCKB 数据，正在重试……",
   },
   ickbDeposit: {
@@ -194,16 +193,6 @@ const zh = {
     withdrawCkbFromIckb: "iCKB 兑换 CKB",
     nervosDAODeposit: "Nervos DAO 存款",
     nervosDAOWithdraw: "Nervos DAO 提取",
-  },
-  ickbMaturityItems: {
-    withdrawFromNervosDAO: "Nervos DAO 提取",
-    withdrawTooltip: "iCKB 兑换 CKB 时，有一部分从 Nervos DAO 提取了一笔临近可提取时间的池存款：就绪后即可领取其 CKB",
-    matured: "可领取",
-    readyAt: "就绪：{{date}}",
-  },
-  ickbRecepitsItems: {
-    depositIntoNervosDAO: "Nervos DAO 存款",
-    depositTooltip: "CKB 兑换 iCKB 时，有一部分直接存入了 Nervos DAO：领取时将转换为 iCKB",
   },
   ickbInfo: {
     whatIsIckb: "什么是 iCKB？",

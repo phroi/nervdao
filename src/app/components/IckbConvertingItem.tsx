@@ -1,24 +1,25 @@
 import React from "react";
 import { ccc } from "@ckb-ccc/connector-react";
-import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { formatBalance } from "@/utils/stringUtils";
 
-export function IckbOrderItem({
-  order,
-  state,
+/** One part of a conversion still in progress: an order, a withdrawal or a receipt. */
+export function IckbConvertingItem({
+  isCkb2Udt,
+  amount,
+  unit,
+  createdAt,
+  readyAt,
+  isCollectable,
 }: {
-  order: ickb.OrderGroup;
-  state: ickb.State;
+  isCkb2Udt: boolean;
+  amount: bigint;
+  unit: "CKB" | "iCKB";
+  createdAt: bigint;
+  readyAt: bigint;
+  isCollectable: boolean;
 }) {
   const { t } = useTranslation();
-  const isCkb2Udt = order.order.data.info.isCkb2Udt();
-  // What the order offered when minted: its origin, since every fill replaces the order cell.
-  const offered = isCkb2Udt
-    ? order.origin.ckbUnoccupied
-    : order.origin.udtValue;
-  const { createdAt, readyAt } = ickb.datesOf(state, order);
-  const isReady = readyAt <= state.tip.timestamp;
 
   // Styled as the Dashboard's DaoCard: emerald for funds to collect, purple for funds on their way.
   return (
@@ -29,7 +30,7 @@ export function IckbOrderItem({
             ? t("ickbOrderItem.youSwap")
             : t("ickbOrderItem.youWithdraw")}
         </span>
-        {isReady ? (
+        {isCollectable ? (
           <span className="px-2 py-0.5 rounded text-xs bg-emerald-900 text-emerald-400">
             {t("ickbOrderItem.completed")}
           </span>
@@ -40,8 +41,7 @@ export function IckbOrderItem({
         )}
       </div>
       <div className="text-2xl font-bold text-white mb-4">
-        {formatBalance(ccc.fixedPointToString(offered))}
-        {isCkb2Udt ? " CKB" : " iCKB"}
+        {formatBalance(ccc.fixedPointToString(amount))} {unit}
       </div>
       <p className="text-sm text-gray-400 mb-1">
         {isCkb2Udt
@@ -51,7 +51,7 @@ export function IckbOrderItem({
       {/* DaoCard's cycle row: when it began on the left, when it is ready on the right. */}
       <div className="flex flex-wrap justify-between items-center gap-x-4 text-sm text-gray-400">
         <span>{new Date(Number(createdAt)).toLocaleString()}</span>
-        {!isReady && (
+        {!isCollectable && (
           <span>
             {t("ickbOrderItem.estimatedFill", {
               date: new Date(Number(readyAt)).toLocaleString(),
