@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
   const { t } = useTranslation();
-  const tiles = [
+  const rows = [
     {
       label: t("ickbStatus.totalLiquidity"),
       value: `${formatBalance(ccc.fixedPointToString(state.poolIckb))} iCKB`,
@@ -21,21 +21,23 @@ const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
     },
     { label: t("ickbStatus.apy"), value: `~${state.apyPercent.toFixed(2)}%` },
   ];
-  // Full-width tiles as in the Dashboard profile: three side by side wrapped their figures.
+  // The conversion form's Rate and You'll receive rows: one line per figure, label left, value right.
   return (
     <div className="bg-gray-900 rounded-lg p-4">
       <h3 className="text-xl font-play font-bold mb-4">{t("ickbStatus.liquidity")}</h3>
-      {tiles.map(({ label, tooltip, value }) => (
-        <div key={label} className="bg-gray-800 relative rounded-lg p-3 mb-2">
-          <div className="flex items-center font-work-sans text-gray-400">
-            {label}
-            {tooltip && (
-              <Info size={16} className="ml-1 inline-block" data-tooltip-id="my-tooltip" data-tooltip-content={tooltip} />
-            )}
+      <div className="space-y-2">
+        {rows.map(({ label, tooltip, value }) => (
+          <div key={label} className="flex justify-between gap-4">
+            <span className="flex items-center">
+              {label}
+              {tooltip && (
+                <Info size={16} className="ml-1 inline-block" data-tooltip-id="my-tooltip" data-tooltip-content={tooltip} />
+              )}
+            </span>
+            <span>{value}</span>
           </div>
-          <div className="mt-1 font-play text-white text-lg font-bold">{value}</div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
