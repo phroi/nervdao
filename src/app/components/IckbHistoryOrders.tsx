@@ -5,7 +5,9 @@ import { readHistoryPage, identityKey } from "@/cores/ickb";
 import { IckbHistoryOrderItems, type RecentOrder } from "./IckbHistoryOrderItems";
 import { useTranslation } from "react-i18next";
 
-const PAGE_SIZE = 5;
+// Rows, not entries: enough to fill the card beside the form with a conversion preview open,
+// at desktop height. Idle, the form is shorter and this column already the taller one.
+const PAGE_SIZE = 7;
 
 const IckbHistoryOrders: React.FC<{ className?: string }> = ({ className = "" }) => {
     const signer = ccc.useSigner();
