@@ -100,10 +100,9 @@ const IckbConvert: React.FC<{
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row font-play mb-4 mt-8 text-left">
-        <div className="block sm:basis-1/2">
-          <p className="text-gray-400 mb-2 flex items-center">
-            <span className="w-2 h-2 bg-green-500 mr-2"></span>
+      <div className="flex flex-wrap gap-x-12 mb-2">
+        <div>
+          <p className="text-gray-400 mb-2">
             {t(
               isCkb
                 ? "ickbDeposit.ckbAvailable"
@@ -111,13 +110,11 @@ const IckbConvert: React.FC<{
             )}
           </p>
           <p className="text-2xl font-bold font-play mb-4">
-            {ccc.fixedPointToString(native)}{" "}
-            <span className="text-base font-normal">{inUnit}</span>
+            {ccc.fixedPointToString(native)} {inUnit}
           </p>
         </div>
-        <div className="block sm:basis-1/2">
+        <div>
           <p className="text-gray-400 mb-2 flex items-center">
-            <span className={"w-2 h-2 bg-yellow-500 mr-2"}></span>
             {t(isCollectable ? `${ns}.collectable` : `${ns}.pending`)}
             {isCkb && (
               <Info
@@ -128,49 +125,47 @@ const IckbConvert: React.FC<{
               />
             )}
           </p>
-          <p className="text-2xl font-bold font-play mb-4 flex items-center">
-            <span>
-              {ccc.fixedPointToString(held)}{" "}
-              <span className="text-base font-normal">{inUnit}</span>
-            </span>
+          <p className="text-2xl font-bold font-play mb-4">
+            {ccc.fixedPointToString(held)} {inUnit}
           </p>
         </div>
       </div>
-      <div className="relative mb-4 flex">
+      <div className="relative flex items-center mb-4">
         <input
-          className="w-full text-left rounded border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 text-base p-3 mt-1 pr-16 pl-14"
+          className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-16"
           type="text"
           inputMode="decimal"
           value={text}
           onChange={handleAmountChange}
-          placeholder="0"
-        />
-        <img
-          src={isCkb ? "/svg/icon-ckb.svg" : "/svg/icon-ickb-2.svg"}
-          className="absolute left-4 top-[18px]"
-          alt={inUnit}
+          placeholder={t(`${ns}.enterAmount`)}
         />
         <span
-          className="absolute right-4 top-[7px] p-3 flex items-center text-teal-500 cursor-pointer"
+          className="absolute right-0 p-3 flex items-center text-teal-500 cursor-pointer"
           onClick={() => setText(ccc.fixedPointToString(convertible))}
         >
           {t("common.max")}
         </span>
       </div>
-      <p className="text-center text-large font-bold text-cyan-500 mb-4 pb-2 ">
-        1 {inUnit} ≈{" "}
-        {rate.ok ? ccc.fixedPointToString(rate.convertedAmount) : "-"} {outUnit}
-      </p>
-      <div className="flex justify-between my-3 text-base">
-        <span>{t(`${ns}.receive`)}</span>
-        <span>
-          ≈
-          {ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0))}{" "}
-          {outUnit}
-        </span>
+      <div className="border-t border-white/20 pt-4 space-y-2">
+        <div className="flex justify-between">
+          <span>{t(`${ns}.rate`)}</span>
+          <span>
+            1 {inUnit} ≈{" "}
+            {rate.ok ? ccc.fixedPointToString(rate.convertedAmount) : "-"}{" "}
+            {outUnit}
+          </span>
+        </div>
+        <div className="flex justify-between">
+          <span>{t(`${ns}.receive`)}</span>
+          <span>
+            ≈
+            {ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0))}{" "}
+            {outUnit}
+          </span>
+        </div>
       </div>
       {amount > BigInt(0) && (built || preview.isError) && (
-        <div className="rounded border border-yellow-500 p-4 bg-yellow-500/[.12] my-3">
+        <div className="rounded border border-yellow-500 p-4 bg-yellow-500/[.12] mt-4">
           <h3 className="text-lg flex items-center">
             <TriangleAlert size={24} className="block mr-1" />
             <span className="block">{t(`${ns}.note`)}</span>
