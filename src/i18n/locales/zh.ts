@@ -143,9 +143,10 @@ const zh = {
     stateError: "无法加载 iCKB 数据，正在重试……",
   },
   ickbDeposit: {
-    ckbAvailable: "可用 CKB",
+    ckbAvailable: "钱包中",
     pending: "兑换中",
-    pendingTooltip: "兑换中的 CKB 在机器人成交其订单或其 Nervos DAO 提取就绪后即可使用。",
+    collectable: "可领取",
+    pendingTooltip: "兑换仍占用的 CKB：机器人成交其订单或其 Nervos DAO 提取就绪后即可领取。",
     receive: "您将获得",
     note: "注意",
     swap: "发起兑换",
@@ -153,8 +154,9 @@ const zh = {
     toBeConfirmed: "确认中……",
   },
   ickbWithdraw: {
-    withdrawableIckb: "可用 iCKB",
+    withdrawableIckb: "钱包中",
     pending: "兑换中",
+    collectable: "可领取",
     receive: "您将获得",
     note: "注意",
     withdraw: "发起兑换",

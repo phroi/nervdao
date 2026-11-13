@@ -143,9 +143,10 @@ const en = {
     stateError: "Unable to load iCKB data. Retrying...",
   },
   ickbDeposit: {
-    ckbAvailable: "CKB Available",
+    ckbAvailable: "In wallet",
     pending: "Converting",
-    pendingTooltip: "Converting CKB becomes available once a bot fills its order or its Nervos DAO withdrawal is ready.",
+    collectable: "Collectable",
+    pendingTooltip: "CKB a conversion still holds: collectable once a bot fills its order or its Nervos DAO withdrawal is ready.",
     receive: "You'll receive",
     note: "NOTE",
     swap: "Request conversion",
@@ -153,8 +154,9 @@ const en = {
     toBeConfirmed: "Confirming...",
   },
   ickbWithdraw: {
-    withdrawableIckb: "iCKB Available",
+    withdrawableIckb: "In wallet",
     pending: "Converting",
+    collectable: "Collectable",
     receive: "You'll receive",
     note: "NOTE",
     withdraw: "Request conversion",

@@ -30,11 +30,13 @@ const IckbConvert: React.FC<{
   const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
-  const available = isCkb ? state.ckbAvailable : state.ickbAvailable;
-  // The balances count the converting positions; available counts only what is collectable.
-  const converting = isCkb
-    ? state.ckbBalance - state.ckbAvailable
-    : state.ickbBalance - state.ickbAvailable;
+  const [native, available, balance] = isCkb
+    ? [state.ckbNative, state.ckbAvailable, state.ckbBalance]
+    : [state.ickbNative, state.ickbAvailable, state.ickbBalance];
+  // As the iCKB DApp shows them: what the wallet holds, then what a conversion still holds,
+  // collectable when all of it returns with the next transaction, else converting.
+  const held = balance - native;
+  const isCollectable = held > BigInt(0) && balance === available;
 
   const { t } = useTranslation();
   const signer = ccc.useSigner();
@@ -109,14 +111,14 @@ const IckbConvert: React.FC<{
             )}
           </p>
           <p className="text-2xl font-bold font-play mb-4">
-            {ccc.fixedPointToString(available)}{" "}
+            {ccc.fixedPointToString(native)}{" "}
             <span className="text-base font-normal">{inUnit}</span>
           </p>
         </div>
         <div className="block sm:basis-1/2">
           <p className="text-gray-400 mb-2 flex items-center">
             <span className={"w-2 h-2 bg-yellow-500 mr-2"}></span>
-            {t(`${ns}.pending`)}
+            {t(isCollectable ? `${ns}.collectable` : `${ns}.pending`)}
             {isCkb && (
               <Info
                 size={16}
@@ -128,7 +130,7 @@ const IckbConvert: React.FC<{
           </p>
           <p className="text-2xl font-bold font-play mb-4 flex items-center">
             <span>
-              {ccc.fixedPointToString(converting)}{" "}
+              {ccc.fixedPointToString(held)}{" "}
               <span className="text-base font-normal">{inUnit}</span>
             </span>
           </p>
