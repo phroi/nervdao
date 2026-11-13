@@ -36,14 +36,12 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </div>
                     </div>
                 }
-                {/* As on the Deposit page: history under the form on wide screens, last on narrow ones. */}
-                <IckbHistoryOrders className="flex-grow hidden lg:flex" />
+                <IckbStatus state={state} />
             </div>
             <div className="space-y-6 flex flex-col flex-1">
                 <IckbActiveOrders state={state} />
-                <IckbStatus state={state} />
+                <IckbHistoryOrders className="flex-grow" />
             </div>
-            <IckbHistoryOrders className="flex-grow lg:hidden" />
         </>
     );
 };
