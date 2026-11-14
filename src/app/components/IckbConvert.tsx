@@ -28,7 +28,9 @@ function amountOf(text: string): bigint {
 const IckbConvert: React.FC<{
   state: ickb.State;
   direction: ickb.ConversionDirection;
-}> = ({ state, direction }) => {
+  /** Told the amount being typed, for the rate chart beside the form. */
+  onAmount: (amount: bigint) => void;
+}> = ({ state, direction, onAmount }) => {
   const isCkb = direction === "ckb-to-ickb";
   const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
@@ -44,6 +46,7 @@ const IckbConvert: React.FC<{
     return () => clearTimeout(handler);
   }, [text]);
   const amount = amountOf(text);
+  useEffect(() => onAmount(amount), [amount, onAmount]);
   const settled = amountOf(settledText);
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);

@@ -201,7 +201,7 @@ const en = {
     tipDesc: "Collect takes everything ready, including the ready parts of a partially collectable conversion; the rest keeps converting.",
   },
   ickbChart: {
-    title: "1 {{unit}} over time",
+    title: "{{amount}} {{unit}} worth over time",
     inUnit: "in {{unit}}",
     captionIckb: "iCKB earns Nervos DAO compensation, so 1 iCKB is worth a little more CKB every day.",
     captionCkb: "iCKB earns Nervos DAO compensation, so 1 CKB buys a little less iCKB every day.",

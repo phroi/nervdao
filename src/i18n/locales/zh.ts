@@ -201,7 +201,7 @@ const zh = {
     tipDesc: "“领取”会领取所有已就绪的部分，包括部分可领取兑换中已就绪的部分，其余部分继续兑换。",
   },
   ickbChart: {
-    title: "1 {{unit}} 的历史价值",
+    title: "{{amount}} {{unit}} 的历史价值",
     inUnit: "以 {{unit}} 计",
     captionIckb: "iCKB 赚取 Nervos DAO 补偿，因此 1 iCKB 每天可换得的 CKB 都会多一点。",
     captionCkb: "iCKB 赚取 Nervos DAO 补偿，因此 1 CKB 每天可换得的 iCKB 都会少一点。",

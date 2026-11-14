@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
 import IckbActiveOrders from "./IckbActiveOrders";
@@ -19,6 +19,18 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [selected, setSelected] = useState<ickb.ConversionDirection>("ckb-to-ickb");
     const { t } = useTranslation();
     const [infoOpen, setInfoOpen] = useState(false);
+    // Each tab's typed amount, so the rate chart shows the selected tab's.
+    const [amounts, setAmounts] = useState<Record<ickb.ConversionDirection, bigint>>({
+        "ckb-to-ickb": BigInt(0),
+        "ickb-to-ckb": BigInt(0),
+    });
+    const onAmount = useMemo(
+        () =>
+            Object.fromEntries(
+                directions.map((d) => [d, (a: bigint) => setAmounts((prev) => (prev[d] === a ? prev : { ...prev, [d]: a }))]),
+            ) as Record<ickb.ConversionDirection, (amount: bigint) => void>,
+        [],
+    );
     // What any request does, for the tooltip and the phone's modal: a legend of the Via row's
     // icons and words with their full phrases, and that a request also collects, as its button
     // says.
@@ -89,7 +101,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     </div>
                     {directions.map((direction) => (
                         <div key={direction} className={selected === direction ? "block" : "hidden"}>
-                            <IckbConvert state={state} direction={direction} />
+                            <IckbConvert state={state} direction={direction} onAmount={onAmount[direction]} />
                         </div>
                     ))}
                 </div>
@@ -104,7 +116,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     form or pushing an action down. On a phone it comes last: it shares History's
                     order-1 and follows it in the DOM. */}
                 <div className="bg-gray-900 rounded-lg p-4 order-1 lg:order-none">
-                    <IckbRateChart direction={selected} />
+                    <IckbRateChart direction={selected} amount={amounts[selected]} />
                 </div>
             </div>
             <Tooltip id="request-tooltip" openOnClick place="bottom-start" {...tooltipLook}>

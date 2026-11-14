@@ -7,20 +7,34 @@ import { useTranslation } from "react-i18next";
 const W = 400;
 const H = 120;
 
+const ONE = ccc.fixedPointFrom(1);
+
 /**
- * What one unit of the asset this tab spends was worth in the other, from the chain's genesis to
- * now: iCKB's worth in CKB rising, or, inverted for CKB to iCKB, what 1 CKB buys falling. The
- * curve is the SDK's display-only issuance approximation (`ickbWorthHistory`), drawn as the iCKB
- * DApp's rate chart is: three value marks, three years, a dot at today. It is the APY row's
- * figure shown as a trend.
+ * What the amount typed in this tab was worth in the other asset, from the chain's genesis to
+ * now: iCKB's worth in CKB rising, or, inverted for CKB to iCKB, what CKB buys falling. The
+ * curve is the SDK's display-only issuance approximation (`ickbWorthHistory`), scaled by the
+ * amount as the iCKB DApp's rate chart is (stack interface/src/chart/model.ts at 4988b7e8): at
+ * least 1, the title and marks in a compact style of at most three significant digits, so the
+ * end value tells the magnitude "You'll receive" gives exactly. It is the APY row's figure
+ * shown as a trend.
  */
-export function IckbRateChart({ direction }: { direction: ickb.ConversionDirection }) {
-  const { t } = useTranslation();
+export function IckbRateChart({
+  direction,
+  amount,
+}: {
+  direction: ickb.ConversionDirection;
+  amount: bigint;
+}) {
+  const { t, i18n } = useTranslation();
   const { client } = ccc.useCcc();
   const gradientId = useId();
   const isCkb = direction === "ckb-to-ickb";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
+
+  const locale = i18n.language === "zh" ? "zh-CN" : "en-US";
+  // The amount the curve is scaled by: what is typed, at least 1, so an empty field shows 1.
+  const scale = Number(ccc.fixedPointToString(amount > ONE ? amount : ONE));
 
   const view = useMemo(() => {
     const samples = ickb
@@ -32,17 +46,36 @@ export function IckbRateChart({ direction }: { direction: ickb.ConversionDirecti
     const px = (x: number) => ((x - minX) / (maxX - minX)) * W;
     const py = (y: number) => H - ((y - minY) / (maxY - minY)) * H;
     const line = samples.map((s) => `${px(s.x)},${py(s.y)}`).join(" ");
-    const marks = [maxY, (minY + maxY) / 2, minY];
+    // The marks share one number of decimals, so right-aligned they line up digit by digit.
+    const compact = new Intl.NumberFormat(locale, {
+      notation: "compact",
+      maximumSignificantDigits: 3,
+      maximumFractionDigits: 2,
+      roundingPriority: "lessPrecision",
+    });
+    const ratios = [maxY, (minY + maxY) / 2, minY];
+    const places = Math.max(
+      ...ratios.map(
+        (r) => compact.formatToParts(r * scale).find(({ type }) => type === "fraction")?.value.length ?? 0,
+      ),
+    );
+    const tick = new Intl.NumberFormat(locale, {
+      notation: "compact",
+      minimumFractionDigits: places,
+      maximumFractionDigits: places,
+    });
+    const marks = ratios.map((r) => tick.format(r * scale));
+    const amountText = compact.format(scale);
     const years = [minX, (minX + maxX) / 2, maxX].map((x) => new Date(x).getUTCFullYear());
     const tip = samples[samples.length - 1];
-    return { line, area: `0,${H} ${line} ${W},${H}`, marks, years, tipTop: py(tip.y) / H };
-  }, [chain, isCkb]);
+    return { line, area: `0,${H} ${line} ${W},${H}`, marks, years, tipTop: py(tip.y) / H, amountText };
+  }, [chain, isCkb, scale, locale]);
 
   return (
     <figure>
       {/* Headed as History is, its unit in the gray of the cards' secondary text. */}
       <figcaption className="mb-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-xl font-play font-bold">{t("ickbChart.title", { unit: inUnit })}</h3>
+        <h3 className="text-xl font-play font-bold">{t("ickbChart.title", { amount: view.amountText, unit: inUnit })}</h3>
         <span className="text-sm text-gray-400">{t("ickbChart.inUnit", { unit: outUnit })}</span>
       </figcaption>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2">
@@ -90,7 +123,7 @@ export function IckbRateChart({ direction }: { direction: ickb.ConversionDirecti
         <div className="relative h-28 w-12 text-xs text-gray-400 tabular-nums">
           {view.marks.map((m, i) => (
             <span key={i} className="absolute right-0 -translate-y-1/2" style={{ top: `${i * 50}%` }}>
-              {m.toFixed(2)}
+              {m}
             </span>
           ))}
         </div>
