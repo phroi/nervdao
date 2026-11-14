@@ -109,7 +109,8 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
   return queryOptions({
     queryKey: ["ickbState", identityKey(signer)],
     queryFn: signer ? () => ickb.readState(signer) : skipToken,
-    refetchInterval: 30000,
+    // A minute, as the iCKB DApp refreshes; the app's own sends refresh at once.
+    refetchInterval: 60_000,
   });
 }
 

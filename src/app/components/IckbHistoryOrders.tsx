@@ -17,7 +17,7 @@ const IckbHistoryOrders: React.FC = () => {
     const { data, isError } = useQuery({
         queryKey: ["ickbHistory", key, limit],
         queryFn: signer ? () => readHistoryPage(signer, limit) : skipToken,
-        refetchInterval: 30000,
+        refetchInterval: 60_000,
         // A longer page keeps the shorter one on screen while it loads, but never another wallet's.
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === key ? previous : undefined,

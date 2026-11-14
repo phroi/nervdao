@@ -125,7 +125,7 @@ const AppLayout: React.FC = () => {
   const { t, i18n } = useTranslation();
   const signer = ccc.useSigner();
   // Watches the iCKB state the Dashboard and iCKB page read (same key) without fetching it:
-  // their own 30 s refetch keeps it fresh, and a second timer here would double the reads.
+  // their own one-minute refetch keeps it fresh, and a second timer here would double the reads.
   // On other pages the mark shows the last read.
   const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: false });
   const ickbNote = ickbState?.hasCollectable ? t("ickbOrderItem.all") : undefined;

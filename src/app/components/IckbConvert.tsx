@@ -61,7 +61,7 @@ const IckbConvert: React.FC<{
     // key, so during the wallet prompt the preview shows what is signed.
     enabled: !isBusy,
     retry: false,
-    // Each 30 s state refetch is a new key: keep the last build on screen while it rebuilds,
+    // Each state refetch is a new key: keep the last build on screen while it rebuilds,
     // but only for the same signer, direction and amount.
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey.every(
