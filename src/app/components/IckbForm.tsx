@@ -74,11 +74,9 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                             );
                         })}
                     </div>
-                    {directions.map((direction) => (
-                        <div key={direction} className={selected === direction ? "block" : "hidden"}>
-                            <IckbConvert state={state} direction={direction} />
-                        </div>
-                    ))}
+                    {/* One form for both directions, as the iCKB DApp: switching keeps the typed
+                        amount and changes only its unit. */}
+                    <IckbConvert state={state} direction={selected} />
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">

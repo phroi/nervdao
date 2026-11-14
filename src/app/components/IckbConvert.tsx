@@ -25,7 +25,7 @@ function amountOf(text: string): bigint {
   }
 }
 
-/** The CKB to iCKB and iCKB to CKB tabs: one flow, one set of texts, its units by direction. */
+/** The form behind both direction tabs: one amount, its unit and figures by direction. */
 const IckbConvert: React.FC<{
   state: ickb.State;
   direction: ickb.ConversionDirection;
@@ -77,6 +77,16 @@ const IckbConvert: React.FC<{
   const isCurrent = amount > BigInt(0) && settled === amount;
   const built = isCurrent ? preview.data : undefined;
   const previewFailed = isCurrent && preview.isError;
+
+  // A switch of direction keeps the amount; past the new direction's MAX it clamps as typing
+  // past MAX does. Adjusted during render, React's way to follow a prop without an effect.
+  const [shownDirection, setShownDirection] = useState(direction);
+  if (direction !== shownDirection) {
+    setShownDirection(direction);
+    if (amountOf(text) > convertible) {
+      setText(ccc.fixedPointToString(convertible));
+    }
+  }
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = sanitizeNumericInput(e.target.value);
@@ -188,12 +198,11 @@ const IckbConvert: React.FC<{
         <div className="flex justify-between">
           <span className="flex items-center">
             {t("ickbTxInfo.fee")}
-            <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id={`fee-${direction}`} />
+            <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id="fee-tooltip" />
           </span>
-          {/* Each tab owns its tooltip, since the content is its children. */}
           {/* Capped at the screen, as a safety net for long amounts on a phone. */}
           <Tooltip
-            id={`fee-${direction}`}
+            id="fee-tooltip"
             place="bottom-start"
             {...tooltipLook}
             // react-tooltip's own CSS is unlayered, so the phone padding needs the important mark.
