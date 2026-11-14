@@ -20,13 +20,13 @@ import { IckbTransactionProvider } from "@/context/IckbTransactionProvider";
 import { ickbStateOptions, identityKey } from "@/cores/ickb";
 import { useQuery } from "@tanstack/react-query";
 
-/** The nav's mark that some iCKB is Collectable: emerald as the Collectable badge, ringed in the
- *  nav's background so it stands off the icon's top-right corner. */
+/** The nav's mark that some iCKB is Collectable: NervDAO's accent cyan, the active nav item's
+ *  border, ringed in the nav's background so it stands off the icon's top-right corner. */
 function CollectableDot() {
   return (
     <span
       aria-hidden
-      className="absolute top-0 right-0 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-gray-950"
+      className="absolute top-0 right-0 w-2 h-2 rounded-full bg-cyan-500 ring-2 ring-gray-950"
     />
   );
 }
