@@ -1,7 +1,6 @@
 'use client'
 import React from "react";
 import IckbForm from "./IckbForm";
-import { Tooltip } from "react-tooltip";
 import SkeletonLoader from "./SkeletonLoader";
 import { useTranslation } from "react-i18next";
 import { useIckbState } from "@/cores/ickb";
@@ -32,18 +31,6 @@ const Ickb: React.FC = () => {
         )}
 
       </div>
-      <Tooltip id="my-tooltip" />
-      <Tooltip id="order-tooltip"
-        openOnClick
-        place={"bottom"}
-        style={{
-          color: "#fff",
-          borderRadius: '8px',
-          borderWidth: '1px',
-          borderColor: '#FFFFFF33',
-          pointerEvents: 'inherit',
-          boxShadow: ' 0px 4px 6px -2px #88888814,0px 10px 15px -3px #8888881F',
-        }} />
       
 
     </>

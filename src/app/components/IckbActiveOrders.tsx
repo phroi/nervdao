@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { ickb } from "@ickb/sdk";
 import { IckbConvertingItem } from "./IckbConvertingItem";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
-import ReactDOMServer from "react-dom/server";
+import { Tooltip } from "react-tooltip";
+import { tooltipLook } from "./tooltipLook";
 import { Info } from "lucide-react";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { IckbModal } from "./IckbModal";
@@ -26,7 +27,6 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     <a
                         className="hidden sm:flex"
                         data-tooltip-id="order-tooltip"
-                        data-tooltip-html={ReactDOMServer.renderToStaticMarkup(IckbOrderInfo({ whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"), desc: t("ickbOrderInfo.desc"), pendingOrders: t("ickbOrderInfo.pendingOrders"), pendingOrdersDesc: t("ickbOrderInfo.pendingOrdersDesc"), completedOrders: t("ickbOrderInfo.completedOrders"), completedOrdersDesc: t("ickbOrderInfo.completedOrdersDesc"), tip: t("ickbOrderInfo.tip"), tipDesc: t("ickbOrderInfo.tipDesc") }))}
                     >
                         <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
                     </a>
@@ -65,6 +65,9 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                             {t("ickbActiveOrders.extract")}
                         </button>}
             </div>
+            <Tooltip id="order-tooltip" openOnClick place="bottom" {...tooltipLook}>
+                {IckbOrderInfo({ whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"), desc: t("ickbOrderInfo.desc"), pendingOrders: t("ickbOrderInfo.pendingOrders"), pendingOrdersDesc: t("ickbOrderInfo.pendingOrdersDesc"), completedOrders: t("ickbOrderInfo.completedOrders"), completedOrdersDesc: t("ickbOrderInfo.completedOrdersDesc"), tip: t("ickbOrderInfo.tip"), tipDesc: t("ickbOrderInfo.tipDesc") })}
+            </Tooltip>
             {infoOpen&& <IckbModal isOpen={infoOpen} onClose={()=>setInfoOpen(false)} infos={IckbOrderInfo({ whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"), desc: t("ickbOrderInfo.desc"), pendingOrders: t("ickbOrderInfo.pendingOrders"), pendingOrdersDesc: t("ickbOrderInfo.pendingOrdersDesc"), completedOrders: t("ickbOrderInfo.completedOrders"), completedOrdersDesc: t("ickbOrderInfo.completedOrdersDesc"), tip: t("ickbOrderInfo.tip"), tipDesc: t("ickbOrderInfo.tipDesc") })} />}
              
 

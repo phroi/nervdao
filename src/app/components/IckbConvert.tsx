@@ -4,6 +4,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import { Tooltip } from "react-tooltip";
+import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
 import { conversionFailureMessage, identityKey } from "@/cores/ickb";
@@ -175,19 +176,8 @@ const IckbConvert: React.FC<{
             {t("ickbTxInfo.fee")}
             <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id={`fee-${direction}`} />
           </span>
-          {/* react-tooltip 6 takes rich content only as children, so each tab owns its tooltip.
-              Opaque, rounded and bordered as the page's title tooltips, on the tab track's gray. */}
-          <Tooltip
-            id={`fee-${direction}`}
-            place="bottom-start"
-            opacity={1}
-            border="1px solid #FFFFFF33"
-            style={{
-              backgroundColor: "#232323",
-              borderRadius: "8px",
-              boxShadow: "0px 4px 6px -2px #88888814,0px 10px 15px -3px #8888881F",
-            }}
-          >
+          {/* Each tab owns its tooltip, since the content is its children. */}
+          <Tooltip id={`fee-${direction}`} place="bottom-start" {...tooltipLook}>
             <div className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1 tabular-nums">
               <span>{t("ickbTxInfo.networkFee")}</span>
               <span className="text-right">

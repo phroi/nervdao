@@ -8,7 +8,7 @@ import { icons, Info, Menu, Globe, Check } from "lucide-react";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import Ickb from "./Ickb";
 import { Tooltip } from "react-tooltip";
-import ReactDOMServer from "react-dom/server";
+import { tooltipLook } from "./tooltipLook";
 import IckbInfo from "./IckbInfo";
 import { IckbModal } from "./IckbModal";
 import { useTranslation } from "react-i18next";
@@ -146,7 +146,6 @@ const AppLayout: React.FC = () => {
           <a
             data-tooltip-id="top-tooltip"
             className="hidden sm:flex"
-            data-tooltip-html={ReactDOMServer.renderToStaticMarkup(IckbInfo({ whatIsIckb: t("ickbInfo.whatIsIckb"), desc: t("ickbInfo.desc"), fasterWithdrawals: t("ickbInfo.fasterWithdrawals"), fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"), greaterLiquidity: t("ickbInfo.greaterLiquidity"), greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"), learnMore: t("ickbInfo.learnMore") }))}
           >
             <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
           </a>
@@ -332,31 +331,16 @@ const AppLayout: React.FC = () => {
           {renderContent()}
         </IckbTransactionProvider>
       </main>
-      <Tooltip id="top-tooltip"
-        openOnClick
-        place={"bottom-start"}
-        style={{
-          color: "#fff",
-          borderRadius: '8px',
-          borderWidth: '1px',
-          borderColor: '#FFFFFF33',
-          pointerEvents: 'inherit',
-          boxShadow: ' 0px 4px 6px -2px #88888814,0px 10px 15px -3px #8888881F',
-        }}
-      />
-      {/* Styled as the Fee tooltip; react-tooltip 6 takes rich content only as children. */}
+      {/* clickable, so its Learn more link can be followed. */}
+      <Tooltip id="top-tooltip" openOnClick clickable place="bottom-start" {...tooltipLook}>
+        {IckbInfo({ whatIsIckb: t("ickbInfo.whatIsIckb"), desc: t("ickbInfo.desc"), fasterWithdrawals: t("ickbInfo.fasterWithdrawals"), fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"), greaterLiquidity: t("ickbInfo.greaterLiquidity"), greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"), learnMore: t("ickbInfo.learnMore") })}
+      </Tooltip>
       {ickbState && (
         <Tooltip
           id="tvl-tooltip"
           place="bottom-start"
-          opacity={1}
-          border="1px solid #FFFFFF33"
-          style={{
-            backgroundColor: "#232323",
-            borderRadius: "8px",
-            boxShadow: "0px 4px 6px -2px #88888814,0px 10px 15px -3px #8888881F",
-            maxWidth: "20rem",
-          }}
+          {...tooltipLook}
+          style={{ ...tooltipLook.style, maxWidth: "20rem" }}
         >
           {t("ickbTvl.tooltip", { amount: formatBalance(ccc.fixedPointToString(ickbState.poolCkb)) })}
         </Tooltip>
