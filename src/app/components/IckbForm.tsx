@@ -4,7 +4,7 @@ import IckbConvert from "./IckbConvert";
 import IckbActiveOrders from "./IckbActiveOrders";
 import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
-import { directionIcons } from "@/cores/ickb";
+import { conversionWayIcons, directionIcons } from "@/cores/ickb";
 import { IckbStep } from "./IckbStep";
 import { Info } from "lucide-react";
 import { Tooltip } from "react-tooltip";
@@ -18,15 +18,22 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [selected, setSelected] = useState<ickb.ConversionDirection>("ckb-to-ickb");
     const { t } = useTranslation();
     const [infoOpen, setInfoOpen] = useState(false);
-    // What any request does, for the tooltip and the phone's modal; the preview's rows say what
-    // this one does. Its two ways read as the preview's Converts row does.
+    // What any request does, for the tooltip and the phone's modal: a legend of the Ready row's
+    // icons, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
         whatAreActiveOrders: t("ickbRequestInfo.title"),
         desc: t("ickbRequestInfo.desc"),
-        states: (["byBot", "partFixed"] as const).map((way) => ({
+        states: (["order", "direct-plus-order"] as const).map((way) => ({
             state: "way" as const,
-            label: t("ickbOrderInfo.stateLabel", { state: t(`ickbTxInfo.${way}`) }),
-            desc: t(`ickbRequestInfo.${way}`),
+            label: (
+                <span className="inline-flex items-center gap-2">
+                    <span className="inline-flex items-center">
+                        {conversionWayIcons[way].map((Icon, i) => <Icon key={i} size={16} />)}
+                    </span>
+                    {t(`ickbTxInfo.${way}`)}
+                </span>
+            ),
+            desc: "",
         })),
         tip: t("ickbOrderInfo.tip"),
         tipDesc: t("ickbRequestInfo.tipDesc"),

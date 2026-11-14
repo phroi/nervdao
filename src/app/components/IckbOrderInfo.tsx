@@ -77,7 +77,7 @@ interface IckbOrderInfoProps {
     whatAreActiveOrders: string;
     desc: string;
     /** Labelled items; the tone is the li's class, each with its color above. */
-    states: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
+    states: { state: "none" | "some" | "all" | "way"; label: React.ReactNode; desc: string }[];
     tip: string;
     tipDesc: string;
 }
@@ -90,8 +90,8 @@ export function IckbOrderInfo(props: IckbOrderInfoProps) {
             <h4>{props.whatAreActiveOrders}</h4>
             <p>{props.desc}</p>
             <ul>
-                {props.states.map(({ state, label, desc }) => (
-                    <li key={label} className={state}><strong>{label}</strong>{desc}</li>
+                {props.states.map(({ state, label, desc }, i) => (
+                    <li key={i} className={state}><strong>{label}</strong>{desc}</li>
                 ))}
             </ul>
             <div className="tips">

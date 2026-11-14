@@ -2,7 +2,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import { Box, Droplet, type LucideIcon } from "lucide-react";
+import { Bot, Box, Clock, Droplet, type LucideIcon } from "lucide-react";
 
 /**
  * A client cache sized for the SDK's reads: a pool and an order book span more blocks and
@@ -35,6 +35,15 @@ export function formatTime(ms: bigint | number): string {
     minute: "2-digit",
   });
 }
+
+/**
+ * How a request converts, drawn as what completes it: a bot filling the order, or a fixed time
+ * for part and a bot for the rest. The Ready row and Request's info share them.
+ */
+export const conversionWayIcons: Record<"order" | "direct-plus-order", LucideIcon[]> = {
+  order: [Bot],
+  "direct-plus-order": [Clock, Bot],
+};
 
 const identityKeys = new WeakMap<object, number>();
 let nextIdentityKey = 1;

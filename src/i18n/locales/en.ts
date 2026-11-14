@@ -187,10 +187,8 @@ const en = {
   },
   ickbRequestInfo: {
     title: "What does a request do?",
-    desc: "It converts your amount in one of two ways; its preview shows which, and when it should be ready:",
-    byBot: "it waits as an order until a bot fills it.",
-    partFixed: "part converts at a fixed time, the rest when a bot fills it.",
-    tipDesc: "Every request also collects whatever is collectable, so you need not press Collect first.",
+    desc: "The icon before Ready shows how it converts:",
+    tipDesc: "Each request also collects what's ready, so you need not press Collect first.",
   },
   ickbOrderInfo: {
     whatAreActiveOrders: "What is listed here?",
@@ -207,11 +205,8 @@ const en = {
     tooltip: "{{amount}} CKB held by the iCKB pool's Nervos DAO deposits, compensation included",
   },
   ickbTxInfo: {
-    converts: "Converts",
-    byBot: "When a bot fills it",
-    partFixed: "Part at a fixed time",
-    whatsReady: "What's ready",
-    alsoCollects: "Also collects",
+    "order": "Converts when a bot fills it",
+    "direct-plus-order": "Part converts at a fixed time, the rest when a bot fills it",
     previewUnavailable: "Preview unavailable",
     apy: "APY",
     fee: "Fee",

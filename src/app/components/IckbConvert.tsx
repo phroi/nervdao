@@ -7,7 +7,7 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, formatTime, identityKey } from "@/cores/ickb";
+import { conversionFailureMessage, conversionWayIcons, formatTime, identityKey } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -106,7 +106,9 @@ const IckbConvert: React.FC<{
     if (built?.ok === false) {
       return conversionFailureMessage(t, built, direction);
     }
-    return t(isCkb ? "ickbDeposit.swap" : "ickbWithdraw.withdraw");
+    const request = t(isCkb ? "ickbDeposit.swap" : "ickbWithdraw.withdraw");
+    // Every request also collects what is ready; the button says so in the two phases' words.
+    return state.hasCollectable ? `${request} + ${t("ickbActiveOrders.extract")}` : request;
   })();
 
   return (
@@ -170,8 +172,8 @@ const IckbConvert: React.FC<{
         </div>
         {/* The preview continues the Rate rows, as the iCKB DApp lists its Fee and Ready: every
             row always there, with "..." until a build for this amount exists, so the button never
-            moves. What a request does in general is in Request's info; these rows say what this
-            one does: how it converts (which Ready depends on) and what it also collects.
+            moves. How this request converts is drawn on the Ready row, and the button says when
+            it also collects; Request's info explains both.
             Fee is the conversion fee plus the network fee, exact: the network part is a fraction
             of a cent that two decimals would hide. Its info icon splits the two, as the page's
             other info icons explain their titles. The capacity the order's cell holds is not
@@ -202,32 +204,33 @@ const IckbConvert: React.FC<{
           />
         </div>
         <div className="flex justify-between">
-          <span>{t("ickbTxInfo.converts")}</span>
-          {/* A build that threw has no kind to show; the send builds again from a fresh read. */}
-          {built?.ok ? (
-            <span>{t(built.conversionKind === "order" ? "ickbTxInfo.byBot" : "ickbTxInfo.partFixed")}</span>
+          <span>{t("ickbTxInfo.ready")}</span>
+          {/* Its icons say how this request converts, which the time depends on: a bot, or a
+              clock and a bot. Their words are on hover, and in Request's info. Its "..." stands
+              where the other rows' "..." do; a build that threw has no time to show. */}
+          {built?.ok && built.conversionKind !== "collect-only" ? (
+            <span className="flex items-center gap-2">
+              <span
+                className="flex items-center text-cyan-400 cursor-default"
+                data-tooltip-id={`way-${direction}`}
+                aria-label={t(`ickbTxInfo.${built.conversionKind}`)}
+                role="img"
+              >
+                {conversionWayIcons[built.conversionKind].map((Icon, i) => (
+                  <Icon key={i} className="w-4 h-4" />
+                ))}
+              </span>
+              <span>{formatTime(built.estimatedMaturity)}</span>
+              <Tooltip id={`way-${direction}`} place="bottom-end" {...tooltipLook}>
+                {t(`ickbTxInfo.${built.conversionKind}`)}
+              </Tooltip>
+            </span>
           ) : isCurrent && preview.isError ? (
             <span className="text-red-300">{t("ickbTxInfo.previewUnavailable")}</span>
           ) : (
             <Amount value="..." unit="" />
           )}
         </div>
-        <div className="flex justify-between">
-          <span>{t("ickbTxInfo.ready")}</span>
-          {/* Its "..." stands where the other rows' "..." do, in the number column. */}
-          {built?.ok ? (
-            <span>{formatTime(built.estimatedMaturity)}</span>
-          ) : (
-            <Amount value="..." unit="" />
-          )}
-        </div>
-        {/* Known from the state, so shown before an amount: a state change, not typing, adds it. */}
-        {state.hasCollectable && (
-          <div className="flex justify-between">
-            <span>{t("ickbTxInfo.alsoCollects")}</span>
-            <span>{t("ickbTxInfo.whatsReady")}</span>
-          </div>
-        )}
       </div>
       <button
         onClick={handleSubmit}

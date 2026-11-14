@@ -187,10 +187,8 @@ const zh = {
   },
   ickbRequestInfo: {
     title: "申请会做什么？",
-    desc: "您的金额会以以下两种方式之一兑换，预览会显示是哪一种以及预计就绪时间：",
-    byBot: "作为订单等待机器人成交。",
-    partFixed: "一部分在固定时间兑换，其余部分在机器人成交时兑换。",
-    tipDesc: "每次申请也会领取所有可领取的部分，您无需先点“领取”。",
+    desc: "“就绪”前的图标表示兑换方式：",
+    tipDesc: "每次申请也会领取已就绪的部分，无需先点“领取”。",
   },
   ickbOrderInfo: {
     whatAreActiveOrders: "这里显示什么？",
@@ -207,11 +205,8 @@ const zh = {
     tooltip: "iCKB 池在 Nervos DAO 中的存款持有 {{amount}} CKB，含补偿",
   },
   ickbTxInfo: {
-    converts: "兑换方式",
-    byBot: "机器人成交时",
-    partFixed: "部分在固定时间",
-    whatsReady: "已就绪的部分",
-    alsoCollects: "同时领取",
+    "order": "机器人成交时完成兑换",
+    "direct-plus-order": "一部分在固定时间兑换，其余部分在机器人成交时兑换",
     previewUnavailable: "预览不可用",
     apy: "年化收益率",
     fee: "手续费",
