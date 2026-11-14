@@ -196,6 +196,8 @@ const en = {
     order: "Converts when a bot fills it",
     directPlusOrder: "Part converts at a fixed time, the rest when a bot fills it",
     fee: "Fee",
+    networkFee: "Network fee",
+    conversionFee: "Conversion fee",
     ready: "Ready",
     collectsReady: "Also collects converted funds",
     amountTooSmall: "Enter at least {{minimum}} {{unit}}",

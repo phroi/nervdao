@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery } from "@tanstack/react-query";
+import { Info } from "lucide-react";
+import { Tooltip } from "react-tooltip";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
 import { conversionFailureMessage, identityKey } from "@/cores/ickb";
@@ -165,10 +167,38 @@ const IckbConvert: React.FC<{
             row always there, "..." until a build for this amount exists, and a caption sized for
             three lines (the longer note wraps to two on a phone), so the button never moves.
             Fee is the conversion fee plus the network fee, exact: the network part is a fraction
-            of a cent that two decimals would hide. The capacity the order's cell holds is not
+            of a cent that two decimals would hide. Its info icon splits the two, as the page's
+            other info icons explain their titles. The capacity the order's cell holds is not
             shown, since it comes back when collected. */}
         <div className="flex justify-between">
-          <span>{t("ickbTxInfo.fee")}</span>
+          <span className="flex items-center">
+            {t("ickbTxInfo.fee")}
+            <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id={`fee-${direction}`} />
+          </span>
+          {/* react-tooltip 6 takes rich content only as children, so each tab owns its tooltip.
+              Opaque, rounded and bordered as the page's title tooltips, on the tab track's gray. */}
+          <Tooltip
+            id={`fee-${direction}`}
+            place="bottom-start"
+            opacity={1}
+            border="1px solid #FFFFFF33"
+            style={{
+              backgroundColor: "#232323",
+              borderRadius: "8px",
+              boxShadow: "0px 4px 6px -2px #88888814,0px 10px 15px -3px #8888881F",
+            }}
+          >
+            <div className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1 tabular-nums">
+              <span>{t("ickbTxInfo.networkFee")}</span>
+              <span className="text-right">
+                {built?.ok ? `${ccc.fixedPointToString(built.plannedFee)} CKB` : "..."}
+              </span>
+              <span>{t("ickbTxInfo.conversionFee")}</span>
+              <span className="text-right">
+                {built?.ok ? `${ccc.fixedPointToString(built.conversionFee)} CKB` : "..."}
+              </span>
+            </div>
+          </Tooltip>
           {/* Until a build exists Fee shows a bare "..." as Ready does, its unit appearing with
               the figure. */}
           <Amount
