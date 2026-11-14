@@ -36,8 +36,15 @@ const Info = styled.div`
     li.none::marker, li.none strong{
         color: #9a94ff;
     }
-    li.some::marker, li.some strong, li.all::marker, li.all strong{
+    li.some::marker, li.all::marker, li.all strong{
         color: var(--color-emerald-400);
+    }
+    /* Partially collectable as its badge: Converting's purple fading into Collectable's emerald. */
+    li.some strong{
+        background-image: linear-gradient(90deg, #9a94ff, var(--color-emerald-400));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
     }
     /* A request's ways to convert, in the accent cyan (NervDAO's configured cyan-400). */
     li.way::marker, li.way strong{

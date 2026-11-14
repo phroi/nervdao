@@ -13,12 +13,14 @@ export function IckbConvertingItem({
 }) {
   const { t } = useTranslation();
   const Icon = directionIcons[direction];
-  // Styled as the Dashboard's DaoCard: emerald once some of it can be collected, purple while
-  // all of it is on its way.
-  const [badgeColor, barColor] =
-    collectable === "none"
-      ? ["bg-purple-900 text-purple-400", "bg-purple-400"]
-      : ["bg-emerald-900 text-emerald-400", "bg-emerald-400"];
+  // Styled as the Dashboard's DaoCard: purple while all of it is on its way, emerald once all
+  // of it can be collected. Partially collectable is both at once, a badge fading from
+  // Converting's purple into Collectable's emerald, its text emerald as the part Collect takes.
+  const [badgeColor, barColor] = {
+    none: ["bg-purple-900 text-purple-400", "bg-purple-400"],
+    some: ["bg-linear-to-r from-purple-900 to-emerald-900 text-emerald-400", "bg-emerald-400"],
+    all: ["bg-emerald-900 text-emerald-400", "bg-emerald-400"],
+  }[collectable];
 
   return (
     <div className="bg-gray-900 rounded-lg p-4 w-full border border-gray-400">
