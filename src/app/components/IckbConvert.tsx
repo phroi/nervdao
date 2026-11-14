@@ -102,6 +102,10 @@ const IckbConvert: React.FC<{
     if (text === "") {
       return t(`${ns}.enterAmount`);
     }
+    // A build that cannot go ahead says why on the button it disables, so no line is reserved.
+    if (built?.ok === false) {
+      return conversionFailureMessage(t, built, direction);
+    }
     return t(isCkb ? "ickbDeposit.swap" : "ickbWithdraw.withdraw");
   })();
 
@@ -165,8 +169,9 @@ const IckbConvert: React.FC<{
           />
         </div>
         {/* The preview continues the Rate rows, as the iCKB DApp lists its Fee and Ready: every
-            row always there, "..." until a build for this amount exists, and a caption sized for
-            three lines (the longer note wraps to two on a phone), so the button never moves.
+            row always there, with "..." until a build for this amount exists, so the button never
+            moves. What a request does in general is in Request's info; these rows say what this
+            one does: how it converts (which Ready depends on) and what it also collects.
             Fee is the conversion fee plus the network fee, exact: the network part is a fraction
             of a cent that two decimals would hide. Its info icon splits the two, as the page's
             other info icons explain their titles. The capacity the order's cell holds is not
@@ -197,6 +202,17 @@ const IckbConvert: React.FC<{
           />
         </div>
         <div className="flex justify-between">
+          <span>{t("ickbTxInfo.converts")}</span>
+          {/* A build that threw has no kind to show; the send builds again from a fresh read. */}
+          {built?.ok ? (
+            <span>{t(built.conversionKind === "order" ? "ickbTxInfo.byBot" : "ickbTxInfo.partFixed")}</span>
+          ) : isCurrent && preview.isError ? (
+            <span className="text-red-300">{t("ickbTxInfo.previewUnavailable")}</span>
+          ) : (
+            <Amount value="..." unit="" />
+          )}
+        </div>
+        <div className="flex justify-between">
           <span>{t("ickbTxInfo.ready")}</span>
           {/* Its "..." stands where the other rows' "..." do, in the number column. */}
           {built?.ok ? (
@@ -205,28 +221,17 @@ const IckbConvert: React.FC<{
             <Amount value="..." unit="" />
           )}
         </div>
-        <div className="min-h-15 text-sm text-gray-400">
-          {built?.ok ? (
-            <>
-              <p>
-                {t(
-                  built.conversionKind === "order"
-                    ? "ickbTxInfo.order"
-                    : "ickbTxInfo.directPlusOrder",
-                )}
-              </p>
-              {state.hasCollectable && <p>{t("ickbTxInfo.collectsReady")}</p>}
-            </>
-          ) : built ? (
-            <p className="text-red-300">{conversionFailureMessage(t, built, direction)}</p>
-          ) : isCurrent && preview.isError ? (
-            <p className="text-red-300">{t("ickbTx.unexpectedError")}</p>
-          ) : undefined}
-        </div>
+        {/* Known from the state, so shown before an amount: a state change, not typing, adds it. */}
+        {state.hasCollectable && (
+          <div className="flex justify-between">
+            <span>{t("ickbTxInfo.alsoCollects")}</span>
+            <span>{t("ickbTxInfo.whatsReady")}</span>
+          </div>
+        )}
       </div>
       <button
         onClick={handleSubmit}
-        className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
+        className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Converting zero would only collect; the Collect button owns that.
         disabled={isBusy || amount === BigInt(0) || built?.ok === false}
       >

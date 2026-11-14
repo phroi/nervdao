@@ -39,6 +39,10 @@ const Info = styled.div`
     li.some::marker, li.some strong, li.all::marker, li.all strong{
         color: var(--color-emerald-400);
     }
+    /* A request's ways to convert, in the accent cyan (NervDAO's configured cyan-400). */
+    li.way::marker, li.way strong{
+        color: #47fff6;
+    }
     a{
         display:flex;
         color:  #00FAED;
@@ -72,8 +76,8 @@ const Info = styled.div`
 interface IckbOrderInfoProps {
     whatAreActiveOrders: string;
     desc: string;
-    /** One per badge state, in the badge's own words. */
-    states: { state: "none" | "some" | "all"; label: string; desc: string }[];
+    /** Labelled items; the tone is the li's class, each with its color above. */
+    states: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
     tip: string;
     tipDesc: string;
 }
@@ -87,7 +91,7 @@ export function IckbOrderInfo(props: IckbOrderInfoProps) {
             <p>{props.desc}</p>
             <ul>
                 {props.states.map(({ state, label, desc }) => (
-                    <li key={state} className={state}><strong>{label}</strong>{desc}</li>
+                    <li key={label} className={state}><strong>{label}</strong>{desc}</li>
                 ))}
             </ul>
             <div className="tips">

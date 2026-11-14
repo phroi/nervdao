@@ -6,12 +6,31 @@ import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
 import { directionIcons } from "@/cores/ickb";
 import { IckbStep } from "./IckbStep";
+import { Info } from "lucide-react";
+import { Tooltip } from "react-tooltip";
+import { tooltipLook } from "./tooltipLook";
+import IckbOrderInfo from "./IckbOrderInfo";
+import { IckbModal } from "./IckbModal";
 
 const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [selected, setSelected] = useState<ickb.ConversionDirection>("ckb-to-ickb");
     const { t } = useTranslation();
+    const [infoOpen, setInfoOpen] = useState(false);
+    // What any request does, for the tooltip and the phone's modal; the preview's rows say what
+    // this one does. Its two ways read as the preview's Converts row does.
+    const info = IckbOrderInfo({
+        whatAreActiveOrders: t("ickbRequestInfo.title"),
+        desc: t("ickbRequestInfo.desc"),
+        states: (["byBot", "partFixed"] as const).map((way) => ({
+            state: "way" as const,
+            label: t("ickbOrderInfo.stateLabel", { state: t(`ickbTxInfo.${way}`) }),
+            desc: t(`ickbRequestInfo.${way}`),
+        })),
+        tip: t("ickbOrderInfo.tip"),
+        tipDesc: t("ickbRequestInfo.tipDesc"),
+    });
     return (
         <>
             {/* Two columns from lg: the form with History under it, Collect beside them. From 2xl,
@@ -25,7 +44,14 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                 <div className="bg-gray-800 rounded-lg p-4 sm:p-6">
                     {/* Phase 1, beside phase 2's card. From lg the -mt-2 puts this heading level with
                         that one, whose card has the smaller p-4 inset. */}
-                    <IckbStep n={1} className="mb-4 lg:-mt-2" />
+                    <IckbStep n={1} className="mb-4 lg:-mt-2">
+                        <a className="hidden sm:flex" data-tooltip-id="request-tooltip">
+                            <Info className="w-5 h-5 cursor-pointer" />
+                        </a>
+                        <a className="flex sm:hidden" onClick={() => setInfoOpen(true)}>
+                            <Info className="w-5 h-5 cursor-pointer" />
+                        </a>
+                    </IckbStep>
                     {/* A segmented control: the selected tab is a raised primary button (NervDAO's
                         btn-gradient, with the cyan glow its header buttons show on hover) on a
                         darker inset track; the other tab answers hover as those header buttons do. */}
@@ -63,6 +89,10 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 <IckbActiveOrders state={state} />
             </div>
+            <Tooltip id="request-tooltip" openOnClick place="bottom-start" {...tooltipLook}>
+                {info}
+            </Tooltip>
+            {infoOpen && <IckbModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} infos={info} />}
         </>
     );
 };
