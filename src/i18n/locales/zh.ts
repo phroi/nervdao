@@ -142,12 +142,11 @@ const zh = {
   },
   ickbForm: {
     stateError: "无法加载 iCKB 数据，正在重试……",
+    collectableTooltip: "等待领取的已兑换资金：点击领取，或您的下一次兑换，都会将其转入钱包。",
   },
   ickbDeposit: {
     ckbAvailable: "钱包中",
-    pending: "兑换中",
     collectable: "可领取",
-    pendingTooltip: "兑换仍占用的 CKB：机器人成交或其 Nervos DAO 提取就绪后即可领取。",
     rate: "汇率",
     receive: "您将获得",
     swap: "发起兑换",
@@ -156,7 +155,6 @@ const zh = {
   },
   ickbWithdraw: {
     withdrawableIckb: "钱包中",
-    pending: "兑换中",
     collectable: "可领取",
     rate: "汇率",
     receive: "您将获得",

@@ -31,13 +31,13 @@ const IckbConvert: React.FC<{
   const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
-  const [native, collectable, converting] = isCkb
-    ? [state.ckbNative, state.ckbCollectable, state.ckbConverting]
-    : [state.ickbNative, state.ickbCollectable, state.ickbConverting];
-  // As the iCKB DApp shows them: what the wallet holds, then what conversions still hold,
-  // collectable when all of it returns with the next transaction, else converting.
-  const held = collectable + converting;
-  const isCollectable = collectable > BigInt(0) && converting === BigInt(0);
+  // What the wallet holds and what the next transaction brings into it. What is still
+  // converting shows once per conversion on its Converting card: a per-unit figure counts
+  // the unit a conversion holds now, like the iCKB left in the order for a remainder,
+  // so it disagreed with the card.
+  const [native, collectable] = isCkb
+    ? [state.ckbNative, state.ckbCollectable]
+    : [state.ickbNative, state.ickbCollectable];
 
   const { t } = useTranslation();
   const signer = ccc.useSigner();
@@ -127,18 +127,16 @@ const IckbConvert: React.FC<{
         </div>
         <div>
           <p className="text-gray-400 mb-2 flex items-center">
-            {t(isCollectable ? `${ns}.collectable` : `${ns}.pending`)}
-            {isCkb && (
-              <Info
-                size={16}
-                className="ml-1 inline-block"
-                data-tooltip-id="my-tooltip"
-                data-tooltip-html={t("ickbDeposit.pendingTooltip")}
-              />
-            )}
+            {t(`${ns}.collectable`)}
+            <Info
+              size={16}
+              className="ml-1 inline-block"
+              data-tooltip-id="my-tooltip"
+              data-tooltip-html={t("ickbForm.collectableTooltip")}
+            />
           </p>
           <p className="text-2xl font-bold font-play mb-4">
-            {ccc.fixedPointToString(held)} {inUnit}
+            {ccc.fixedPointToString(collectable)} {inUnit}
           </p>
         </div>
       </div>

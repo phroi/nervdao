@@ -142,12 +142,11 @@ const en = {
   },
   ickbForm: {
     stateError: "Unable to load iCKB data. Retrying...",
+    collectableTooltip: "Converted funds waiting for you: Collect, or your next conversion, brings them into your wallet.",
   },
   ickbDeposit: {
     ckbAvailable: "In wallet",
-    pending: "Converting",
     collectable: "Collectable",
-    pendingTooltip: "CKB a conversion still holds: collectable once a bot fills it or its Nervos DAO withdrawal is ready.",
     rate: "Rate",
     receive: "You'll receive",
     swap: "Request conversion",
@@ -156,7 +155,6 @@ const en = {
   },
   ickbWithdraw: {
     withdrawableIckb: "In wallet",
-    pending: "Converting",
     collectable: "Collectable",
     rate: "Rate",
     receive: "You'll receive",
