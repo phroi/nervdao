@@ -7,7 +7,7 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, conversionWayIcons, formatTime, previewKey as previewKeyOf } from "@/cores/ickb";
+import { conversionFailureMessage, formatTime, previewKey as previewKeyOf } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -238,17 +238,10 @@ const IckbConvert: React.FC<{
         </div>
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.via")}</span>
-          {/* How this request converts, which Ready depends on: its icons and one or three words;
-              Request's info gives the full phrases. A build that threw has nothing to show. */}
+          {/* How this request converts, which Ready depends on, in one or three words; Request's
+              info gives the full phrases. A build that threw has nothing to show. */}
           {built?.ok && built.conversionKind !== "collect-only" ? (
-            <span className="flex items-center gap-2">
-              <span aria-hidden className="flex items-center text-cyan-400">
-                {conversionWayIcons[built.conversionKind].map((Icon, i) => (
-                  <Icon key={i} className="w-4 h-4" />
-                ))}
-              </span>
-              {t(`ickbTxInfo.via-${built.conversionKind}`)}
-            </span>
+            <span>{t(`ickbTxInfo.via-${built.conversionKind}`)}</span>
           ) : isCurrent && preview.isError ? (
             <span className="text-red-300">{t("ickbTxInfo.previewUnavailable")}</span>
           ) : (

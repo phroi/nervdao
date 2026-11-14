@@ -4,7 +4,7 @@ import IckbConvert from "./IckbConvert";
 import IckbActiveOrders from "./IckbActiveOrders";
 import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
-import { conversionWayIcons, directionIcons } from "@/cores/ickb";
+import { directionIcons } from "@/cores/ickb";
 import { IckbStep } from "./IckbStep";
 import { IckbRateChart } from "./IckbRateChart";
 import { Info } from "lucide-react";
@@ -31,24 +31,14 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
             ) as Record<ickb.ConversionDirection, (amount: bigint) => void>,
         [],
     );
-    // What any request does, for the tooltip and the phone's modal: a legend of the Via row's
-    // icons and words with their full phrases, and that a request also collects, as its button
-    // says.
+    // What any request does, for the tooltip and the phone's modal: the Via row's words with
+    // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
         whatAreActiveOrders: t("ickbRequestInfo.title"),
         desc: t("ickbRequestInfo.desc"),
         states: (["order", "direct-plus-order"] as const).map((way) => ({
             state: "way" as const,
-            // The icons in their own inline-flex, the words outside it: a flex box would drop the
-            // label's trailing space before the description.
-            label: (
-                <>
-                    <span className="mr-1.5 inline-flex items-center align-[-2px]">
-                        {conversionWayIcons[way].map((Icon, i) => <Icon key={i} size={16} />)}
-                    </span>
-                    {t("ickbOrderInfo.stateLabel", { state: t(`ickbTxInfo.via-${way}`) })}
-                </>
-            ),
+            label: t("ickbOrderInfo.stateLabel", { state: t(`ickbTxInfo.via-${way}`) }),
             desc: t(`ickbTxInfo.${way}`),
         })),
         tip: t("ickbOrderInfo.tip"),
