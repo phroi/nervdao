@@ -19,8 +19,8 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     return (
         <>
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-                <h3 className="text-xl font-play font-bold mb-4 flex items-center justify-between">
-                    <span className="flex items-center">{t("ickbActiveOrders.activeOrders")}
+                <div className="mb-4 flex items-center justify-between">
+                    <h3 className="text-xl font-play font-bold flex items-center">{t("ickbActiveOrders.activeOrders")}
                     <a
                         className="hidden sm:flex"
                         data-tooltip-id="order-tooltip"
@@ -34,17 +34,17 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     >
                         <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
                     </a>
-                    </span>
+                    </h3>
+                    {/* NervDAO's one button style, as the form's Request conversion. */}
                     {state.hasCollectable &&
                         <button
-                            className="ml-2 hidden h-[36px] w-[123px] items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:opacity-50 disabled:hover:bg-melt-gradient sm:flex"
-
+                            className="ml-2 hidden h-9 px-6 items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient sm:flex"
                             onClick={collect}
                             disabled={isBusy}
                         >
                             {t("ickbActiveOrders.extract")}
                         </button>}
-                </h3>
+                </div>
                 {state.positions.length > 0 ?
                     <div className="grid gap-2">
                         {state.positions.map((position) => <IckbConvertingItem key={position.txHash} position={position} />)}
@@ -56,7 +56,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {state.hasCollectable &&
 
                         <button
-                            className="flex h-[44px] w-full items-center justify-center rounded-lg bg-melt-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-melt-gradient-hover disabled:opacity-50 disabled:hover:bg-melt-gradient mt-4 sm:hidden"
+                            className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient sm:hidden"
                             onClick={collect}
                             disabled={isBusy}
                         >
