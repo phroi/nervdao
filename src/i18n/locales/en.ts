@@ -222,10 +222,10 @@ const en = {
   ickbTx: {
     waiting: "Waiting for {{hash}} to commit...",
     retrying: "Retrying {{hash}}: {{error}}",
-    abandoned: "No node acknowledged {{hash}} before its deadline, so it isn't sent again. An earlier copy may still land: check the explorer.",
+    abandoned: "The conversion's deadline passed before the network took {{hash}}, so it is no longer sent. An earlier copy may still land: check the explorer.",
     confirmed: "Transaction confirmed: {{hash}}",
     notSigned: "Not signed: {{error}}",
-    expired: "The withdrawal timing changed while you were signing. Nothing was sent: please try again.",
+    expired: "The conversion's deadline passed while you were signing. Nothing was sent. Review the refreshed preview and sign again.",
     rejected: "Transaction rejected: {{detail}}. Hash: {{hash}}",
     noDetail: "the node gave no reason",
     nothingToCollect: "Nothing to collect",

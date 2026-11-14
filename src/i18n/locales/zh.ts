@@ -222,10 +222,10 @@ const zh = {
   ickbTx: {
     waiting: "等待 {{hash}} 上链……",
     retrying: "正在重试 {{hash}}：{{error}}",
-    abandoned: "截止时间前没有节点确认收到 {{hash}}，因此不再发送。之前发出的副本仍可能上链，请在浏览器中查看。",
+    abandoned: "网络接收 {{hash}} 之前兑换已过截止时间，因此不再发送。之前发出的副本仍可能上链，请在浏览器中查看。",
     confirmed: "交易已确认：{{hash}}",
     notSigned: "未签名：{{error}}",
-    expired: "签名期间提取时间已变化，交易未发送，请重试。",
+    expired: "签名期间兑换已过截止时间，交易未发送。请查看刷新后的预览并重新签名。",
     rejected: "交易被拒绝：{{detail}}。哈希：{{hash}}",
     noDetail: "节点未给出原因",
     nothingToCollect: "没有可领取的资产",
