@@ -73,12 +73,14 @@ export function IckbRateChart({
 
   return (
     <figure>
-      {/* A section of the Request card: a step below the card's heading, its unit in gray. */}
+      {/* A section of the Request card: a step below the card's heading. Its unit and every mark
+          are the page's secondary size, text-sm, text-base from sm as the iCKB DApp's chart, in
+          gray-300 so they read on the card's gray-800. */}
       <figcaption className="mb-4 flex items-baseline justify-between gap-4">
         <h4 className="text-lg font-play font-bold">{t("ickbChart.title", { amount: view.amountText, unit: inUnit })}</h4>
-        <span className="text-sm text-gray-400">{t("ickbChart.inUnit", { unit: outUnit })}</span>
+        <span className="text-sm sm:text-base text-gray-300">{t("ickbChart.inUnit", { unit: outUnit })}</span>
       </figcaption>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
         {/* The plot stretches; its marks and dot are HTML, so text and the dot never stretch. */}
         <div className="relative h-28">
           <svg
@@ -120,14 +122,14 @@ export function IckbRateChart({
             style={{ top: `${view.tipTop * 100}%` }}
           />
         </div>
-        <div className="relative h-28 w-12 text-xs text-gray-400 tabular-nums">
+        <div className="relative h-28 w-12 sm:w-14 text-sm sm:text-base text-gray-300 tabular-nums">
           {view.marks.map((m, i) => (
             <span key={i} className="absolute right-0 -translate-y-1/2" style={{ top: `${i * 50}%` }}>
               {m}
             </span>
           ))}
         </div>
-        <div className="mt-1 flex justify-between text-xs text-gray-400">
+        <div className="mt-2 flex justify-between text-sm sm:text-base text-gray-300">
           {view.years.map((y, i) => (
             <span key={i}>{y}</span>
           ))}
