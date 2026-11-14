@@ -73,9 +73,9 @@ export function IckbRateChart({
 
   return (
     <figure>
-      {/* Headed as History is, its unit in the gray of the cards' secondary text. */}
+      {/* A section of the Request card: a step below the card's heading, its unit in gray. */}
       <figcaption className="mb-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-xl font-play font-bold">{t("ickbChart.title", { amount: view.amountText, unit: inUnit })}</h3>
+        <h4 className="text-lg font-play font-bold">{t("ickbChart.title", { amount: view.amountText, unit: inUnit })}</h4>
         <span className="text-sm text-gray-400">{t("ickbChart.inUnit", { unit: outUnit })}</span>
       </figcaption>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2">
@@ -116,7 +116,7 @@ export function IckbRateChart({
           </svg>
           <span
             aria-hidden
-            className="absolute right-0 h-2.5 w-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400 ring-2 ring-gray-900"
+            className="absolute right-0 h-2.5 w-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400 ring-2 ring-gray-800"
             style={{ top: `${view.tipTop * 100}%` }}
           />
         </div>

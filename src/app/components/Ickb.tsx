@@ -22,14 +22,12 @@ const Ickb: React.FC = () => {
         ) : (
           // As DashboardProfile stands in for its card: one SkeletonLoader per card of IckbForm's two columns.
           <>
-            <div className="space-y-6 flex flex-col flex-1 2xl:contents">
-              <SkeletonLoader showHeader={false} itemCount={3} />
-              <div className="2xl:order-last">
-                <SkeletonLoader showHeader={false} itemCount={3} />
-              </div>
-            </div>
             <div className="space-y-6 flex flex-col flex-1">
+              <SkeletonLoader showHeader={false} itemCount={4} />
+            </div>
+            <div className="space-y-6 flex flex-col flex-1 2xl:contents">
               <SkeletonLoader showHeader={false} itemCount={1} />
+              <SkeletonLoader showHeader={false} itemCount={3} />
             </div>
           </>
         )}

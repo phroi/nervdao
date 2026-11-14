@@ -5,8 +5,7 @@ import { readHistoryPage, identityKey } from "@/cores/ickb";
 import { IckbHistoryOrderItems } from "./IckbHistoryOrderItems";
 import { useTranslation } from "react-i18next";
 
-// Five rows, and five more per click, as the Dashboard's Recent Transactions: under the form,
-// a longer list would only stretch the left column further past Converting.
+// Five rows, and five more per click, as the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
 
 const IckbHistoryOrders: React.FC = () => {

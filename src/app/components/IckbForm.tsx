@@ -56,13 +56,11 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     });
     return (
         <>
-            {/* Two columns from lg: the form with History under it, Collect beside them. From 2xl,
-                where two columns would stretch the preview rows apart, the first column dissolves
-                into three equal grid columns (Ickb's container): Request, Collect, History, left to
-                right, each at its own height. Below
-                lg it dissolves into one stack, ordered so Collect comes right under the form and
-                the long History last. */}
-            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
+            {/* Two columns from lg: phase 1, the Request card with its rate chart, on the left;
+                your conversions on the right, Collect over History, in progress then done. From
+                2xl the right column dissolves into Ickb's three equal grid columns: Request,
+                Collect, History. Below lg everything stacks in that same order. */}
+            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 {/* p-4 on a phone, as the Dashboard's cards: a 320px screen then fits both tabs. */}
                 <div className="bg-gray-800 rounded-lg p-4 sm:p-6">
                     {/* Phase 1, beside phase 2's card. From lg the -mt-2 puts this heading level with
@@ -104,20 +102,19 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                             <IckbConvert state={state} direction={direction} onAmount={onAmount[direction]} />
                         </div>
                     ))}
-                </div>
-                <div className="order-1 lg:order-none 2xl:order-last">
-                    <IckbHistoryOrders />
+                    {/* What the typed amount was worth over time, why iCKB is worth holding. It
+                        follows this card's tab and amount, so it ends phase 1, after the button as
+                        in the iCKB DApp: between the preview and the button it would push the
+                        action below the fold. Inside the card rather than a card of its own, so on
+                        a phone nothing unnumbered sits between "1 Request" and "2 Collect". */}
+                    <div className="mt-6 border-t border-white/20 pt-4">
+                        <IckbRateChart direction={selected} amount={amounts[selected]} />
+                    </div>
                 </div>
             </div>
-            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
+            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
                 <IckbActiveOrders state={state} />
-                {/* Why iCKB is worth holding, the APY row's figure shown as a trend. It follows the
-                    selected tab. Under Collect it fills that short column without lengthening the
-                    form or pushing an action down. On a phone it comes last: it shares History's
-                    order-1 and follows it in the DOM. */}
-                <div className="bg-gray-900 rounded-lg p-4 order-1 lg:order-none">
-                    <IckbRateChart direction={selected} amount={amounts[selected]} />
-                </div>
+                <IckbHistoryOrders />
             </div>
             <Tooltip id="request-tooltip" openOnClick place="bottom-start" {...tooltipLook}>
                 {info}
