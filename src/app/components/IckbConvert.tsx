@@ -122,8 +122,13 @@ const IckbConvert: React.FC<{
           ["CKB", state.ckbNative],
           ["iCKB", state.ickbNative],
         ] as const).map(([unit, balance]) => (
-          <div key={unit} className="bg-gray-900 border border-white/10 rounded-lg p-3">
-            <p className="text-sm text-gray-400">{unit}</p>
+          // The tile of the asset this tab spends is ringed and labelled in the accent cyan, as
+          // the amount field below, so the tab's direction shows where the amount comes from.
+          <div
+            key={unit}
+            className={`bg-gray-900 border rounded-lg p-3 ${unit === inUnit ? "border-cyan-500/70" : "border-white/10"}`}
+          >
+            <p className={`text-sm ${unit === inUnit ? "text-cyan-400" : "text-gray-400"}`}>{unit}</p>
             {/* A phone's tile holds 8 integer digits; a larger balance wraps inside it. */}
             <p className="mt-1 font-play font-bold text-lg sm:text-2xl tabular-nums break-all">
               {formatBalance(ccc.fixedPointToString(balance))}
@@ -133,7 +138,7 @@ const IckbConvert: React.FC<{
       </div>
       <div className="relative flex items-center mb-4">
         <input
-          className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-16"
+          className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-16 sm:pr-28"
           type="text"
           inputMode="decimal"
           value={text}
@@ -142,11 +147,16 @@ const IckbConvert: React.FC<{
           readOnly={isBusy}
           placeholder={t(`${ns}.enterAmount`)}
         />
-        <span
-          className="absolute right-0 p-3 flex items-center text-teal-500 cursor-pointer"
-          onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
-        >
-          {t("common.max")}
+        {/* The amount's unit, the spent asset's, beside MAX. A phone leaves it to the ringed tile:
+            there it would cut a long MAX amount short. */}
+        <span className="absolute right-0 p-3 flex items-center gap-3">
+          <span className="hidden sm:inline text-gray-400">{inUnit}</span>
+          <span
+            className="text-teal-500 cursor-pointer"
+            onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
+          >
+            {t("common.max")}
+          </span>
         </span>
       </div>
       <div className="border-t border-white/20 pt-4 space-y-2">
