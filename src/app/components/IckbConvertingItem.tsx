@@ -7,7 +7,7 @@ import { directionIcons, formatTime, readyIn } from "@/cores/ickb";
 
 /** One conversion still in progress, until all of it is collected. */
 export function IckbConvertingItem({
-  position: { direction, amount, progress, collectable, createdAt, readyAt },
+  position: { direction, amount, progress, collectable, readyAt },
 }: {
   position: ickb.Position;
 }) {
@@ -37,11 +37,10 @@ export function IckbConvertingItem({
         {formatBalance(ccc.fixedPointToString(amount))}{" "}
         {direction === "ckb-to-ickb" ? "CKB" : "iCKB"}
       </div>
-      {/* DaoCard's cycle row over its bar: when it began on the left, when it is ready on the right. */}
-      <div className="flex flex-wrap justify-between items-center gap-x-4 mb-1 text-sm text-gray-400">
-        <span>{formatTime(createdAt)}</span>
-        {/* The Ready date stays until the last part is collectable. Progress can stay below 1 for
-            a collectable order no bot would fill, so the gate is the state, not the bar. */}
+      {/* DaoCard's row over its bar: when it is ready, until the last part is collectable.
+          Progress can stay below 1 for a collectable order no bot would fill, so the gate is the
+          state, not the bar. When it began is History's first row, not repeated here. */}
+      <div className="flex justify-end mb-1 text-sm text-gray-400">
         {collectable !== "all" && (
           <span title={formatTime(readyAt)}>
             {t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) })}
