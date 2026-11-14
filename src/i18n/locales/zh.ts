@@ -162,7 +162,6 @@ const zh = {
     toBeConfirmed: "确认中……",
   },
   ickbActiveOrders: {
-    activeOrders: "兑换中",
     extract: "领取",
     noActiveOrders: "暂无兑换",
   },
@@ -187,8 +186,8 @@ const zh = {
     learnMore: "了解更多",
   },
   ickbOrderInfo: {
-    whatAreActiveOrders: "什么是“兑换中”？",
-    desc: "“兑换中”列出您的兑换，直到它们被领取到您的钱包。每笔兑换处于：",
+    whatAreActiveOrders: "这里显示什么？",
+    desc: "您正在进行的兑换，每笔都保留到您将其领取到钱包为止。每笔兑换处于：",
     pendingOrders: "兑换中：",
     pendingOrdersDesc: "等待机器人成交。",
     completedOrders: "可领取：",

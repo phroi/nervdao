@@ -162,7 +162,6 @@ const en = {
     toBeConfirmed: "Confirming...",
   },
   ickbActiveOrders: {
-    activeOrders: "Converting",
     extract: "Collect",
     noActiveOrders: "No conversions",
   },
@@ -187,8 +186,8 @@ const en = {
     learnMore: "Learn more",
   },
   ickbOrderInfo: {
-    whatAreActiveOrders: "What Is Converting?",
-    desc: "Converting lists your conversions until they are collected into your wallet. Each one is:",
+    whatAreActiveOrders: "What is listed here?",
+    desc: "Your conversions in progress, each until you collect it into your wallet. Each one is:",
     pendingOrders: "Converting: ",
     pendingOrdersDesc: "Waiting for a bot to fill it.",
     completedOrders: "Collectable: ",
