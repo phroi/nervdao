@@ -23,10 +23,10 @@ const Ickb: React.FC = () => {
           <>
             <div className="space-y-6 flex flex-col flex-1">
               <SkeletonLoader showHeader={false} itemCount={3} />
+              <SkeletonLoader showHeader={false} itemCount={3} />
             </div>
             <div className="space-y-6 flex flex-col flex-1">
               <SkeletonLoader showHeader={false} itemCount={1} />
-              <SkeletonLoader showHeader={false} itemCount={3} />
             </div>
           </>
         )}

@@ -13,8 +13,9 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
     return (
         <>
-            {/* Two columns from lg. Below it the columns dissolve into one stack, which puts
-                Converting (and its Collect) right under the form and the long History last. */}
+            {/* Two columns from lg: the form with History under it, Converting beside them.
+                Below lg the columns dissolve into one stack, ordered so Converting (and its
+                Collect) comes right under the form and the long History last. */}
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 <div className="bg-gray-800 rounded-lg p-6">
                     {/* A segmented control: the selected tab is a raised primary button (NervDAO's
@@ -47,10 +48,12 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </div>
                     ))}
                 </div>
+                <div className="order-1 lg:order-none">
+                    <IckbHistoryOrders />
+                </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 <IckbActiveOrders state={state} />
-                <IckbHistoryOrders />
             </div>
         </>
     );

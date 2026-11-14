@@ -5,9 +5,9 @@ import { readHistoryPage, identityKey } from "@/cores/ickb";
 import { IckbHistoryOrderItems } from "./IckbHistoryOrderItems";
 import { useTranslation } from "react-i18next";
 
-// Enough rows to fill the card beside the form with a conversion preview open, at desktop
-// height. Idle, the form is shorter and this column already the taller one.
-const PAGE_SIZE = 7;
+// Five rows, and five more per click, as the Dashboard's Recent Transactions: under the form,
+// a longer list would only stretch the left column further past Converting.
+const PAGE_SIZE = 5;
 
 const IckbHistoryOrders: React.FC = () => {
     const signer = ccc.useSigner();
