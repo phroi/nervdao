@@ -46,7 +46,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 </IckbStep>
                 {state.positions.length > 0 ?
                     <div className="grid gap-2">
-                        {state.positions.map((position) => <IckbConvertingItem key={position.txHash} position={position} />)}
+                        {state.positions.map((position) => <IckbConvertingItem key={`${position.txHash}/${position.direction}`} position={position} />)}
                     </div>
                     : <div className="flex items-center justify-center bg-gray-800 rounded-lg p-4">
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
