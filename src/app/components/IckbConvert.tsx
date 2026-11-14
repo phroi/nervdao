@@ -172,8 +172,8 @@ const IckbConvert: React.FC<{
         </div>
         {/* The preview continues the Rate rows, as the iCKB DApp lists its Fee and Ready: every
             row always there, with "..." until a build for this amount exists, so the button never
-            moves. How this request converts is drawn on the Ready row, and the button says when
-            it also collects; Request's info explains both.
+            moves. Via says how this request converts, in icons and a word or three, and the button
+            says when it also collects; Request's info explains both.
             Fee is the conversion fee plus the network fee, exact: the network part is a fraction
             of a cent that two decimals would hide. Its info icon splits the two, as the page's
             other info icons explain their titles. The capacity the order's cell holds is not
@@ -204,29 +204,29 @@ const IckbConvert: React.FC<{
           />
         </div>
         <div className="flex justify-between">
-          <span>{t("ickbTxInfo.ready")}</span>
-          {/* Its icons say how this request converts, which the time depends on: a bot, or a
-              clock and a bot. Their words are on hover, and in Request's info. Its "..." stands
-              where the other rows' "..." do; a build that threw has no time to show. */}
+          <span>{t("ickbTxInfo.via")}</span>
+          {/* How this request converts, which Ready depends on: its icons and one or three words;
+              Request's info gives the full phrases. A build that threw has nothing to show. */}
           {built?.ok && built.conversionKind !== "collect-only" ? (
             <span className="flex items-center gap-2">
-              <span
-                className="flex items-center text-cyan-400 cursor-default"
-                data-tooltip-id={`way-${direction}`}
-                aria-label={t(`ickbTxInfo.${built.conversionKind}`)}
-                role="img"
-              >
+              <span aria-hidden className="flex items-center text-cyan-400">
                 {conversionWayIcons[built.conversionKind].map((Icon, i) => (
                   <Icon key={i} className="w-4 h-4" />
                 ))}
               </span>
-              <span>{formatTime(built.estimatedMaturity)}</span>
-              <Tooltip id={`way-${direction}`} place="bottom-end" {...tooltipLook}>
-                {t(`ickbTxInfo.${built.conversionKind}`)}
-              </Tooltip>
+              {t(`ickbTxInfo.via-${built.conversionKind}`)}
             </span>
           ) : isCurrent && preview.isError ? (
             <span className="text-red-300">{t("ickbTxInfo.previewUnavailable")}</span>
+          ) : (
+            <Amount value="..." unit="" />
+          )}
+        </div>
+        <div className="flex justify-between">
+          <span>{t("ickbTxInfo.ready")}</span>
+          {/* Its "..." stands where the other rows' "..." do, in the number column. */}
+          {built?.ok ? (
+            <span>{formatTime(built.estimatedMaturity)}</span>
           ) : (
             <Amount value="..." unit="" />
           )}

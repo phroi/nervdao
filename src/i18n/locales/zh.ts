@@ -187,7 +187,7 @@ const zh = {
   },
   ickbRequestInfo: {
     title: "申请会做什么？",
-    desc: "“就绪”前的图标表示兑换方式：",
+    desc: "“方式”表示兑换如何完成：",
     tipDesc: "每次申请也会领取已就绪的部分，无需先点“领取”。",
   },
   ickbOrderInfo: {
@@ -205,6 +205,9 @@ const zh = {
     tooltip: "iCKB 池在 Nervos DAO 中的存款持有 {{amount}} CKB，含补偿",
   },
   ickbTxInfo: {
+    via: "方式",
+    "via-order": "机器人",
+    "via-direct-plus-order": "固定时间 + 机器人",
     "order": "机器人成交时完成兑换",
     "direct-plus-order": "一部分在固定时间兑换，其余部分在机器人成交时兑换",
     previewUnavailable: "预览不可用",

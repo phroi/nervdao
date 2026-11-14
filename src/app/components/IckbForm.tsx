@@ -18,22 +18,25 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [selected, setSelected] = useState<ickb.ConversionDirection>("ckb-to-ickb");
     const { t } = useTranslation();
     const [infoOpen, setInfoOpen] = useState(false);
-    // What any request does, for the tooltip and the phone's modal: a legend of the Ready row's
-    // icons, and that a request also collects, as its button says.
+    // What any request does, for the tooltip and the phone's modal: a legend of the Via row's
+    // icons and words with their full phrases, and that a request also collects, as its button
+    // says.
     const info = IckbOrderInfo({
         whatAreActiveOrders: t("ickbRequestInfo.title"),
         desc: t("ickbRequestInfo.desc"),
         states: (["order", "direct-plus-order"] as const).map((way) => ({
             state: "way" as const,
+            // The icons in their own inline-flex, the words outside it: a flex box would drop the
+            // label's trailing space before the description.
             label: (
-                <span className="inline-flex items-center gap-2">
-                    <span className="inline-flex items-center">
+                <>
+                    <span className="mr-1.5 inline-flex items-center align-[-2px]">
                         {conversionWayIcons[way].map((Icon, i) => <Icon key={i} size={16} />)}
                     </span>
-                    {t(`ickbTxInfo.${way}`)}
-                </span>
+                    {t("ickbOrderInfo.stateLabel", { state: t(`ickbTxInfo.via-${way}`) })}
+                </>
             ),
-            desc: "",
+            desc: t(`ickbTxInfo.${way}`),
         })),
         tip: t("ickbOrderInfo.tip"),
         tipDesc: t("ickbRequestInfo.tipDesc"),

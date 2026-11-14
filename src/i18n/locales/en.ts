@@ -187,7 +187,7 @@ const en = {
   },
   ickbRequestInfo: {
     title: "What does a request do?",
-    desc: "The icon before Ready shows how it converts:",
+    desc: "Via shows how it converts:",
     tipDesc: "Each request also collects what's ready, so you need not press Collect first.",
   },
   ickbOrderInfo: {
@@ -205,6 +205,9 @@ const en = {
     tooltip: "{{amount}} CKB held by the iCKB pool's Nervos DAO deposits, compensation included",
   },
   ickbTxInfo: {
+    via: "Via",
+    "via-order": "Bot",
+    "via-direct-plus-order": "Fixed time + bot",
     "order": "Converts when a bot fills it",
     "direct-plus-order": "Part converts at a fixed time, the rest when a bot fills it",
     previewUnavailable: "Preview unavailable",
