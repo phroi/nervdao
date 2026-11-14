@@ -169,9 +169,11 @@ const IckbConvert: React.FC<{
             shown, since it comes back when collected. */}
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.fee")}</span>
+          {/* Until a build exists Fee shows a bare "..." as Ready does, its unit appearing with
+              the figure. */}
           <Amount
             value={built?.ok ? ccc.fixedPointToString(built.conversionFee + built.plannedFee) : "..."}
-            unit="CKB"
+            unit={built?.ok ? "CKB" : ""}
           />
         </div>
         <div className="flex justify-between">
