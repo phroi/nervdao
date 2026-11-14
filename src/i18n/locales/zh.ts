@@ -215,6 +215,8 @@ const zh = {
     fee: "手续费",
     networkFee: "网络手续费",
     conversionFee: "兑换费",
+    cellSpace: "单元空间",
+    cellSpaceNote: "领取时返还",
     ready: "就绪",
     amountTooSmall: "请输入至少 {{minimum}} {{unit}}",
     insufficientCkb: "超出您持有的 CKB",

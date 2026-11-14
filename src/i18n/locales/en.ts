@@ -215,6 +215,8 @@ const en = {
     fee: "Fee",
     networkFee: "Network fee",
     conversionFee: "Conversion fee",
+    cellSpace: "Cell space",
+    cellSpaceNote: "returned when collected",
     ready: "Ready",
     amountTooSmall: "Enter at least {{minimum}} {{unit}}",
     insufficientCkb: "More CKB than you have",

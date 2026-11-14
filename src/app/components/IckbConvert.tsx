@@ -182,23 +182,47 @@ const IckbConvert: React.FC<{
             Fee is the conversion fee plus the network fee, exact: the network part is a fraction
             of a cent that two decimals would hide. Its info icon splits the two, as the page's
             other info icons explain their titles. The capacity the order's cell holds is not
-            shown, since it comes back when collected. */}
+            shown as a row, since it comes back when collected: the Fee tooltip lists it. */}
         <div className="flex justify-between">
           <span className="flex items-center">
             {t("ickbTxInfo.fee")}
             <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id={`fee-${direction}`} />
           </span>
           {/* Each tab owns its tooltip, since the content is its children. */}
-          <Tooltip id={`fee-${direction}`} place="bottom-start" {...tooltipLook}>
-            <div className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1 tabular-nums">
+          {/* Capped at the screen, as a safety net for long amounts on a phone. */}
+          <Tooltip
+            id={`fee-${direction}`}
+            place="bottom-start"
+            {...tooltipLook}
+            // react-tooltip's own CSS is unlayered, so the phone padding needs the important mark.
+            className="max-sm:px-3!"
+            style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
+          >
+            {/* Labels and amounts never wrap; a size smaller on a phone. The cell-space note has a third column from sm, so
+                the three amounts end on one edge; on a phone it goes under its amount. */}
+            <div className="grid grid-cols-[auto_auto] sm:grid-cols-[auto_auto_auto] gap-x-2 sm:gap-x-4 gap-y-1 text-sm sm:text-base tabular-nums whitespace-nowrap">
               <span>{t("ickbTxInfo.networkFee")}</span>
               <span className="text-right">
                 {built?.ok ? `${ccc.fixedPointToString(built.plannedFee)} CKB` : "..."}
               </span>
+              <span className="hidden sm:block" />
               <span>{t("ickbTxInfo.conversionFee")}</span>
               <span className="text-right">
                 {built?.ok ? `${ccc.fixedPointToString(built.conversionFee)} CKB` : "..."}
               </span>
+              <span className="hidden sm:block" />
+              {/* Not part of the fee: CKB the order's cell holds, back when collected. */}
+              {built?.ok && built.orderOccupiedCapacity > BigInt(0) && (
+                <>
+                  <span>{t("ickbTxInfo.cellSpace")}</span>
+                  <span className="text-right">
+                    {ccc.fixedPointToString(built.orderOccupiedCapacity)} CKB
+                  </span>
+                  <span className="col-start-2 sm:col-start-auto -mt-1 sm:mt-0 text-right sm:text-left text-gray-400 whitespace-normal sm:whitespace-nowrap">
+                    {t("ickbTxInfo.cellSpaceNote")}
+                  </span>
+                </>
+              )}
             </div>
           </Tooltip>
           {/* Until a build exists Fee shows a bare "..." as Ready does, its unit appearing with
