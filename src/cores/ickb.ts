@@ -22,6 +22,20 @@ export const directionIcons: Record<ickb.ConversionDirection, LucideIcon> = {
   "ickb-to-ckb": Box,
 };
 
+/**
+ * A conversion's date and time to the minute, in the browser's locale. Ready is an estimate and
+ * the other times only date a conversion, so seconds would claim precision or add noise.
+ */
+export function formatTime(ms: bigint | number): string {
+  return new Date(Number(ms)).toLocaleString(undefined, {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 const identityKeys = new WeakMap<object, number>();
 let nextIdentityKey = 1;
 

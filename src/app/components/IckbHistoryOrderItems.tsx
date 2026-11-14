@@ -3,7 +3,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
-import { directionIcons } from "@/cores/ickb";
+import { directionIcons, formatTime } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
 import { Amount } from "./Amount";
 
@@ -37,7 +37,7 @@ export function IckbHistoryOrderItems({
                     unit={direction === "ckb-to-ickb" ? "CKB" : "iCKB"}
                 />
             </div>
-            <p className="col-span-2 sm:col-span-1 text-gray-400 font-work-sans text-sm">{new Date(Number(timestamp)).toLocaleString()}</p>
+            <p className="col-span-2 sm:col-span-1 text-gray-400 font-work-sans text-sm">{formatTime(timestamp)}</p>
         </a>
     );
 }

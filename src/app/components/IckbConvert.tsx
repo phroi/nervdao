@@ -7,7 +7,7 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, identityKey } from "@/cores/ickb";
+import { conversionFailureMessage, formatTime, identityKey } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -200,7 +200,7 @@ const IckbConvert: React.FC<{
           <span>{t("ickbTxInfo.ready")}</span>
           {/* Its "..." stands where the other rows' "..." do, in the number column. */}
           {built?.ok ? (
-            <span>{new Date(Number(built.estimatedMaturity)).toLocaleString()}</span>
+            <span>{formatTime(built.estimatedMaturity)}</span>
           ) : (
             <Amount value="..." unit="" />
           )}

@@ -3,7 +3,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { formatBalance } from "@/utils/stringUtils";
-import { directionIcons } from "@/cores/ickb";
+import { directionIcons, formatTime } from "@/cores/ickb";
 
 /** One conversion still in progress, until all of it is collected. */
 export function IckbConvertingItem({
@@ -37,12 +37,12 @@ export function IckbConvertingItem({
       </div>
       {/* DaoCard's cycle row over its bar: when it began on the left, when it is ready on the right. */}
       <div className="flex flex-wrap justify-between items-center gap-x-4 mb-1 text-sm text-gray-400">
-        <span>{new Date(Number(createdAt)).toLocaleString()}</span>
+        <span>{formatTime(createdAt)}</span>
         {/* The Ready date stays until the last part is collectable. */}
         {progress < 1 && (
           <span>
             {t("ickbOrderItem.estimatedFill", {
-              date: new Date(Number(readyAt)).toLocaleString(),
+              date: formatTime(readyAt),
             })}
           </span>
         )}
