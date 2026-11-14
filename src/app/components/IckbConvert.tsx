@@ -111,27 +111,7 @@ const IckbConvert: React.FC<{
 
   return (
     <>
-      {/* Both balances, in the same order on both tabs, so switching moves nothing. What is
-          collectable or still converting shows once per conversion, on its Converting card.
-          Two decimals as the cards and History show; MAX still enters the exact amount.
-          Two equal tiles inset like the tab track, each figure under its unit, so a figure's
-          length never moves the other. */}
-      <p className="text-gray-400 mb-2">{t("ickbForm.inWallet")}</p>
-      <div className="grid grid-cols-2 gap-2 mb-6">
-        {([
-          ["CKB", state.ckbNative],
-          ["iCKB", state.ickbNative],
-        ] as const).map(([unit, balance]) => (
-          <div key={unit} className="bg-gray-900 border border-white/10 rounded-lg p-3">
-            <p className="text-sm text-gray-400">{unit}</p>
-            {/* A phone's tile holds 8 integer digits; a larger balance wraps inside it. */}
-            <p className="mt-1 font-play font-bold text-lg sm:text-2xl tabular-nums break-all">
-              {formatBalance(ccc.fixedPointToString(balance))}
-            </p>
-          </div>
-        ))}
-      </div>
-      <div className="relative flex items-center mb-4">
+      <div className="relative flex items-center mb-2">
         <input
           className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-24 sm:pr-28"
           type="text"
@@ -153,6 +133,24 @@ const IckbConvert: React.FC<{
             {t("common.max")}
           </span>
         </span>
+      </div>
+      {/* What this tab can spend, under the field it is typed in: the wallet balance, and what
+          MAX fills, so the two figures explain each other. MAX can be more (it includes what the
+          request also collects, which the "+ Collect" button says) or less (it keeps back the
+          order's cell and fee). The receiving asset's balance has no part in this request. Two
+          small rows in the preview's number and unit columns, the same height at every size. */}
+      <div className="mb-4 space-y-0.5 text-sm text-gray-400">
+        <div className="flex justify-between">
+          <span>{t("ickbForm.inWallet")}</span>
+          <Amount
+            value={formatBalance(ccc.fixedPointToString(isCkb ? state.ckbNative : state.ickbNative))}
+            unit={inUnit}
+          />
+        </div>
+        <div className="flex justify-between">
+          <span>{t("common.max")}</span>
+          <Amount value={formatBalance(ccc.fixedPointToString(convertible))} unit={inUnit} />
+        </div>
       </div>
       <div className="border-t border-white/20 pt-4 space-y-2">
         <div className="flex justify-between">
