@@ -20,8 +20,9 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     return (
         <>
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
+                <IckbStep n={2} className="mb-2" />
                 <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-xl font-play font-bold flex items-center"><IckbStep n={2} /><span className="ml-2">{t("ickbActiveOrders.activeOrders")}</span>
+                    <h3 className="text-xl font-play font-bold flex items-center">{t("ickbActiveOrders.activeOrders")}
                     <a
                         className="hidden sm:flex"
                         data-tooltip-id="order-tooltip"

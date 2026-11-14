@@ -141,9 +141,12 @@ const en = {
   ickbForm: {
     stateError: "Unable to load iCKB data. Retrying...",
     inWallet: "In wallet",
-    convert: "Convert",
   },
-  ickbStep: "Step {{n}}",
+  ickbStep: {
+    step: "Step {{n}}",
+    request: "Request",
+    collect: "Collect",
+  },
   ickbDeposit: {
     rate: "Rate",
     receive: "You'll receive",

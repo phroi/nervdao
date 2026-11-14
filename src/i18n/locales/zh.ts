@@ -141,9 +141,12 @@ const zh = {
   ickbForm: {
     stateError: "无法加载 iCKB 数据，正在重试……",
     inWallet: "钱包中",
-    convert: "兑换",
   },
-  ickbStep: "第 {{n}} 步",
+  ickbStep: {
+    step: "第 {{n}} 步",
+    request: "申请",
+    collect: "领取",
+  },
   ickbDeposit: {
     rate: "汇率",
     receive: "您将获得",
