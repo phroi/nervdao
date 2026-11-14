@@ -4,7 +4,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { sanitizeNumericInput } from "@/utils/stringUtils";
+import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
 import { conversionFailureMessage, identityKey } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -106,11 +106,12 @@ const IckbConvert: React.FC<{
   return (
     <>
       {/* Both balances, in the same order on both tabs, so switching moves nothing. What is
-          collectable or still converting shows once per conversion, on its Converting card. */}
+          collectable or still converting shows once per conversion, on its Converting card.
+          Two decimals as the cards and History show; MAX still enters the exact amount. */}
       <p className="text-gray-400 mb-2">{t("ickbForm.inWallet")}</p>
       <div className="flex flex-wrap gap-x-12 mb-6 text-2xl font-bold font-play">
-        <p>{ccc.fixedPointToString(state.ckbNative)} CKB</p>
-        <p>{ccc.fixedPointToString(state.ickbNative)} iCKB</p>
+        <p>{formatBalance(ccc.fixedPointToString(state.ckbNative))} CKB</p>
+        <p>{formatBalance(ccc.fixedPointToString(state.ickbNative))} iCKB</p>
       </div>
       <div className="relative flex items-center mb-4">
         <input
