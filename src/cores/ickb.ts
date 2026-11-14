@@ -2,7 +2,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import { Droplet, Hexagon, type LucideIcon } from "lucide-react";
+import { Box, Droplet, type LucideIcon } from "lucide-react";
 
 /**
  * A client cache sized for the SDK's reads: a pool and an order book span more blocks and
@@ -14,11 +14,12 @@ export function newClientCache(): ccc.ClientCacheMemory {
 
 /**
  * Each direction drawn as what it yields: iCKB as the sidebar's droplet, CKB as an outlined
- * hexagon, the same stroke and size. The tabs, Converting cards and History rows share them.
+ * cube (a hexagon split into three faces), the same stroke and size. The tabs, Converting
+ * cards and History rows share them.
  */
 export const directionIcons: Record<ickb.ConversionDirection, LucideIcon> = {
   "ckb-to-ickb": Droplet,
-  "ickb-to-ckb": Hexagon,
+  "ickb-to-ckb": Box,
 };
 
 const identityKeys = new WeakMap<object, number>();
