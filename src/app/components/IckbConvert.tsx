@@ -31,13 +31,6 @@ const IckbConvert: React.FC<{
   const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
-  // What the wallet holds and what the next transaction brings into it. What is still
-  // converting shows once per conversion on its Converting card: a per-unit figure counts
-  // the unit a conversion holds now, like the iCKB left in the order for a remainder,
-  // so it disagreed with the card.
-  const [native, collectable] = isCkb
-    ? [state.ckbNative, state.ckbCollectable]
-    : [state.ickbNative, state.ickbCollectable];
 
   const { t } = useTranslation();
   const signer = ccc.useSigner();
@@ -112,33 +105,12 @@ const IckbConvert: React.FC<{
 
   return (
     <>
-      <div className="flex flex-wrap gap-x-12 mb-2">
-        <div>
-          <p className="text-gray-400 mb-2">
-            {t(
-              isCkb
-                ? "ickbDeposit.ckbAvailable"
-                : "ickbWithdraw.withdrawableIckb",
-            )}
-          </p>
-          <p className="text-2xl font-bold font-play mb-4">
-            {ccc.fixedPointToString(native)} {inUnit}
-          </p>
-        </div>
-        <div>
-          <p className="text-gray-400 mb-2 flex items-center">
-            {t(`${ns}.collectable`)}
-            <Info
-              size={16}
-              className="ml-1 inline-block"
-              data-tooltip-id="my-tooltip"
-              data-tooltip-html={t("ickbForm.collectableTooltip")}
-            />
-          </p>
-          <p className="text-2xl font-bold font-play mb-4">
-            {ccc.fixedPointToString(collectable)} {inUnit}
-          </p>
-        </div>
+      {/* Both balances, in the same order on both tabs, so switching moves nothing. What is
+          collectable or still converting shows once per conversion, on its Converting card. */}
+      <p className="text-gray-400 mb-2">{t("ickbForm.inWallet")}</p>
+      <div className="flex flex-wrap gap-x-12 mb-6 text-2xl font-bold font-play">
+        <p>{ccc.fixedPointToString(state.ckbNative)} CKB</p>
+        <p>{ccc.fixedPointToString(state.ickbNative)} iCKB</p>
       </div>
       <div className="relative flex items-center mb-4">
         <input

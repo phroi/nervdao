@@ -142,11 +142,9 @@ const zh = {
   },
   ickbForm: {
     stateError: "无法加载 iCKB 数据，正在重试……",
-    collectableTooltip: "等待领取的已兑换资金：点击领取，或您的下一次兑换，都会将其转入钱包。",
+    inWallet: "钱包中",
   },
   ickbDeposit: {
-    ckbAvailable: "钱包中",
-    collectable: "可领取",
     rate: "汇率",
     receive: "您将获得",
     swap: "发起兑换",
@@ -154,8 +152,6 @@ const zh = {
     toBeConfirmed: "确认中……",
   },
   ickbWithdraw: {
-    withdrawableIckb: "钱包中",
-    collectable: "可领取",
     rate: "汇率",
     receive: "您将获得",
     withdraw: "发起兑换",
