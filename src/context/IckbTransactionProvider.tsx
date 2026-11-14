@@ -6,7 +6,7 @@ import { ickb } from "@ickb/sdk";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { conversionFailureMessage, ickbStateOptions } from "@/cores/ickb";
+import { conversionFailureMessage, ickbStateOptions, previewKey } from "@/cores/ickb";
 import { formatError } from "@/utils/errorUtils";
 
 // How long after the send the watch waits for a last step before it unlocks the app. The
@@ -146,6 +146,15 @@ export function IckbTransactionProvider({
           conversionFailureMessage(t, built, direction),
         );
         return;
+      }
+      if (amount > BigInt(0)) {
+        // Show the build the wallet signs, not the older preview: between the two reads its
+        // kind can flip, and with it Ready by days and the fee. The form keys its preview by
+        // the state object the cache holds, then renders it; React Query delivers cache
+        // updates on a timeout, so yielding one task lets that render land first.
+        const shown = queryClient.getQueryData(ickbStateOptions(signer).queryKey) ?? state;
+        queryClient.setQueryData(previewKey(signer, shown, direction, amount), built);
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
       await commit(signer, built);
     });

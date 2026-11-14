@@ -7,7 +7,7 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, conversionWayIcons, formatTime, identityKey } from "@/cores/ickb";
+import { conversionFailureMessage, conversionWayIcons, formatTime, previewKey as previewKeyOf } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -49,13 +49,7 @@ const IckbConvert: React.FC<{
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
 
-  const previewKey = [
-    "ickbPreview",
-    identityKey(signer),
-    identityKey(state),
-    direction,
-    String(settled),
-  ];
+  const previewKey = previewKeyOf(signer, state, direction, settled);
   const preview = useQuery({
     queryKey: previewKey,
     queryFn:
@@ -63,7 +57,8 @@ const IckbConvert: React.FC<{
         ? () =>
             ickb.buildConversionTransaction(signer, state, direction, settled)
         : skipToken,
-    // A send builds again from a fresh read; meanwhile the preview stays as it was.
+    // A send builds again from a fresh read and puts that build here under the fresh read's
+    // key, so during the wallet prompt the preview shows what is signed.
     enabled: !isBusy,
     retry: false,
     // Each 30 s state refetch is a new key: keep the last build on screen while it rebuilds,

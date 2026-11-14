@@ -68,6 +68,20 @@ export function identityKey(value: object | undefined): number {
 }
 
 /**
+ * The query key of a conversion preview: the build for this signer, state read, direction and
+ * amount. The form reads it, and a send writes its own build under it before the wallet opens,
+ * so the screen shows what is signed.
+ */
+export function previewKey(
+  signer: ccc.Signer | undefined,
+  state: object,
+  direction: ickb.ConversionDirection,
+  amount: bigint,
+) {
+  return ["ickbPreview", identityKey(signer), identityKey(state), direction, String(amount)];
+}
+
+/**
  * The account's newest `rows` conversions, one History row each, and whether older ones
  * exist.
  */
