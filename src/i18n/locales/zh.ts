@@ -150,7 +150,7 @@ const zh = {
   ickbRequest: {
     rate: "汇率",
     receive: "您将获得",
-    request: "发起兑换",
+    request: "申请兑换",
     enterAmount: "输入金额",
     toBeConfirmed: "确认中……",
   },
