@@ -17,31 +17,56 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import Transfer from "./Transfer";
 import { ccc } from "@ckb-ccc/connector-react";
 import { IckbTransactionProvider } from "@/context/IckbTransactionProvider";
-import { identityKey } from "@/cores/ickb";
+import { ickbStateOptions, identityKey } from "@/cores/ickb";
+import { useQuery } from "@tanstack/react-query";
+
+/** The nav's mark that some iCKB is Collectable: emerald as the Collectable badge, ringed in the
+ *  nav's background so it stands off the icon's top-right corner. */
+function CollectableDot() {
+  return (
+    <span
+      aria-hidden
+      className="absolute top-0 right-0 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-gray-950"
+    />
+  );
+}
+
+function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?: string; dot?: boolean }) {
+  const Icon = icons[icon];
+  return (
+    // flex, so the inline image adds no line-box gap and the icon sits where it did.
+    <span className="relative flex">
+      {iconName ? <img src={"/svg/icon-" + iconName + ".svg"} alt={iconName} className={iconName === "ickb" ? "w-8 h-8" : "w-7 h-7"} /> : <Icon className="w-7 h-7" />}
+      {dot && <CollectableDot />}
+    </span>
+  );
+}
 
 function NavItem({
   icon,
   label,
   isActive,
   onClick,
-  iconName
+  iconName,
+  note
 }: {
   icon: keyof typeof icons;
   iconName?: string;
   label: string;
   isActive?: boolean;
   onClick?: () => void;
+  /** A status read with the label and marked by the dot. */
+  note?: string;
 }) {
-  const Icon = icons[icon]
   return (
     <li
       className={`flex flex-col cursor-pointer flex-grow min-w-14 py-2 items-center  justify-center hover:bg-gray-700 hover:border-b-2 lg:border-l-2 lg:hover:border-b-0 lg:hover:border-l-2 hover:border-cyan-500 ${isActive ? "bg-gray-700 border-b-2 lg:border-b-0 lg:border-l-2 border-cyan-500" : "border-gray-950"
         }`}
       onClick={onClick}
     >
-      {iconName ? <img src={"/svg/icon-" + iconName + ".svg"} alt={iconName} className={iconName === "ickb" ? "w-8 h-8" : "w-7 h-7"} /> : <Icon className="w-7 h-7" />}
+      <NavIcon icon={icon} iconName={iconName} dot={!!note} />
 
-      <p className="font-work-sans text-xs transform scale-75">{label}</p>
+      <p className="font-work-sans text-xs transform scale-75">{label}{note && <span className="sr-only"> {note}</span>}</p>
     </li>
   );
 }
@@ -52,23 +77,23 @@ function NavItemMobile({
   label,
   isActive,
   onClick,
+  note,
 }: {
   iconName?: string;
   icon: keyof typeof icons;
   label: string;
   isActive?: boolean;
   onClick?: () => void;
+  note?: string;
 }) {
-  const Icon = icons[icon];
-
   return (
     <li
       className={`flex flex-grow cursor-pointer min-w-14 pl-6 py-2 items-center border-cyan-500 ${isActive ? "bg-gray-700 border-b-2 lg:border-b-0 lg:border-l-2" : ""
         }`}
       onClick={onClick}
     >
-      {iconName ? <img src={"/svg/icon-" + iconName + ".svg"} alt={iconName} className={iconName === "ickb" ? "w-8 h-8" : "w-7 h-7"} /> : <Icon className="w-7 h-7" />}
-      <p className="font-work-sans transform scale-75">{label}</p>
+      <NavIcon icon={icon} iconName={iconName} dot={!!note} />
+      <p className="font-work-sans transform scale-75">{label}{note && <span className="sr-only"> {note}</span>}</p>
     </li>
   );
 }
@@ -80,6 +105,11 @@ const AppLayout: React.FC = () => {
   const [infoOpen, setInfoOpen] = useState(false);
   const { t, i18n } = useTranslation();
   const signer = ccc.useSigner();
+  // Watches the iCKB state the Dashboard and iCKB page read (same key) without fetching it:
+  // their own 30 s refetch keeps it fresh, and a second timer here would double the reads.
+  // On other pages the mark shows the last read.
+  const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: false });
+  const ickbNote = ickbState?.hasCollectable ? t("ickbOrderItem.all") : undefined;
   const currentLang = (Object.keys(SUPPORTED_LANGUAGES).includes(i18n.language) ? i18n.language : "en") as SupportedLanguage;
 
   const getTitle = () => {
@@ -158,6 +188,7 @@ const AppLayout: React.FC = () => {
                 label={t("common.ickb")}
                 isActive={currentPage === "ickb"}
                 onClick={() => setCurrentPage("ickb")}
+                note={ickbNote}
               />
               <NavItem
                 icon="ChartBarBig"
@@ -185,10 +216,14 @@ const AppLayout: React.FC = () => {
         <div className="mx-4 py-2 flex justify-between items-center">
           <img src="./svg/plain-icon.svg" alt="logo" className="w-10 h-10" />
           <div className="flex items-center gap-2">
-            <Menu
-              className="w-8 h-8 cursor-pointer"
-              onClick={() => setIsOpen(!isOpen)}
-            />
+            {/* Phones hide the nav behind this button: it carries the dot while the menu is closed. */}
+            <span className="relative flex">
+              <Menu
+                className="w-8 h-8 cursor-pointer"
+                onClick={() => setIsOpen(!isOpen)}
+              />
+              {ickbNote && !isOpen && <CollectableDot />}
+            </span>
           </div>
         </div>
         {isOpen ? (
@@ -218,6 +253,7 @@ const AppLayout: React.FC = () => {
                 label={t("common.ickb")}
                 isActive={currentPage === "ickb"}
                 onClick={() => setCurrentPage("ickb")}
+                note={ickbNote}
               />
               <NavItemMobile
                 icon="ChartBarBig"

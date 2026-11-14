@@ -24,8 +24,6 @@ const en = {
     redeemingCkb: "Redeeming CKB",
     currentCompensation: "Current Compensation",
     apy: "APY",
-    ickbBalance: "iCKB Balance",
-    ickbCollectable: "A conversion is ready to collect on the iCKB page",
   },
   dashboard: {
     manageHoldings: "Manage Holdings in Nervos DAO",
