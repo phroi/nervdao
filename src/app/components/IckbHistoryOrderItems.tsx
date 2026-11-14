@@ -21,25 +21,23 @@ export function IckbHistoryOrderItems({
             href={`${index}/transaction/${txHash}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between py-2 rounded-lg px-2 -mx-2 transition-colors hover:bg-white/10"
+            // The Dashboard's row: icon, label over date, amount at the right. On a phone the amount
+            // moves up beside the label so the date can run under it instead of colliding.
+            className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 py-2 rounded-lg px-2 -mx-2 transition-colors hover:bg-white/10"
         >
-            <div className="flex items-center">
-                {/* The Dashboard's 32px circle on the selected direction tab's fill, its glyph
-                    spanning nearly 60% of it so it reads at a glance. */}
-                <div className="bg-btn-gradient text-gray-800 rounded-full p-[5px] mr-3">
-                    <Icon className="w-[22px] h-[22px]" />
-                </div>
-                <div>
-                    <p className="text-white font-work-sans text-body-2">{t(`ickbDirection.${direction}`)}</p>
-                    <p className="text-gray-400 font-work-sans text-sm">{new Date(Number(timestamp)).toLocaleString()}</p>
-                </div>
+            {/* The Dashboard's 32px circle on the selected direction tab's fill, its glyph
+                spanning nearly 60% of it so it reads at a glance. */}
+            <div className="row-span-2 bg-btn-gradient text-gray-800 rounded-full p-[5px]">
+                <Icon className="w-[22px] h-[22px]" />
             </div>
-            <div className="text-white font-work-sans text-body-2">
+            <p className="text-white font-work-sans text-body-2">{t(`ickbDirection.${direction}`)}</p>
+            <div className="sm:row-span-2 text-white font-work-sans text-body-2">
                 <Amount
                     value={formatBalance(ccc.fixedPointToString(amount))}
                     unit={direction === "ckb-to-ickb" ? "CKB" : "iCKB"}
                 />
             </div>
+            <p className="col-span-2 sm:col-span-1 text-gray-400 font-work-sans text-sm">{new Date(Number(timestamp)).toLocaleString()}</p>
         </a>
     );
 }

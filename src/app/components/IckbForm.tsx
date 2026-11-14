@@ -14,20 +14,31 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
     return (
         <>
-            <div className="space-y-6 flex flex-col flex-1">
+            {/* Two columns from lg. Below it the columns dissolve into one stack, which puts
+                Converting (and its Collect) right under the form and the long History last. */}
+            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 <div className="bg-gray-800 rounded-lg p-6">
-                    <div className="flex flex-row font-play mb-6 border border-[#777] rounded-lg">
-                        {directions.map((direction, i) => {
+                    {/* A segmented control: the selected tab is a raised primary button (NervDAO's
+                        btn-gradient, with the cyan glow its header buttons show on hover) on a
+                        darker inset track; the other tab answers hover as those header buttons do. */}
+                    <div role="tablist" className="flex gap-1 p-1 mb-6 font-play bg-gray-900 border border-white/10 rounded-lg">
+                        {directions.map((direction) => {
                             const Icon = directionIcons[direction];
+                            const isSelected = selected === direction;
                             return (
-                                <div
+                                <button
                                     key={direction}
-                                    className={`basis-1/2 py-4 flex items-center justify-center cursor-pointer ${i === 0 ? "rounded-l-lg" : "rounded-r-lg"} ${selected === direction ? "bg-btn-gradient text-gray-800 font-bold" : ""}`}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={isSelected}
+                                    className={`basis-1/2 h-12 flex items-center justify-center gap-2 rounded-md transition duration-200 ${isSelected
+                                        ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
+                                        : "text-gray-400 hover:text-white hover:bg-white/10"}`}
                                     onClick={() => setSelected(direction)}
                                 >
-                                    <Icon className="w-5 h-5 mr-2" />
+                                    <Icon className="w-5 h-5" />
                                     {t(`ickbDirection.${direction}`)}
-                                </div>
+                                </button>
                             );
                         })}
                     </div>
@@ -37,11 +48,15 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </div>
                     ))}
                 </div>
-                <IckbStatus state={state} />
+                <div className="order-1 lg:order-none">
+                    <IckbStatus state={state} />
+                </div>
             </div>
-            <div className="space-y-6 flex flex-col flex-1">
+            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 <IckbActiveOrders state={state} />
-                <IckbHistoryOrders />
+                <div className="order-2 lg:order-none">
+                    <IckbHistoryOrders />
+                </div>
             </div>
         </>
     );

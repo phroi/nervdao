@@ -32,7 +32,7 @@ const IckbHistoryOrders: React.FC = () => {
                     {entries.map((entry) => <IckbHistoryOrderItems key={entry.txHash} entry={entry} />)}
                     {data?.hasMore ? (
                         <button
-                            className="text-cyan-400 mt-4 hover:underline"
+                            className="self-start text-cyan-400 mt-4 hover:underline"
                             onClick={() => setLimit(limit + PAGE_SIZE)}
                         >
                             {t("ickbHistoryOrders.viewAllHistory")}
