@@ -200,6 +200,12 @@ const en = {
     all: "All of it is ready to collect into your wallet, including any part no bot would fill.",
     tipDesc: "Collect takes everything ready, including the ready parts of a partially collectable conversion; the rest keeps converting.",
   },
+  ickbChart: {
+    title: "1 {{unit}} over time",
+    inUnit: "in {{unit}}",
+    captionIckb: "iCKB earns Nervos DAO compensation, so 1 iCKB is worth a little more CKB every day.",
+    captionCkb: "iCKB earns Nervos DAO compensation, so 1 CKB buys a little less iCKB every day.",
+  },
   ickbTvl: {
     label: "TVL",
     tooltip: "{{amount}} CKB held by the iCKB pool's Nervos DAO deposits, compensation included",

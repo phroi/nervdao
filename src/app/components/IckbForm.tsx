@@ -6,6 +6,7 @@ import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
 import { conversionWayIcons, directionIcons } from "@/cores/ickb";
 import { IckbStep } from "./IckbStep";
+import { IckbRateChart } from "./IckbRateChart";
 import { Info } from "lucide-react";
 import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
@@ -98,6 +99,13 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 <IckbActiveOrders state={state} />
+                {/* Why iCKB is worth holding, the APY row's figure shown as a trend. It follows the
+                    selected tab. Under Collect it fills that short column without lengthening the
+                    form or pushing an action down. On a phone it comes last: it shares History's
+                    order-1 and follows it in the DOM. */}
+                <div className="bg-gray-900 rounded-lg p-4 order-1 lg:order-none">
+                    <IckbRateChart direction={selected} />
+                </div>
             </div>
             <Tooltip id="request-tooltip" openOnClick place="bottom-start" {...tooltipLook}>
                 {info}
