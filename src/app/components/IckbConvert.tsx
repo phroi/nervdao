@@ -83,9 +83,12 @@ const IckbConvert: React.FC<{
     );
   };
 
+  // The amount clears only once the conversion went through: after a declined signature or an
+  // expiry it stays, with its preview, for another try.
   const handleSubmit = async () => {
-    await convert(direction, amount);
-    setText("");
+    if (await convert(direction, amount)) {
+      setText("");
+    }
   };
 
   const buttonText = (() => {
@@ -135,11 +138,13 @@ const IckbConvert: React.FC<{
           inputMode="decimal"
           value={text}
           onChange={handleAmountChange}
+          // Read-only while a conversion is in flight, so the amount on screen is the one sent.
+          readOnly={isBusy}
           placeholder={t(`${ns}.enterAmount`)}
         />
         <span
           className="absolute right-0 p-3 flex items-center text-teal-500 cursor-pointer"
-          onClick={() => setText(ccc.fixedPointToString(convertible))}
+          onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
         >
           {t("common.max")}
         </span>

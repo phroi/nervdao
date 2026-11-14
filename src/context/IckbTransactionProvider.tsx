@@ -16,11 +16,16 @@ const WATCH_LIMIT_MS = 10 * 60 * 1000;
 interface IckbTransaction {
   /** From the click to the last step: no other conversion may start. */
   isBusy: boolean;
-  /** Builds from a fresh state read, then signs, sends and watches one conversion; zero collects. */
+  /**
+   * Builds from a fresh state read, then signs, sends and watches one conversion; zero collects.
+   * True once it went through: committed, or sent and still pending at the watch limit. A
+   * declined signature, an expiry, a rejection or a build that cannot go ahead is false, so the
+   * form keeps its amount for another try.
+   */
   convert: (
     direction: ickb.ConversionDirection,
     amount: bigint,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }
 
 const IckbTransactionContext = createContext<IckbTransaction | undefined>(
@@ -44,19 +49,20 @@ export function IckbTransactionProvider({
   // A mirror of isBusy, read synchronously so a double click cannot start two sends.
   const busy = useRef(false);
 
-  const run = async (action: (signer: ccc.Signer) => Promise<void>) => {
+  const run = async (action: (signer: ccc.Signer) => Promise<boolean>) => {
     if (!signer || busy.current) {
-      return;
+      return false;
     }
     busy.current = true;
     setIsBusy(true);
     try {
-      await action(signer);
+      return await action(signer);
     } catch (error) {
       // A throw is a defect, a node that cannot answer or an answer that fails a check, not
       // an outcome a user acts on. The SDK throws only before the broadcast.
       console.error("iCKB transaction failed:", error);
       showNotification("error", t("ickbTx.unexpectedError"));
+      return false;
     } finally {
       busy.current = false;
       setIsBusy(false);
@@ -64,7 +70,7 @@ export function IckbTransactionProvider({
   };
 
   // Runs the SDK's commit loop to its last step, or to the watch limit, one notification
-  // per step.
+  // per step. True when it committed or is still pending at the limit: sent either way.
   const commit = async (
     signer: ccc.Signer,
     built: Extract<ickb.ConversionTransactionResult, { ok: true }>,
@@ -79,10 +85,12 @@ export function IckbTransactionProvider({
       shown = message;
     };
     let sentAt: number | undefined;
+    let wentThrough = false;
     try {
       for await (const step of ickb.commitTransaction(signer, built)) {
         const hash = step.txHash;
         if (step.ok && step.status === "committed") {
+          wentThrough = true;
           showNotification("success", t("ickbTx.confirmed", { hash }));
         } else if (step.ok) {
           sentAt ??= Date.now();
@@ -95,6 +103,7 @@ export function IckbTransactionProvider({
           );
           if (Date.now() - sentAt >= WATCH_LIMIT_MS) {
             showNotification("warning", t("ickbTx.stillPending", { hash }));
+            wentThrough = true;
             break;
           }
         } else if (step.reason === "not-signed") {
@@ -123,6 +132,7 @@ export function IckbTransactionProvider({
       queryClient.invalidateQueries({ queryKey: ["ickbState"] }),
       queryClient.invalidateQueries({ queryKey: ["ickbHistory"] }),
     ]);
+    return wentThrough;
   };
 
   const convert = (direction: ickb.ConversionDirection, amount: bigint) =>
@@ -132,7 +142,7 @@ export function IckbTransactionProvider({
       if (amount === BigInt(0) && !state.hasCollectable) {
         // The SDK throws on a collection with nothing to collect; the fresh read may have found none.
         showNotification("info", t("ickbTx.nothingToCollect"));
-        return;
+        return false;
       }
       const built = await ickb.buildConversionTransaction(
         signer,
@@ -145,7 +155,7 @@ export function IckbTransactionProvider({
           "error",
           conversionFailureMessage(t, built, direction),
         );
-        return;
+        return false;
       }
       if (amount > BigInt(0)) {
         // Show the build the wallet signs, not the older preview: between the two reads its
@@ -156,7 +166,7 @@ export function IckbTransactionProvider({
         queryClient.setQueryData(previewKey(signer, shown, direction, amount), built);
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
-      await commit(signer, built);
+      return commit(signer, built);
     });
 
   return (
