@@ -181,7 +181,7 @@ const zh = {
   ickbRequestInfo: {
     title: "申请会做什么？",
     desc: "“方式”表示兑换如何完成：",
-    tipDesc: "每次申请也会领取已就绪的部分，无需先点“领取”。",
+    tipDesc: "每次申请也会领取可领取的部分，无需先点“领取”。",
   },
   ickbOrderInfo: {
     whatAreActiveOrders: "这里显示什么？",
@@ -191,7 +191,7 @@ const zh = {
     none: "等待机器人成交，或到达其固定时间。",
     some: "部分可领取，其余仍在兑换。",
     all: "全部可领取，包括没有机器人会成交的部分。",
-    tipDesc: "“领取”会领取所有已就绪的部分，包括部分可领取兑换中已就绪的部分，其余部分继续兑换。",
+    tipDesc: "“领取”会领取所有可领取的部分，其余部分继续兑换。",
   },
   ickbChart: {
     title: "{{amount}} {{unit}} 的历史价值",

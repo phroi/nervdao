@@ -181,7 +181,7 @@ const en = {
   ickbRequestInfo: {
     title: "What does a request do?",
     desc: "Via shows how it converts:",
-    tipDesc: "Each request also collects what's ready, so you need not press Collect first.",
+    tipDesc: "Each request also collects what is collectable, so you need not press Collect first.",
   },
   ickbOrderInfo: {
     whatAreActiveOrders: "What is listed here?",
@@ -191,7 +191,7 @@ const en = {
     none: "Waits for a bot to fill it, or for its fixed time.",
     some: "Part is collectable; the rest still converts.",
     all: "All of it is collectable, including any part no bot would fill.",
-    tipDesc: "Collect takes everything ready, including the ready parts of a partially collectable conversion; the rest keeps converting.",
+    tipDesc: "Collect takes every collectable part; the rest keeps converting.",
   },
   ickbChart: {
     title: "{{amount}} {{unit}} worth over time",
