@@ -7,6 +7,7 @@ import { Info } from "lucide-react";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { IckbModal } from "./IckbModal";
 import { useTranslation } from "react-i18next";
+import { IckbStep } from "./IckbStep";
 
 const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
@@ -20,7 +21,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         <>
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
                 <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-xl font-play font-bold flex items-center">{t("ickbActiveOrders.activeOrders")}
+                    <h3 className="text-xl font-play font-bold flex items-center"><IckbStep n={2} /><span className="ml-2">{t("ickbActiveOrders.activeOrders")}</span>
                     <a
                         className="hidden sm:flex"
                         data-tooltip-id="order-tooltip"

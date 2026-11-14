@@ -5,6 +5,7 @@ import IckbActiveOrders from "./IckbActiveOrders";
 import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
 import { directionIcons } from "@/cores/ickb";
+import { IckbStep } from "./IckbStep";
 
 const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 
@@ -19,6 +20,12 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 {/* p-4 on a phone, as the Dashboard's cards: a 320px screen then fits both tabs. */}
                 <div className="bg-gray-800 rounded-lg p-4 sm:p-6">
+                    {/* Phase 1, beside Converting's phase 2. From lg the -mt-1 centres this title on
+                        Converting's, whose card has the smaller p-4 inset and a 36px title row. */}
+                    <h3 className="mb-4 lg:-mt-1 flex items-center gap-2 text-xl font-play font-bold">
+                        <IckbStep n={1} />
+                        {t("ickbForm.convert")}
+                    </h3>
                     {/* A segmented control: the selected tab is a raised primary button (NervDAO's
                         btn-gradient, with the cyan glow its header buttons show on hover) on a
                         darker inset track; the other tab answers hover as those header buttons do. */}
