@@ -210,7 +210,6 @@ const zh = {
     "order": "机器人成交时完成兑换",
     "direct-plus-order": "一部分在固定时间兑换，其余部分在机器人成交时兑换",
     previewUnavailable: "预览不可用",
-    apy: "年化收益率",
     fee: "手续费",
     networkFee: "网络手续费",
     conversionFee: "兑换费",

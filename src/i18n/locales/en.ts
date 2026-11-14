@@ -210,7 +210,6 @@ const en = {
     "order": "Converts when a bot fills it",
     "direct-plus-order": "Part converts at a fixed time, the rest when a bot fills it",
     previewUnavailable: "Preview unavailable",
-    apy: "APY",
     fee: "Fee",
     networkFee: "Network fee",
     conversionFee: "Conversion fee",

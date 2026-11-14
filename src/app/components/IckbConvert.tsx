@@ -170,12 +170,6 @@ const IckbConvert: React.FC<{
             unit={outUnit}
           />
         </div>
-        {/* Known from the state read, so no "..." while a build is pending. Unitless like
-            Ready's date, it ends at the right edge rather than in the number column. */}
-        <div className="flex justify-between">
-          <span>{t("ickbTxInfo.apy")}</span>
-          <span className="tabular-nums">~{state.apyPercent.toFixed(2)}%</span>
-        </div>
         <div className="flex justify-between">
           <span>{t("ickbRequest.receive")}</span>
           <Amount

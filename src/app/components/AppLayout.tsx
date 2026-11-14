@@ -16,6 +16,7 @@ import { SUPPORTED_LANGUAGES, SupportedLanguage } from "@/i18n/config";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Transfer from "./Transfer";
 import { ccc } from "@ckb-ccc/connector-react";
+import { ickb } from "@ickb/sdk";
 import { IckbTransactionProvider } from "@/context/IckbTransactionProvider";
 import { ickbStateOptions, identityKey } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
@@ -44,19 +45,28 @@ function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?:
 }
 
 /**
- * The iCKB pool's TVL: compact, as a headline figure of 10^5 to 10^8 CKB reads best, with two
- * decimals as the page's other figures. Its tooltip gives the exact amount and what it counts.
+ * The iCKB pool's figures beside the title: TVL, compact as a headline figure of 10^5 to 10^8
+ * CKB reads best, with two decimals as the page's other figures (its tooltip gives the exact
+ * amount and what it counts); and APY, the protocol rate the preview used to split Rate from
+ * You'll receive with. One label and value pattern for both.
  */
-function IckbTvl({ poolCkb, lang, label, className }: { poolCkb: bigint; lang: SupportedLanguage; label: string; className: string }) {
-  const compact = new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-US", {
+function IckbStats({ state, lang, className }: { state: ickb.State; lang: SupportedLanguage; className: string }) {
+  const { t } = useTranslation();
+  const tvl = new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-US", {
     notation: "compact",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(Number(ccc.fixedPointToString(poolCkb)));
-  return (
-    <span className={`items-baseline gap-2 whitespace-nowrap cursor-default ${className}`} data-tooltip-id="tvl-tooltip">
+  }).format(Number(ccc.fixedPointToString(state.poolCkb)));
+  const stat = (label: string, value: string, tooltip?: string) => (
+    <span className="flex items-baseline gap-2 whitespace-nowrap cursor-default" data-tooltip-id={tooltip}>
       <span className="font-work-sans text-sm font-normal text-gray-400">{label}</span>
-      <span className="font-play font-bold text-xl text-white tabular-nums">{compact} CKB</span>
+      <span className="font-play font-bold text-xl text-white tabular-nums">{value}</span>
+    </span>
+  );
+  return (
+    <span className={`items-baseline gap-x-4 gap-y-1 flex-wrap ${className}`}>
+      {stat(t("ickbTvl.label"), `${tvl} CKB`, "tvl-tooltip")}
+      {stat(t("dashboardProfile.apy"), `~${state.apyPercent.toFixed(2)}%`)}
     </span>
   );
 }
@@ -157,7 +167,7 @@ const AppLayout: React.FC = () => {
           </a>
           </span>
           {ickbState && (
-            <IckbTvl poolCkb={ickbState.poolCkb} lang={currentLang} label={t("ickbTvl.label")} className="hidden md:flex border-l border-white/20 pl-4" />
+            <IckbStats state={ickbState} lang={currentLang} className="hidden lg:flex border-l border-white/20 pl-4" />
           )}
         </span>;
       default:
@@ -322,9 +332,10 @@ const AppLayout: React.FC = () => {
       </aside>
       <main className="flex-1 flex flex-col py-8 px-4 lg:px-8 overflow-auto">
         <Title languageSwitcher={<LanguageSwitcher />}>{getTitle()}</Title>
-        {/* Below md the title row has no room left beside the wallet and language buttons. */}
+        {/* Below lg the title row has no room for both figures beside the wallet and language
+            buttons. */}
         {currentPage === "ickb" && ickbState && (
-          <IckbTvl poolCkb={ickbState.poolCkb} lang={currentLang} label={t("ickbTvl.label")} className="flex md:hidden -mt-1 mb-4" />
+          <IckbStats state={ickbState} lang={currentLang} className="flex lg:hidden -mt-1 mb-4" />
         )}
         {/* Keyed by signer: a pending hash belongs to the wallet that sent it. */}
         <IckbTransactionProvider key={identityKey(signer)}>
