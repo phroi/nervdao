@@ -128,7 +128,8 @@ const IckbConvert: React.FC<{
           onChange={handleAmountChange}
           // Read-only while a conversion is in flight, so the amount on screen is the one sent.
           readOnly={isBusy}
-          placeholder={t("ickbRequest.enterAmount")}
+          // "0", as the iCKB DApp's: the empty button already says "Enter an amount".
+          placeholder="0"
         />
         {/* The amount's unit, the spent asset's, beside MAX, so the tab's direction shows in the
             field. On a phone it is smaller and closer to MAX; a longer amount scrolls in the field. */}
