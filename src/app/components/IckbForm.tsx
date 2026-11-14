@@ -14,10 +14,13 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
     return (
         <>
-            {/* Two columns from lg: the form with History under it, Converting beside them.
-                Below lg the columns dissolve into one stack, ordered so Converting (and its
-                Collect) comes right under the form and the long History last. */}
-            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
+            {/* Two columns from lg: the form with History under it, Collect beside them. From 2xl,
+                where two columns would stretch the preview rows apart, the first column dissolves
+                into three equal grid columns (Ickb's container): Request, Collect, History, left to
+                right, each at its own height. Below
+                lg it dissolves into one stack, ordered so Collect comes right under the form and
+                the long History last. */}
+            <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
                 {/* p-4 on a phone, as the Dashboard's cards: a 320px screen then fits both tabs. */}
                 <div className="bg-gray-800 rounded-lg p-4 sm:p-6">
                     {/* Phase 1, beside phase 2's card. From lg the -mt-2 puts this heading level with
@@ -53,7 +56,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </div>
                     ))}
                 </div>
-                <div className="order-1 lg:order-none">
+                <div className="order-1 lg:order-none 2xl:order-last">
                     <IckbHistoryOrders />
                 </div>
             </div>
