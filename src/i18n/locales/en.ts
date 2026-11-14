@@ -191,6 +191,10 @@ const en = {
     tip: "Tip",
     tipDesc: "If you don't collect them yourself, your next conversion also collects them. Conversions still converting keep waiting for a bot to fill them.",
   },
+  ickbTvl: {
+    label: "TVL",
+    tooltip: "{{amount}} CKB held by the iCKB pool's Nervos DAO deposits, compensation included",
+  },
   ickbTxInfo: {
     apy: "APY",
     order: "Converts when a bot fills it",

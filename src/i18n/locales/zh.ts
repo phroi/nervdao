@@ -191,6 +191,10 @@ const zh = {
     tip: "提示",
     tipDesc: "如果您不手动领取，您下次兑换时也会一并领取。仍在兑换中的兑换会继续等待机器人成交。",
   },
+  ickbTvl: {
+    label: "TVL",
+    tooltip: "iCKB 池在 Nervos DAO 中的存款持有 {{amount}} CKB，含补偿",
+  },
   ickbTxInfo: {
     apy: "年化收益率",
     order: "机器人成交时完成兑换",

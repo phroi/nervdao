@@ -18,6 +18,7 @@ import Transfer from "./Transfer";
 import { ccc } from "@ckb-ccc/connector-react";
 import { IckbTransactionProvider } from "@/context/IckbTransactionProvider";
 import { ickbStateOptions, identityKey } from "@/cores/ickb";
+import { formatBalance } from "@/utils/stringUtils";
 import { useQuery } from "@tanstack/react-query";
 
 /** The nav's mark that some iCKB is Collectable: NervDAO's accent cyan, the active nav item's
@@ -38,6 +39,24 @@ function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?:
     <span className="relative flex">
       {iconName ? <img src={"/svg/icon-" + iconName + ".svg"} alt={iconName} className={iconName === "ickb" ? "w-8 h-8" : "w-7 h-7"} /> : <Icon className="w-7 h-7" />}
       {dot && <CollectableDot />}
+    </span>
+  );
+}
+
+/**
+ * The iCKB pool's TVL: compact, as a headline figure of 10^5 to 10^8 CKB reads best, with two
+ * decimals as the page's other figures. Its tooltip gives the exact amount and what it counts.
+ */
+function IckbTvl({ poolCkb, lang, label, className }: { poolCkb: bigint; lang: SupportedLanguage; label: string; className: string }) {
+  const compact = new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-US", {
+    notation: "compact",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(ccc.fixedPointToString(poolCkb)));
+  return (
+    <span className={`items-baseline gap-2 whitespace-nowrap cursor-default ${className}`} data-tooltip-id="tvl-tooltip">
+      <span className="font-work-sans text-sm font-normal text-gray-400">{label}</span>
+      <span className="font-play font-bold text-xl text-white tabular-nums">{compact} CKB</span>
     </span>
   );
 }
@@ -121,7 +140,8 @@ const AppLayout: React.FC = () => {
       case "transfer":
         return t("common.transfer");
       case "ickb":
-        return <span className="flex items-center">
+        return <span className="flex items-center gap-x-4">
+          <span className="flex items-center">
           iCKB
           <a
             data-tooltip-id="top-tooltip"
@@ -136,6 +156,10 @@ const AppLayout: React.FC = () => {
           >
             <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
           </a>
+          </span>
+          {ickbState && (
+            <IckbTvl poolCkb={ickbState.poolCkb} lang={currentLang} label={t("ickbTvl.label")} className="hidden md:flex border-l border-white/20 pl-4" />
+          )}
         </span>;
       default:
         return currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
@@ -299,6 +323,10 @@ const AppLayout: React.FC = () => {
       </aside>
       <main className="flex-1 flex flex-col py-8 px-4 lg:px-8 overflow-auto">
         <Title languageSwitcher={<LanguageSwitcher />}>{getTitle()}</Title>
+        {/* Below md the title row has no room left beside the wallet and language buttons. */}
+        {currentPage === "ickb" && ickbState && (
+          <IckbTvl poolCkb={ickbState.poolCkb} lang={currentLang} label={t("ickbTvl.label")} className="flex md:hidden -mt-1 mb-4" />
+        )}
         {/* Keyed by signer: a pending hash belongs to the wallet that sent it. */}
         <IckbTransactionProvider key={identityKey(signer)}>
           {renderContent()}
@@ -316,6 +344,23 @@ const AppLayout: React.FC = () => {
           boxShadow: ' 0px 4px 6px -2px #88888814,0px 10px 15px -3px #8888881F',
         }}
       />
+      {/* Styled as the Fee tooltip; react-tooltip 6 takes rich content only as children. */}
+      {ickbState && (
+        <Tooltip
+          id="tvl-tooltip"
+          place="bottom-start"
+          opacity={1}
+          border="1px solid #FFFFFF33"
+          style={{
+            backgroundColor: "#232323",
+            borderRadius: "8px",
+            boxShadow: "0px 4px 6px -2px #88888814,0px 10px 15px -3px #8888881F",
+            maxWidth: "20rem",
+          }}
+        >
+          {t("ickbTvl.tooltip", { amount: formatBalance(ccc.fixedPointToString(ickbState.poolCkb)) })}
+        </Tooltip>
+      )}
       {infoOpen&& <IckbModal isOpen={infoOpen} onClose={()=>setInfoOpen(false)} infos={IckbInfo({ whatIsIckb: t("ickbInfo.whatIsIckb"), desc: t("ickbInfo.desc"), fasterWithdrawals: t("ickbInfo.fasterWithdrawals"), fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"), greaterLiquidity: t("ickbInfo.greaterLiquidity"), greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"), learnMore: t("ickbInfo.learnMore") })} />
     }
     </div>
