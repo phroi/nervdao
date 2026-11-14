@@ -140,17 +140,19 @@ const IckbConvert: React.FC<{
         <div className="flex justify-between">
           <span>{t(`${ns}.receive`)}</span>
           <Amount
-            value={`≈${ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0))}`}
+            value={`≈${formatBalance(ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0)))}`}
             unit={outUnit}
           />
         </div>
         {/* The preview continues the Rate rows, as the iCKB DApp lists its Ready and Fee: every
-            row always there, "..." until a build for this amount exists, and a two-line caption,
-            so the button below never moves. */}
+            row always there, "..." until a build for this amount exists, and a caption sized for
+            three lines (the longer note wraps to two on a phone), so the button never moves. */}
+        {/* Amounts show two decimals as everywhere on the page; the network fee stays exact,
+            since it is a fraction of a cent that two decimals would show as nothing. */}
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.conversionFee")}</span>
           <Amount
-            value={built?.ok ? ccc.fixedPointToString(built.conversionFee) : "..."}
+            value={built?.ok ? formatBalance(ccc.fixedPointToString(built.conversionFee)) : "..."}
             unit="CKB"
           />
         </div>
@@ -172,7 +174,7 @@ const IckbConvert: React.FC<{
             />
           </span>
           <Amount
-            value={built?.ok ? ccc.fixedPointToString(built.orderOccupiedCapacity) : "..."}
+            value={built?.ok ? formatBalance(ccc.fixedPointToString(built.orderOccupiedCapacity)) : "..."}
             unit="CKB"
           />
         </div>
@@ -185,7 +187,7 @@ const IckbConvert: React.FC<{
             <Amount value="..." unit="" />
           )}
         </div>
-        <div className="min-h-10 text-sm text-gray-400">
+        <div className="min-h-15 text-sm text-gray-400">
           {built?.ok ? (
             <>
               <p>
