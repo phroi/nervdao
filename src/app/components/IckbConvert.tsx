@@ -159,7 +159,8 @@ const IckbConvert: React.FC<{
         <div className="flex justify-between">
           <span>{t("ickbRequest.rate")}</span>
           <Amount
-            value={`1 ${inUnit} ≈ ${rate.ok ? ccc.fixedPointToString(rate.convertedAmount) : "-"}`}
+            // Two decimals, as the iCKB DApp's rate and the terminology's "1 CKB ≈ 0.83 iCKB".
+            value={`1 ${inUnit} ≈ ${rate.ok ? formatBalance(ccc.fixedPointToString(rate.convertedAmount)) : "-"}`}
             unit={outUnit}
           />
         </div>
