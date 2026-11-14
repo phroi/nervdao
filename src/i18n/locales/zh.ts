@@ -177,8 +177,9 @@ const zh = {
     noActiveOrders: "暂无兑换",
   },
   ickbOrderItem: {
-    completed: "可领取",
-    pending: "兑换中",
+    none: "兑换中",
+    some: "部分可领取",
+    all: "可领取",
     estimatedFill: "就绪：{{date}}",
   },
   ickbHistoryOrders: {

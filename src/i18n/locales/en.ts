@@ -177,8 +177,9 @@ const en = {
     noActiveOrders: "No conversions",
   },
   ickbOrderItem: {
-    completed: "Collectable",
-    pending: "Converting",
+    none: "Converting",
+    some: "Partially collectable",
+    all: "Collectable",
     estimatedFill: "Ready: {{date}}",
   },
   ickbHistoryOrders: {

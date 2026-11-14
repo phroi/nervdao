@@ -15,9 +15,10 @@ export function IckbConvertingItem({
   const Icon = directionIcons[direction];
   // Styled as the Dashboard's DaoCard: emerald once some of it can be collected, purple while
   // all of it is on its way.
-  const [badgeColor, barColor] = collectable
-    ? ["bg-emerald-900 text-emerald-400", "bg-emerald-400"]
-    : ["bg-purple-900 text-purple-400", "bg-purple-400"];
+  const [badgeColor, barColor] =
+    collectable === "none"
+      ? ["bg-purple-900 text-purple-400", "bg-purple-400"]
+      : ["bg-emerald-900 text-emerald-400", "bg-emerald-400"];
 
   return (
     <div className="bg-gray-900 rounded-lg p-4 w-full border border-gray-400">
@@ -27,7 +28,7 @@ export function IckbConvertingItem({
           {t(`ickbDirection.${direction}`)}
         </span>
         <span className={`px-2 py-0.5 rounded text-xs ${badgeColor}`}>
-          {t(collectable ? "ickbOrderItem.completed" : "ickbOrderItem.pending")}
+          {t(`ickbOrderItem.${collectable}`)}
         </span>
       </div>
       <div className="text-2xl font-bold text-white mb-4">
@@ -37,7 +38,7 @@ export function IckbConvertingItem({
       {/* DaoCard's cycle row over its bar: when it began on the left, when it is ready on the right. */}
       <div className="flex flex-wrap justify-between items-center gap-x-4 mb-1 text-sm text-gray-400">
         <span>{new Date(Number(createdAt)).toLocaleString()}</span>
-        {/* Collectable can be one part of it; the Ready date stays until the last part is. */}
+        {/* The Ready date stays until the last part is collectable. */}
         {progress < 1 && (
           <span>
             {t("ickbOrderItem.estimatedFill", {
