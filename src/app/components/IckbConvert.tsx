@@ -11,6 +11,7 @@ import { conversionFailureMessage, formatTime, previewKey as previewKeyOf } from
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
+import { IckbRateChart } from "./IckbRateChart";
 
 // The preview completes a real transaction, so it follows the amount only once typing settles.
 const PREVIEW_SETTLE_MS = 300;
@@ -28,9 +29,7 @@ function amountOf(text: string): bigint {
 const IckbConvert: React.FC<{
   state: ickb.State;
   direction: ickb.ConversionDirection;
-  /** Told the amount being typed, for the rate chart beside the form. */
-  onAmount: (amount: bigint) => void;
-}> = ({ state, direction, onAmount }) => {
+}> = ({ state, direction }) => {
   const isCkb = direction === "ckb-to-ickb";
   const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
@@ -49,7 +48,6 @@ const IckbConvert: React.FC<{
     return () => clearTimeout(handler);
   }, [text]);
   const amount = amountOf(text);
-  useEffect(() => onAmount(amount), [amount, onAmount]);
   const settled = amountOf(settledText);
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
@@ -266,6 +264,13 @@ const IckbConvert: React.FC<{
       >
         {buttonText}
       </button>
+      {/* What the typed amount was worth over time, why iCKB is worth holding. It ends phase 1,
+          after the button as in the iCKB DApp: between the preview and the button it would push
+          the action below the fold. Inside the card rather than a card of its own, so on a phone
+          nothing unnumbered sits between "1 Request" and "2 Collect". */}
+      <div className="mt-6 border-t border-white/20 pt-4">
+        <IckbRateChart direction={direction} amount={amount} />
+      </div>
     </>
   );
 };

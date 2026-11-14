@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
 import IckbActiveOrders from "./IckbActiveOrders";
@@ -6,7 +6,6 @@ import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
 import { directionIcons } from "@/cores/ickb";
 import { IckbStep } from "./IckbStep";
-import { IckbRateChart } from "./IckbRateChart";
 import { Info } from "lucide-react";
 import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
@@ -19,18 +18,6 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [selected, setSelected] = useState<ickb.ConversionDirection>("ckb-to-ickb");
     const { t } = useTranslation();
     const [infoOpen, setInfoOpen] = useState(false);
-    // Each tab's typed amount, so the rate chart shows the selected tab's.
-    const [amounts, setAmounts] = useState<Record<ickb.ConversionDirection, bigint>>({
-        "ckb-to-ickb": BigInt(0),
-        "ickb-to-ckb": BigInt(0),
-    });
-    const onAmount = useMemo(
-        () =>
-            Object.fromEntries(
-                directions.map((d) => [d, (a: bigint) => setAmounts((prev) => (prev[d] === a ? prev : { ...prev, [d]: a }))]),
-            ) as Record<ickb.ConversionDirection, (amount: bigint) => void>,
-        [],
-    );
     // What any request does, for the tooltip and the phone's modal: the Via row's words with
     // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
@@ -89,17 +76,9 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     </div>
                     {directions.map((direction) => (
                         <div key={direction} className={selected === direction ? "block" : "hidden"}>
-                            <IckbConvert state={state} direction={direction} onAmount={onAmount[direction]} />
+                            <IckbConvert state={state} direction={direction} />
                         </div>
                     ))}
-                    {/* What the typed amount was worth over time, why iCKB is worth holding. It
-                        follows this card's tab and amount, so it ends phase 1, after the button as
-                        in the iCKB DApp: between the preview and the button it would push the
-                        action below the fold. Inside the card rather than a card of its own, so on
-                        a phone nothing unnumbered sits between "1 Request" and "2 Collect". */}
-                    <div className="mt-6 border-t border-white/20 pt-4">
-                        <IckbRateChart direction={selected} amount={amounts[selected]} />
-                    </div>
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
