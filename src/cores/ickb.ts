@@ -2,7 +2,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import { Bot, Box, Clock, Droplet, type LucideIcon } from "lucide-react";
+import { Bot, Box, Clock, Gem, type LucideIcon } from "lucide-react";
 
 /**
  * A client cache sized for the SDK's reads: a pool and an order book span more blocks and
@@ -13,12 +13,13 @@ export function newClientCache(): ccc.ClientCacheMemory {
 }
 
 /**
- * Each direction drawn as what it yields: iCKB as the sidebar's droplet, CKB as an outlined
- * cube (a hexagon split into three faces), the same stroke and size. The tabs, Converting
- * cards and History rows share them.
+ * Each direction drawn as what it yields: CKB as an outlined cube (a hexagon split into three
+ * faces), iCKB as a gem, CKB cut into a form that keeps gaining value. The two share their
+ * faceted outline, stroke and size, which the sidebar's filled droplet did not. The tabs,
+ * conversion cards and History rows share them.
  */
 export const directionIcons: Record<ickb.ConversionDirection, LucideIcon> = {
-  "ckb-to-ickb": Droplet,
+  "ckb-to-ickb": Gem,
   "ickb-to-ckb": Box,
 };
 
