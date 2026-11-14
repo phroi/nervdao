@@ -76,6 +76,7 @@ const IckbConvert: React.FC<{
   // A build for an amount still being typed describes another conversion.
   const isCurrent = amount > BigInt(0) && settled === amount;
   const built = isCurrent ? preview.data : undefined;
+  const previewFailed = isCurrent && preview.isError;
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = sanitizeNumericInput(e.target.value);
@@ -103,9 +104,13 @@ const IckbConvert: React.FC<{
     if (text === "") {
       return t("ickbRequest.enterAmount");
     }
-    // A build that cannot go ahead says why on the button it disables, so no line is reserved.
+    // A build that cannot go ahead says why on the button it disables, so no line is reserved:
+    // a planning outcome, or a preview that threw (the next state read rebuilds it).
     if (built?.ok === false) {
       return conversionFailureMessage(t, built, direction);
+    }
+    if (previewFailed) {
+      return t("ickbTxInfo.previewUnavailable");
     }
     const request = t("ickbRequest.request");
     // Every request also collects what is ready; the button says so in the two phases' words.
@@ -237,11 +242,9 @@ const IckbConvert: React.FC<{
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.via")}</span>
           {/* How this request converts, which Ready depends on, in one or three words; Request's
-              info gives the full phrases. A build that threw has nothing to show. */}
+              info gives the full phrases. */}
           {built?.ok && built.conversionKind !== "collect-only" ? (
             <span>{t(`ickbTxInfo.via-${built.conversionKind}`)}</span>
-          ) : isCurrent && preview.isError ? (
-            <span className="text-red-300">{t("ickbTxInfo.previewUnavailable")}</span>
           ) : (
             <Amount value="..." unit="" />
           )}
@@ -260,7 +263,7 @@ const IckbConvert: React.FC<{
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Converting zero would only collect; the Collect button owns that.
-        disabled={isBusy || amount === BigInt(0) || built?.ok === false}
+        disabled={isBusy || amount === BigInt(0) || built?.ok === false || previewFailed}
       >
         {buttonText}
       </button>
