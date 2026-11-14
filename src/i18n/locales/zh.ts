@@ -147,17 +147,10 @@ const zh = {
     request: "申请",
     collect: "领取",
   },
-  ickbDeposit: {
+  ickbRequest: {
     rate: "汇率",
     receive: "您将获得",
-    swap: "发起兑换",
-    enterAmount: "输入金额",
-    toBeConfirmed: "确认中……",
-  },
-  ickbWithdraw: {
-    rate: "汇率",
-    receive: "您将获得",
-    withdraw: "发起兑换",
+    request: "发起兑换",
     enterAmount: "输入金额",
     toBeConfirmed: "确认中……",
   },

@@ -147,17 +147,10 @@ const en = {
     request: "Request",
     collect: "Collect",
   },
-  ickbDeposit: {
+  ickbRequest: {
     rate: "Rate",
     receive: "You'll receive",
-    swap: "Request conversion",
-    enterAmount: "Enter an amount",
-    toBeConfirmed: "Confirming...",
-  },
-  ickbWithdraw: {
-    rate: "Rate",
-    receive: "You'll receive",
-    withdraw: "Request conversion",
+    request: "Request conversion",
     enterAmount: "Enter an amount",
     toBeConfirmed: "Confirming...",
   },

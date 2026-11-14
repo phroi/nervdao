@@ -25,13 +25,12 @@ function amountOf(text: string): bigint {
   }
 }
 
-/** The CKB to iCKB and iCKB to CKB tabs: the same flow, each its own texts. */
+/** The CKB to iCKB and iCKB to CKB tabs: one flow, one set of texts, its units by direction. */
 const IckbConvert: React.FC<{
   state: ickb.State;
   direction: ickb.ConversionDirection;
 }> = ({ state, direction }) => {
   const isCkb = direction === "ckb-to-ickb";
-  const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
   const [native, collectable] = isCkb
@@ -98,17 +97,17 @@ const IckbConvert: React.FC<{
   const buttonText = (() => {
     if (isBusy) {
       return (
-        <ButtonLoadingContent>{t(`${ns}.toBeConfirmed`)}</ButtonLoadingContent>
+        <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
       );
     }
     if (text === "") {
-      return t(`${ns}.enterAmount`);
+      return t("ickbRequest.enterAmount");
     }
     // A build that cannot go ahead says why on the button it disables, so no line is reserved.
     if (built?.ok === false) {
       return conversionFailureMessage(t, built, direction);
     }
-    const request = t(isCkb ? "ickbDeposit.swap" : "ickbWithdraw.withdraw");
+    const request = t("ickbRequest.request");
     // Every request also collects what is ready; the button says so in the two phases' words.
     return state.hasCollectable ? `${request} + ${t("ickbActiveOrders.extract")}` : request;
   })();
@@ -124,7 +123,7 @@ const IckbConvert: React.FC<{
           onChange={handleAmountChange}
           // Read-only while a conversion is in flight, so the amount on screen is the one sent.
           readOnly={isBusy}
-          placeholder={t(`${ns}.enterAmount`)}
+          placeholder={t("ickbRequest.enterAmount")}
         />
         {/* The amount's unit, the spent asset's, beside MAX, so the tab's direction shows in the
             field. On a phone it is smaller and closer to MAX; a longer amount scrolls in the field. */}
@@ -158,7 +157,7 @@ const IckbConvert: React.FC<{
       </div>
       <div className="border-t border-white/20 pt-4 space-y-2">
         <div className="flex justify-between">
-          <span>{t(`${ns}.rate`)}</span>
+          <span>{t("ickbRequest.rate")}</span>
           <Amount
             value={`1 ${inUnit} ≈ ${rate.ok ? ccc.fixedPointToString(rate.convertedAmount) : "-"}`}
             unit={outUnit}
@@ -171,7 +170,7 @@ const IckbConvert: React.FC<{
           <span className="tabular-nums">~{state.apyPercent.toFixed(2)}%</span>
         </div>
         <div className="flex justify-between">
-          <span>{t(`${ns}.receive`)}</span>
+          <span>{t("ickbRequest.receive")}</span>
           <Amount
             value={`≈${formatBalance(ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0)))}`}
             unit={outUnit}
