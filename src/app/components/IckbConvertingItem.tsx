@@ -40,8 +40,9 @@ export function IckbConvertingItem({
       {/* DaoCard's cycle row over its bar: when it began on the left, when it is ready on the right. */}
       <div className="flex flex-wrap justify-between items-center gap-x-4 mb-1 text-sm text-gray-400">
         <span>{formatTime(createdAt)}</span>
-        {/* The Ready date stays until the last part is collectable. */}
-        {progress < 1 && (
+        {/* The Ready date stays until the last part is collectable. Progress can stay below 1 for
+            a collectable order no bot would fill, so the gate is the state, not the bar. */}
+        {collectable !== "all" && (
           <span>
             {t("ickbOrderItem.estimatedFill", {
               date: formatTime(readyAt),
