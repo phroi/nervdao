@@ -201,10 +201,7 @@ const zh = {
   ickbTxInfo: {
     order: "机器人成交时完成兑换",
     directPlusOrder: "一部分在固定时间兑换，其余部分在机器人成交时兑换",
-    conversionFee: "兑换费",
-    networkFee: "网络手续费",
-    cellSpace: "单元空间",
-    cellSpaceTooltip: "领取时返还",
+    fee: "手续费",
     ready: "就绪",
     collectsReady: "同时领取已兑换的资金",
     amountTooSmall: "请输入至少 {{minimum}} {{unit}}",

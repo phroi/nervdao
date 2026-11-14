@@ -201,10 +201,7 @@ const en = {
   ickbTxInfo: {
     order: "Converts when a bot fills it",
     directPlusOrder: "Part converts at a fixed time, the rest when a bot fills it",
-    conversionFee: "Conversion fee",
-    networkFee: "Network fee",
-    cellSpace: "Cell space",
-    cellSpaceTooltip: "Returned when collected",
+    fee: "Fee",
     ready: "Ready",
     collectsReady: "Also collects converted funds",
     amountTooSmall: "Enter at least {{minimum}} {{unit}}",

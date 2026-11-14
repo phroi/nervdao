@@ -2,10 +2,9 @@ import React, { useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, identityKey } from "@/cores/ickb";
+import { conversionFailureMessage, directionIcons, identityKey } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -107,11 +106,26 @@ const IckbConvert: React.FC<{
     <>
       {/* Both balances, in the same order on both tabs, so switching moves nothing. What is
           collectable or still converting shows once per conversion, on its Converting card.
-          Two decimals as the cards and History show; MAX still enters the exact amount. */}
+          Two decimals as the cards and History show; MAX still enters the exact amount.
+          Two equal tiles inset like the tab track, each under its unit and that unit's icon
+          from the tabs, so a figure's length never moves the other. */}
       <p className="text-gray-400 mb-2">{t("ickbForm.inWallet")}</p>
-      <div className="flex flex-wrap gap-x-12 mb-6 text-2xl font-bold font-play">
-        <p>{formatBalance(ccc.fixedPointToString(state.ckbNative))} CKB</p>
-        <p>{formatBalance(ccc.fixedPointToString(state.ickbNative))} iCKB</p>
+      <div className="grid grid-cols-2 gap-2 mb-6">
+        {([
+          ["CKB", directionIcons["ickb-to-ckb"], state.ckbNative],
+          ["iCKB", directionIcons["ckb-to-ickb"], state.ickbNative],
+        ] as const).map(([unit, Icon, balance]) => (
+          <div key={unit} className="bg-gray-900 border border-white/10 rounded-lg p-3">
+            <p className="flex items-center gap-1.5 text-sm text-gray-400">
+              <Icon className="w-4 h-4" />
+              {unit}
+            </p>
+            {/* A phone's tile holds 8 integer digits; a larger balance wraps inside it. */}
+            <p className="mt-1 font-play font-bold text-lg sm:text-2xl tabular-nums break-all">
+              {formatBalance(ccc.fixedPointToString(balance))}
+            </p>
+          </div>
+        ))}
       </div>
       <div className="relative flex items-center mb-4">
         <input
@@ -144,37 +158,16 @@ const IckbConvert: React.FC<{
             unit={outUnit}
           />
         </div>
-        {/* The preview continues the Rate rows, as the iCKB DApp lists its Ready and Fee: every
+        {/* The preview continues the Rate rows, as the iCKB DApp lists its Fee and Ready: every
             row always there, "..." until a build for this amount exists, and a caption sized for
-            three lines (the longer note wraps to two on a phone), so the button never moves. */}
-        {/* Amounts show two decimals as everywhere on the page; the network fee stays exact,
-            since it is a fraction of a cent that two decimals would show as nothing. */}
+            three lines (the longer note wraps to two on a phone), so the button never moves.
+            Fee is the conversion fee plus the network fee, exact: the network part is a fraction
+            of a cent that two decimals would hide. The capacity the order's cell holds is not
+            shown, since it comes back when collected. */}
         <div className="flex justify-between">
-          <span>{t("ickbTxInfo.conversionFee")}</span>
+          <span>{t("ickbTxInfo.fee")}</span>
           <Amount
-            value={built?.ok ? formatBalance(ccc.fixedPointToString(built.conversionFee)) : "..."}
-            unit="CKB"
-          />
-        </div>
-        <div className="flex justify-between">
-          <span>{t("ickbTxInfo.networkFee")}</span>
-          <Amount
-            value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : "..."}
-            unit="CKB"
-          />
-        </div>
-        <div className="flex justify-between">
-          <span className="flex items-center">
-            {t("ickbTxInfo.cellSpace")}
-            <Info
-              size={16}
-              className="ml-1 inline-block"
-              data-tooltip-id="my-tooltip"
-              data-tooltip-content={t("ickbTxInfo.cellSpaceTooltip")}
-            />
-          </span>
-          <Amount
-            value={built?.ok ? formatBalance(ccc.fixedPointToString(built.orderOccupiedCapacity)) : "..."}
+            value={built?.ok ? ccc.fixedPointToString(built.conversionFee + built.plannedFee) : "..."}
             unit="CKB"
           />
         </div>
