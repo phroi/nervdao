@@ -35,6 +35,9 @@ const IckbConvert: React.FC<{
   const ns = isCkb ? "ickbDeposit" : "ickbWithdraw";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
+  const [native, collectable] = isCkb
+    ? [state.ckbNative, state.ckbCollectable]
+    : [state.ickbNative, state.ickbCollectable];
 
   const { t } = useTranslation();
   const signer = ccc.useSigner();
@@ -137,22 +140,22 @@ const IckbConvert: React.FC<{
           </span>
         </span>
       </div>
-      {/* What this tab can spend, under the field it is typed in: the wallet balance, and what
-          MAX fills, so the two figures explain each other. MAX can be more (it includes what the
-          request also collects, which the "+ Collect" button says) or less (it keeps back the
-          order's cell and fee). The receiving asset's balance has no part in this request. Two
-          small rows in the preview's number and unit columns, the same height at every size. */}
-      <div className="mb-4 space-y-0.5 text-sm text-gray-400">
+      {/* What this tab spends, right under the field and its MAX: the wallet balance and what the
+          request also collects, which is why MAX can exceed the wallet. MAX also keeps back the
+          order's cell and fee, so it is not their exact sum. Both rows always show, 0.00 when
+          nothing is ready, so the form keeps one shape and nothing moves when a conversion
+          becomes ready. Rows at the preview's size and in its number and unit columns;
+          Collectable in its badge's emerald while some is ready. */}
+      <div className="mb-4 space-y-1">
         <div className="flex justify-between">
-          <span>{t("ickbForm.inWallet")}</span>
-          <Amount
-            value={formatBalance(ccc.fixedPointToString(isCkb ? state.ckbNative : state.ickbNative))}
-            unit={inUnit}
-          />
+          <span className="text-gray-400">{t("ickbForm.inWallet")}</span>
+          <Amount value={formatBalance(ccc.fixedPointToString(native))} unit={inUnit} />
         </div>
         <div className="flex justify-between">
-          <span>{t("common.max")}</span>
-          <Amount value={formatBalance(ccc.fixedPointToString(convertible))} unit={inUnit} />
+          <span className={collectable > BigInt(0) ? "text-emerald-400" : "text-gray-400"}>
+            {t("ickbOrderItem.all")}
+          </span>
+          <Amount value={formatBalance(ccc.fixedPointToString(collectable))} unit={inUnit} />
         </div>
       </div>
       <div className="border-t border-white/20 pt-4 space-y-2">
