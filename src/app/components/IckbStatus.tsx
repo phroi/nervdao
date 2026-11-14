@@ -5,39 +5,40 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { formatBalance } from "@/utils/stringUtils";
 import { useTranslation } from "react-i18next";
-import { Amount } from "./Amount";
 
 
 const IckbStatus: React.FC<{ state: ickb.State }> = ({ state }) => {
   const { t } = useTranslation();
-  const rows = [
+  const tiles = [
     {
       label: t("ickbStatus.totalLiquidity"),
-      value: <Amount value={formatBalance(ccc.fixedPointToString(state.poolIckb))} unit="iCKB" />,
+      value: `${formatBalance(ccc.fixedPointToString(state.poolIckb))} iCKB`,
     },
     {
       label: t("ickbStatus.poolBalance"),
       tooltip: t("ickbStatus.poolBalanceTooltip"),
-      value: <Amount value={formatBalance(ccc.fixedPointToString(state.poolCkb))} unit="CKB" />,
+      value: `${formatBalance(ccc.fixedPointToString(state.poolCkb))} CKB`,
     },
-    { label: t("ickbStatus.apy"), value: <span className="tabular-nums">~{state.apyPercent.toFixed(2)}%</span> },
+    { label: t("ickbStatus.apy"), value: `~${state.apyPercent.toFixed(2)}%` },
   ];
-  // The conversion form's Rate and You'll receive rows: one line per figure, label left, value right.
+  // The Dashboard profile's tiles, one figure each under its label. They give the column
+  // beside Converting and History its weight; the card ends at its content rather than
+  // stretching to the column's foot, which on a tall window left it mostly empty.
   return (
     <div className="bg-gray-900 rounded-lg p-4">
       <h3 className="text-xl font-play font-bold mb-4">{t("ickbStatus.liquidity")}</h3>
       <div className="space-y-2">
-        {rows.map(({ label, tooltip, value }) => (
-          <div key={label} className="flex justify-between gap-4">
-            <span className="flex items-center">
-              {label}
-              {tooltip && (
-                <Info size={16} className="ml-1 inline-block" data-tooltip-id="my-tooltip" data-tooltip-content={tooltip} />
-              )}
-            </span>
-            {value}
-          </div>
-        ))}
+      {tiles.map(({ label, tooltip, value }) => (
+        <div key={label} className="bg-gray-800 rounded-lg p-3">
+          <span className="flex items-center font-work-sans text-gray-400">
+            {label}
+            {tooltip && (
+              <Info size={16} className="ml-1" data-tooltip-id="my-tooltip" data-tooltip-content={tooltip} />
+            )}
+          </span>
+          <p className="mt-1 font-play text-white text-lg font-bold">{value}</p>
+        </div>
+      ))}
       </div>
     </div>
   );
