@@ -44,6 +44,24 @@ export function formatTime(ms: bigint | number): string {
   });
 }
 
+/**
+ * How long until a conversion's Ready time, for "Ready: now" or "Ready: in 3 days", as the iCKB
+ * DApp's timeUntilMaturity: minutes up to 90, hours up to a day, then days, each rounded up.
+ * Measured from the clock: the SDK's public state does not carry the tip's time, as the DApp's
+ * query does. The state's refetch re-renders it every minute.
+ */
+export function readyIn(at: bigint, language: string): string {
+  const format = new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { numeric: "auto" });
+  const remaining = Number(at) - Date.now();
+  if (remaining <= 0) {
+    return format.format(0, "second");
+  }
+  const minute = 60_000;
+  const [size, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    remaining <= 90 * minute ? [minute, "minute"] : remaining <= 24 * 60 * minute ? [60 * minute, "hour"] : [24 * 60 * minute, "day"];
+  return format.format(Math.ceil(remaining / size), unit);
+}
+
 const identityKeys = new WeakMap<object, number>();
 let nextIdentityKey = 1;
 

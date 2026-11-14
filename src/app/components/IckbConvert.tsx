@@ -7,7 +7,7 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, formatTime, previewKey as previewKeyOf } from "@/cores/ickb";
+import { conversionFailureMessage, formatTime, previewKey as previewKeyOf, readyIn } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -38,7 +38,7 @@ const IckbConvert: React.FC<{
     ? [state.ckbNative, state.ckbCollectable]
     : [state.ickbNative, state.ickbCollectable];
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const signer = ccc.useSigner();
   const { isBusy, convert } = useIckbTransaction();
   const [text, setText] = useState("");
@@ -250,7 +250,7 @@ const IckbConvert: React.FC<{
           <span>{t("ickbTxInfo.ready")}</span>
           {/* Its "..." stands where the other rows' "..." do, in the number column. */}
           {built?.ok ? (
-            <span>{formatTime(built.estimatedMaturity)}</span>
+            <span title={formatTime(built.estimatedMaturity)}>{readyIn(built.estimatedMaturity, i18n.language)}</span>
           ) : (
             <Amount value="..." unit="" />
           )}

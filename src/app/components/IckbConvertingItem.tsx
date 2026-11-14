@@ -3,7 +3,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { formatBalance } from "@/utils/stringUtils";
-import { directionIcons, formatTime } from "@/cores/ickb";
+import { directionIcons, formatTime, readyIn } from "@/cores/ickb";
 
 /** One conversion still in progress, until all of it is collected. */
 export function IckbConvertingItem({
@@ -11,7 +11,7 @@ export function IckbConvertingItem({
 }: {
   position: ickb.Position;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const Icon = directionIcons[direction];
   // Styled as the Dashboard's DaoCard: purple while all of it is on its way, emerald once all
   // of it can be collected. Partially collectable is both at once, a badge fading from
@@ -43,10 +43,8 @@ export function IckbConvertingItem({
         {/* The Ready date stays until the last part is collectable. Progress can stay below 1 for
             a collectable order no bot would fill, so the gate is the state, not the bar. */}
         {collectable !== "all" && (
-          <span>
-            {t("ickbOrderItem.estimatedFill", {
-              date: formatTime(readyAt),
-            })}
+          <span title={formatTime(readyAt)}>
+            {t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) })}
           </span>
         )}
       </div>
