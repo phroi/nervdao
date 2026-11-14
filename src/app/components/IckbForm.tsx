@@ -17,7 +17,8 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                 Below lg the columns dissolve into one stack, ordered so Converting (and its
                 Collect) comes right under the form and the long History last. */}
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
-                <div className="bg-gray-800 rounded-lg p-6">
+                {/* p-4 on a phone, as the Dashboard's cards: a 320px screen then fits both tabs. */}
+                <div className="bg-gray-800 rounded-lg p-4 sm:p-6">
                     {/* A segmented control: the selected tab is a raised primary button (NervDAO's
                         btn-gradient, with the cyan glow its header buttons show on hover) on a
                         darker inset track; the other tab answers hover as those header buttons do. */}
@@ -31,12 +32,12 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                                     type="button"
                                     role="tab"
                                     aria-selected={isSelected}
-                                    className={`basis-1/2 h-12 flex items-center justify-center gap-2 rounded-md transition duration-200 ${isSelected
+                                    className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
                                         ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
                                         : "text-gray-400 hover:text-white hover:bg-white/10"}`}
                                     onClick={() => setSelected(direction)}
                                 >
-                                    <Icon className="w-5 h-5" />
+                                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                                     {t(`ickbDirection.${direction}`)}
                                 </button>
                             );
