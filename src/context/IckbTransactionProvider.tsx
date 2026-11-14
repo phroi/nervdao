@@ -86,11 +86,12 @@ export function IckbTransactionProvider({
           showNotification("success", t("ickbTx.confirmed", { hash }));
         } else if (step.ok) {
           sentAt ??= Date.now();
-          // A cause on a step that isn't last is a read or broadcast the SDK retries.
+          // A cause on a step that isn't last is a read or broadcast the SDK retries. The plain
+          // wait reads as Deposit's and Transfer's; the hash shows once there is a reason to look.
           progress(
             step.cause
               ? t("ickbTx.retrying", { hash, error: step.cause.message })
-              : t("ickbTx.waiting", { hash }),
+              : t("notifications.pendingTransaction"),
           );
           if (Date.now() - sentAt >= WATCH_LIMIT_MS) {
             showNotification("warning", t("ickbTx.stillPending", { hash }));

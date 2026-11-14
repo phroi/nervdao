@@ -219,7 +219,6 @@ const en = {
     insufficientCapacity: "Not enough spare CKB for the cells and the network fee",
   },
   ickbTx: {
-    waiting: "Waiting for {{hash}} to commit...",
     retrying: "Retrying {{hash}}: {{error}}",
     abandoned: "The conversion's deadline passed before the network took {{hash}}, so it is no longer sent. An earlier copy may still land: check the explorer.",
     confirmed: "Transaction confirmed: {{hash}}",

@@ -219,7 +219,6 @@ const zh = {
     insufficientCapacity: "剩余 CKB 不足以支付单元空间和网络手续费",
   },
   ickbTx: {
-    waiting: "等待 {{hash}} 上链……",
     retrying: "正在重试 {{hash}}：{{error}}",
     abandoned: "网络接收 {{hash}} 之前兑换已过截止时间，因此不再发送。之前发出的副本仍可能上链，请在浏览器中查看。",
     confirmed: "交易已确认：{{hash}}",
