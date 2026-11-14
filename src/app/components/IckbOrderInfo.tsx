@@ -34,14 +34,16 @@ const Info = styled.div`
     /* Each state in its badge's color: purple while converting, emerald once some is ready.
        NervDAO's config redefines purple, which leaves no CSS variable, so its 400 is spelled. */
     li.none::marker, li.none strong{
-        color: #9a94ff;
+        /* purple-300, a step lighter than the badge's 400: on the list's lighter ground the 400
+           measured 4.47:1, under WCAG AA's 4.5. */
+        color: #aa95ff;
     }
     li.some::marker, li.all::marker, li.all strong{
         color: var(--color-emerald-400);
     }
     /* Partially collectable as its badge: Converting's purple fading into Collectable's emerald. */
     li.some strong{
-        background-image: linear-gradient(90deg, #9a94ff, var(--color-emerald-400));
+        background-image: linear-gradient(90deg, #aa95ff, var(--color-emerald-400));
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
