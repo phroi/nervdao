@@ -2,7 +2,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import { Bot, Box, Clock, Gem, type LucideIcon } from "lucide-react";
+import { Bot, Box, Clock, createLucideIcon, type LucideIcon } from "lucide-react";
 
 /**
  * A client cache sized for the SDK's reads: a pool and an order book span more blocks and
@@ -13,13 +13,20 @@ export function newClientCache(): ccc.ClientCacheMemory {
 }
 
 /**
- * Each direction drawn as what it yields: CKB as an outlined cube (a hexagon split into three
- * faces), iCKB as a gem, CKB cut into a form that keeps gaining value. The two share their
- * faceted outline, stroke and size, which the sidebar's filled droplet did not. The tabs,
- * conversion cards and History rows share them.
+ * Each direction drawn as what it yields: iCKB as NervDAO's droplet, CKB as an outlined cube (a
+ * hexagon split into three faces), the same stroke and size. The droplet carries a shine arc at
+ * the cube's stroke, so it has inner detail as the cube has its edges. The tabs, conversion cards
+ * and History rows share them.
  */
+const DropletShine = createLucideIcon("droplet-shine", [
+  // Lucide's droplet, unchanged.
+  ["path", { d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z", key: "drop" }],
+  // The shine: a quarter arc inside the drop's lower left.
+  ["path", { d: "M8.5 15a3.5 3.5 0 0 0 3.5 3.5", key: "shine" }],
+]);
+
 export const directionIcons: Record<ickb.ConversionDirection, LucideIcon> = {
-  "ckb-to-ickb": Gem,
+  "ckb-to-ickb": DropletShine,
   "ickb-to-ckb": Box,
 };
 
