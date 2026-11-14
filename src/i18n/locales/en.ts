@@ -156,13 +156,6 @@ const en = {
     enterAmount: "Enter an amount",
     toBeConfirmed: "Confirming...",
   },
-  ickbStatus: {
-    liquidity: "Liquidity",
-    totalLiquidity: "Total Liquidity",
-    poolBalance: "Pool Balance",
-    poolBalanceTooltip: "CKB held by the iCKB pool's Nervos DAO deposits, compensation included",
-    apy: "APY",
-  },
   ickbActiveOrders: {
     activeOrders: "Converting",
     extract: "Collect",
@@ -199,6 +192,7 @@ const en = {
     tipDesc: "If you don't collect them yourself, your next conversion also collects them. Conversions still converting keep waiting for a bot to fill them.",
   },
   ickbTxInfo: {
+    apy: "APY",
     order: "Converts when a bot fills it",
     directPlusOrder: "Part converts at a fixed time, the rest when a bot fills it",
     fee: "Fee",

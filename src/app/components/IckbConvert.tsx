@@ -4,7 +4,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, directionIcons, identityKey } from "@/cores/ickb";
+import { conversionFailureMessage, identityKey } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -107,19 +107,16 @@ const IckbConvert: React.FC<{
       {/* Both balances, in the same order on both tabs, so switching moves nothing. What is
           collectable or still converting shows once per conversion, on its Converting card.
           Two decimals as the cards and History show; MAX still enters the exact amount.
-          Two equal tiles inset like the tab track, each under its unit and that unit's icon
-          from the tabs, so a figure's length never moves the other. */}
+          Two equal tiles inset like the tab track, each figure under its unit, so a figure's
+          length never moves the other. */}
       <p className="text-gray-400 mb-2">{t("ickbForm.inWallet")}</p>
       <div className="grid grid-cols-2 gap-2 mb-6">
         {([
-          ["CKB", directionIcons["ickb-to-ckb"], state.ckbNative],
-          ["iCKB", directionIcons["ckb-to-ickb"], state.ickbNative],
-        ] as const).map(([unit, Icon, balance]) => (
+          ["CKB", state.ckbNative],
+          ["iCKB", state.ickbNative],
+        ] as const).map(([unit, balance]) => (
           <div key={unit} className="bg-gray-900 border border-white/10 rounded-lg p-3">
-            <p className="flex items-center gap-1.5 text-sm text-gray-400">
-              <Icon className="w-4 h-4" />
-              {unit}
-            </p>
+            <p className="text-sm text-gray-400">{unit}</p>
             {/* A phone's tile holds 8 integer digits; a larger balance wraps inside it. */}
             <p className="mt-1 font-play font-bold text-lg sm:text-2xl tabular-nums break-all">
               {formatBalance(ccc.fixedPointToString(balance))}
@@ -150,6 +147,12 @@ const IckbConvert: React.FC<{
             value={`1 ${inUnit} ≈ ${rate.ok ? ccc.fixedPointToString(rate.convertedAmount) : "-"}`}
             unit={outUnit}
           />
+        </div>
+        {/* Known from the state read, so no "..." while a build is pending. Unitless like
+            Ready's date, it ends at the right edge rather than in the number column. */}
+        <div className="flex justify-between">
+          <span>{t("ickbTxInfo.apy")}</span>
+          <span className="tabular-nums">~{state.apyPercent.toFixed(2)}%</span>
         </div>
         <div className="flex justify-between">
           <span>{t(`${ns}.receive`)}</span>

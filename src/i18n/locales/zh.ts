@@ -156,13 +156,6 @@ const zh = {
     enterAmount: "输入金额",
     toBeConfirmed: "确认中……",
   },
-  ickbStatus: {
-    liquidity: "流动性",
-    totalLiquidity: "总流动性",
-    poolBalance: "池余额",
-    poolBalanceTooltip: "iCKB 池在 Nervos DAO 中存款持有的 CKB，含补偿",
-    apy: "年化收益率",
-  },
   ickbActiveOrders: {
     activeOrders: "兑换中",
     extract: "领取",
@@ -199,6 +192,7 @@ const zh = {
     tipDesc: "如果您不手动领取，您下次兑换时也会一并领取。仍在兑换中的兑换会继续等待机器人成交。",
   },
   ickbTxInfo: {
+    apy: "年化收益率",
     order: "机器人成交时完成兑换",
     directPlusOrder: "一部分在固定时间兑换，其余部分在机器人成交时兑换",
     fee: "手续费",

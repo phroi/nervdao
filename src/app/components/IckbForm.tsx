@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
-import IckbStatus from "./IckbStatus";
 import IckbActiveOrders from "./IckbActiveOrders";
 import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
@@ -48,15 +47,10 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </div>
                     ))}
                 </div>
-                <div className="order-1 lg:order-none">
-                    <IckbStatus state={state} />
-                </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 <IckbActiveOrders state={state} />
-                <div className="order-2 lg:order-none">
-                    <IckbHistoryOrders />
-                </div>
+                <IckbHistoryOrders />
             </div>
         </>
     );
