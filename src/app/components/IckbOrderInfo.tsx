@@ -31,18 +31,13 @@ const Info = styled.div`
     li{
         padding:5px 0
     }
-    li.first::marker{
-        background:#FFCC00!important;
-
+    /* Each state in its badge's color: purple while converting, emerald once some is ready.
+       NervDAO's config redefines purple, which leaves no CSS variable, so its 400 is spelled. */
+    li.none::marker, li.none strong{
+        color: #9a94ff;
     }
-    li.first strong{
-        color:#FFCC00!important
-    }
-    li.second::marker {
-        color: #3CFF97;
-    }
-     li.second strong{
-        color: #3CFF97;
+    li.some::marker, li.some strong, li.all::marker, li.all strong{
+        color: var(--color-emerald-400);
     }
     a{
         display:flex;
@@ -77,10 +72,8 @@ const Info = styled.div`
 interface IckbOrderInfoProps {
     whatAreActiveOrders: string;
     desc: string;
-    pendingOrders: string;
-    pendingOrdersDesc: string;
-    completedOrders: string;
-    completedOrdersDesc: string;
+    /** One per badge state, in the badge's own words. */
+    states: { state: "none" | "some" | "all"; label: string; desc: string }[];
     tip: string;
     tipDesc: string;
 }
@@ -93,8 +86,9 @@ export function IckbOrderInfo(props: IckbOrderInfoProps) {
             <h4>{props.whatAreActiveOrders}</h4>
             <p>{props.desc}</p>
             <ul>
-                <li className="first"><strong>{props.pendingOrders}</strong>{props.pendingOrdersDesc}</li>
-                <li className="second"><strong>{props.completedOrders}</strong>{props.completedOrdersDesc}</li>
+                {props.states.map(({ state, label, desc }) => (
+                    <li key={state} className={state}><strong>{label}</strong>{desc}</li>
+                ))}
             </ul>
             <div className="tips">
                 <h5><Lightbulb size={18} /> {props.tip}</h5>

@@ -188,12 +188,12 @@ const zh = {
   ickbOrderInfo: {
     whatAreActiveOrders: "这里显示什么？",
     desc: "您正在进行的兑换，每笔都保留到您将其领取到钱包为止。每笔兑换处于：",
-    pendingOrders: "兑换中：",
-    pendingOrdersDesc: "等待机器人成交。",
-    completedOrders: "可领取：",
-    completedOrdersDesc: "机器人已成交，或没有机器人会成交，可领取到钱包。",
     tip: "提示",
-    tipDesc: "如果您不手动领取，您下次兑换时也会一并领取。仍在兑换中的兑换会继续等待机器人成交。",
+    stateLabel: "{{state}}：",
+    none: "尚无可领取的部分，等待机器人成交或到达其固定时间。",
+    some: "部分已可领取，其余部分仍在兑换中。",
+    all: "全部可领取到钱包，包括没有机器人会成交的部分。",
+    tipDesc: "“领取”会领取所有已就绪的部分，包括部分可领取兑换中已就绪的部分，其余部分继续兑换。如果您不手动领取，下次兑换时也会一并领取。",
   },
   ickbTvl: {
     label: "TVL",

@@ -17,6 +17,19 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
     const collect = () => convert("ckb-to-ickb", BigInt(0));
     const [infoOpen, setInfoOpen] = useState(false);
+    // What the cards list, for the tooltip and the phone's modal: each badge state under its
+    // badge's own label, so the two never read differently.
+    const info = IckbOrderInfo({
+        whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"),
+        desc: t("ickbOrderInfo.desc"),
+        states: (["none", "some", "all"] as const).map((state) => ({
+            state,
+            label: t("ickbOrderInfo.stateLabel", { state: t(`ickbOrderItem.${state}`) }),
+            desc: t(`ickbOrderInfo.${state}`),
+        })),
+        tip: t("ickbOrderInfo.tip"),
+        tipDesc: t("ickbOrderInfo.tipDesc"),
+    });
 
     return (
         <>
@@ -50,9 +63,9 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </button>}
             </div>
             <Tooltip id="order-tooltip" openOnClick place="bottom" {...tooltipLook}>
-                {IckbOrderInfo({ whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"), desc: t("ickbOrderInfo.desc"), pendingOrders: t("ickbOrderInfo.pendingOrders"), pendingOrdersDesc: t("ickbOrderInfo.pendingOrdersDesc"), completedOrders: t("ickbOrderInfo.completedOrders"), completedOrdersDesc: t("ickbOrderInfo.completedOrdersDesc"), tip: t("ickbOrderInfo.tip"), tipDesc: t("ickbOrderInfo.tipDesc") })}
+                {info}
             </Tooltip>
-            {infoOpen&& <IckbModal isOpen={infoOpen} onClose={()=>setInfoOpen(false)} infos={IckbOrderInfo({ whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"), desc: t("ickbOrderInfo.desc"), pendingOrders: t("ickbOrderInfo.pendingOrders"), pendingOrdersDesc: t("ickbOrderInfo.pendingOrdersDesc"), completedOrders: t("ickbOrderInfo.completedOrders"), completedOrdersDesc: t("ickbOrderInfo.completedOrdersDesc"), tip: t("ickbOrderInfo.tip"), tipDesc: t("ickbOrderInfo.tipDesc") })} />}
+            {infoOpen&& <IckbModal isOpen={infoOpen} onClose={()=>setInfoOpen(false)} infos={info} />}
              
 
         </>

@@ -188,12 +188,12 @@ const en = {
   ickbOrderInfo: {
     whatAreActiveOrders: "What is listed here?",
     desc: "Your conversions in progress, each until you collect it into your wallet. Each one is:",
-    pendingOrders: "Converting: ",
-    pendingOrdersDesc: "Waiting for a bot to fill it.",
-    completedOrders: "Collectable: ",
-    completedOrdersDesc: "Filled by a bot, or one no bot would fill, ready to collect into your wallet.",
     tip: "Tip",
-    tipDesc: "If you don't collect them yourself, your next conversion also collects them. Conversions still converting keep waiting for a bot to fill them.",
+    stateLabel: "{{state}}: ",
+    none: "Nothing to collect yet; it waits for a bot to fill it, or for its fixed time.",
+    some: "Part of it is ready to collect; the rest is still converting.",
+    all: "All of it is ready to collect into your wallet, including any part no bot would fill.",
+    tipDesc: "Collect takes everything ready, including the ready parts of a partially collectable conversion; the rest keeps converting. If you don't collect, your next conversion collects it too.",
   },
   ickbTvl: {
     label: "TVL",
