@@ -23,7 +23,7 @@ export function IckbHistoryOrderItems({
             rel="noopener noreferrer"
             // The Dashboard's row: icon, label over date, amount at the right. On a phone the amount
             // moves up beside the label so the date can run under it instead of colliding.
-            className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 py-2 rounded-lg px-2 -mx-2 transition-colors hover:bg-white/10"
+            className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 py-2 rounded-lg px-2 -mx-2 transition-colors hover:bg-white/5"
         >
             {/* The Dashboard's 32px circle on the selected direction tab's fill, its glyph
                 spanning nearly 60% of it so it reads at a glance. */}
