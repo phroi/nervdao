@@ -173,8 +173,8 @@ const zh = {
   },
   ickbHistoryOrders: {
     recentOrders: "历史记录",
-    noRecentTransactions: "暂无最近交易",
-    viewAllHistory: "查看全部历史",
+    noRecentTransactions: "暂无兑换记录",
+    viewAllHistory: "显示更多",
   },
   ickbInfo: {
     whatIsIckb: "什么是 iCKB？",

@@ -173,8 +173,8 @@ const en = {
   },
   ickbHistoryOrders: {
     recentOrders: "History",
-    noRecentTransactions: "No recent transactions",
-    viewAllHistory: "View all history",
+    noRecentTransactions: "No conversions yet",
+    viewAllHistory: "Show more",
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",
