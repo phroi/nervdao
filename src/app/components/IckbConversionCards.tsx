@@ -93,12 +93,12 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
       rel="noopener noreferrer"
       className="block bg-gray-800/50 rounded-lg px-3 py-2 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      {/* Wraps as the Collect card's top line, the age then on a line of its own. Below 360px
-          the icon goes, and the gap is narrower than the card's, so up to "Requested 365d ago"
-          keeps one line at 320px in en; zh has room to spare. */}
-      <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-0.5 text-sm text-gray-400">
+      {/* Wraps as the Collect card's top line: on a narrow phone "Requested 4h ago" beside the
+          direction outgrows the card in en, and then the age keeps the right edge on a line of
+          its own. The icon stays at every width, as on the Collect card. */}
+      <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
         <span className="flex items-center gap-1 whitespace-nowrap">
-          <Icon className="w-4 h-4 max-[360px]:hidden" />
+          <Icon className="w-4 h-4" />
           {t(`ickbDirection.${direction}`)}
         </span>
         {/* The request's time, not the completion's, which the history does not carry: labelled
