@@ -111,7 +111,8 @@ const IckbConvert: React.FC<{
         <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
       );
     }
-    if (text === "") {
+    // Tested on the amount the button is disabled by, so "0", "0." or a MAX of nothing say it too.
+    if (amount === BigInt(0)) {
       return t("ickbRequest.enterAmount");
     }
     // A build that cannot go ahead says why on the button it disables, so no line is reserved:
