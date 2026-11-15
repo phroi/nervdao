@@ -168,7 +168,8 @@ const en = {
   ickbHistoryOrders: {
     none: "No completed conversions yet",
     viewAllHistory: "Show more",
-    info: "Your conversions once fully collected, newest first; until then they are in Collect. A row opens its transaction in the explorer.",
+    info: "Your conversions once fully collected; until then they are in Collect. Ordered by request, newest first: the time at the right is when each was requested. A row opens its transaction in the explorer.",
+    requested: "Requested {{date}}",
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",

@@ -78,7 +78,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
 /**
  * A completed conversion on one muted line: a small icon, "39.22 iCKB to CKB" (the amount leads
  * the direction label, which starts with the spent unit, so zh reads "39.22 iCKB 兑换 CKB"), and
- * its age at the right, the date on hover.
+ * how long ago it was requested at the right, the request date on hover.
  */
 export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
@@ -98,7 +98,12 @@ export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
       <span className="flex-1 text-sm sm:text-base text-gray-300 tabular-nums">
         {amountOf(amount)} {t(`ickbDirection.${direction}`)}
       </span>
-      <span className="whitespace-nowrap text-sm text-gray-400" title={formatTime(timestamp)}>
+      {/* The request's time, not the completion's, which the history does not carry: the hover
+          and Completed's info say so. */}
+      <span
+        className="whitespace-nowrap text-sm text-gray-400"
+        title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
+      >
         {ageOf(timestamp, i18n.language)}
       </span>
     </a>
