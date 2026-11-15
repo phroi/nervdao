@@ -158,17 +158,16 @@ const IckbConvert: React.FC<{
           request also collects, which is why MAX can exceed the wallet. MAX also keeps back the
           order's cell and fee, so it is not their exact sum. Both rows always show, 0.00 when
           nothing is ready, so the form keeps one shape and nothing moves when a conversion
-          becomes ready. Rows at the preview's size and in its number and unit columns;
-          Collectable in its badge's emerald while some is ready. */}
+          becomes ready. Rows at the preview's size and in its number and unit columns, both
+          gray: this is the spent asset's part, not the Collect card's figure, and the badges,
+          the Collect button, the nav dot and "+ Collect" already say when some is ready. */}
       <div className="mb-4 space-y-1">
         <div className="flex justify-between">
           <span className="text-gray-400">{t("ickbForm.inWallet")}</span>
           <Amount value={formatBalance(ccc.fixedPointToString(native))} unit={inUnit} />
         </div>
         <div className="flex justify-between">
-          <span className={collectable > BigInt(0) ? "text-emerald-400" : "text-gray-400"}>
-            {t("ickbOrderItem.all")}
-          </span>
+          <span className="text-gray-400">{t("ickbOrderItem.all")}</span>
           <Amount value={formatBalance(ccc.fixedPointToString(collectable))} unit={inUnit} />
         </div>
       </div>
