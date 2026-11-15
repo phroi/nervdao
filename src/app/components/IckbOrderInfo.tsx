@@ -44,14 +44,6 @@ const Info = styled.div`
     li.way::marker, li.way strong{
         color: #47fff6;
     }
-    a{
-        display:flex;
-        color:  #00FAED;
-        padding:10px 0;
-        margin-top:10px;
-        font-size:16px;
-        align-items:center
-    }
     .tips{
         border:1px solid #3CFF97;
         background: #3CFF971F;
@@ -69,7 +61,6 @@ const Info = styled.div`
     }
     @media (max-width: 640px) {
         width:100%;
-        padding:0
     }
         
 `;
