@@ -4,6 +4,7 @@ import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
 import { IckbHistoryOrderItems } from "./IckbHistoryOrderItems";
 import { useTranslation } from "react-i18next";
+import { DashboardRecentTransactionsSkeleton } from "./TransactionSkeleton";
 
 // Five rows, and five more per click, as the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
@@ -21,6 +22,11 @@ const IckbHistoryOrders: React.FC = () => {
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === key ? previous : undefined,
     });
+    // The first read is still loading: NervDAO's own history skeleton, so the empty text below
+    // only shows for an account with no conversions.
+    if (data === undefined && !isError) {
+        return <DashboardRecentTransactionsSkeleton itemCount={PAGE_SIZE} className="" />;
+    }
     const entries = data?.entries ?? [];
 
     return (
