@@ -186,7 +186,7 @@ const zh = {
   },
   ickbOrderInfo: {
     whatAreActiveOrders: "这里显示什么？",
-    desc: "您的兑换，每笔保留到您领取为止；点击一行可在浏览器中查看其交易。每笔兑换处于：",
+    desc: "您的兑换，每笔保留到您领取为止；点击一笔可在浏览器中查看其交易。每笔兑换处于：",
     tip: "提示",
     stateLabel: "{{state}}：",
     none: "等待机器人成交，或到达其固定时间。",
