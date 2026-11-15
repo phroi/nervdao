@@ -47,9 +47,11 @@ export function IckbRateChart({
     const py = (y: number) => H - ((y - minY) / (maxY - minY)) * H;
     const line = samples.map((s) => `${px(s.x)},${py(s.y)}`).join(" ");
     // The marks share one number of decimals, so right-aligned they line up digit by digit.
+    // Three significant digits as the DApp; four in zh-CN, which groups by 万 and so prints
+    // 1,000 to 9,999 without a suffix: three would show 2345 as a plain, silently rounded 2350.
     const compact = new Intl.NumberFormat(locale, {
       notation: "compact",
-      maximumSignificantDigits: 3,
+      maximumSignificantDigits: locale === "zh-CN" ? 4 : 3,
       maximumFractionDigits: 2,
       roundingPriority: "lessPrecision",
     });
@@ -122,7 +124,7 @@ export function IckbRateChart({
             style={{ top: `${view.tipTop * 100}%` }}
           />
         </div>
-        <div className="relative h-28 w-12 sm:w-14 text-sm sm:text-base text-gray-300 tabular-nums">
+        <div className="relative h-28 w-14 sm:w-16 whitespace-nowrap text-sm sm:text-base text-gray-300 tabular-nums">
           {view.marks.map((m, i) => (
             <span key={i} className="absolute right-0 -translate-y-1/2" style={{ top: `${i * 50}%` }}>
               {m}
