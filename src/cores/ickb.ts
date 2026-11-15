@@ -51,11 +51,14 @@ export function formatTime(ms: bigint | number): string {
  * query does. The state's refetch re-renders it every minute.
  */
 export function readyIn(at: bigint, language: string): string {
-  const format = new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { numeric: "auto" });
+  const locale = language === "zh" ? "zh-CN" : "en-US";
   const remaining = Number(at) - Date.now();
+  // "auto" only for the localized "now": for counts it names days, and zh-CN reads 2 days as
+  // 后天, the day after tomorrow, which the rounding up can make a day late.
   if (remaining <= 0) {
-    return format.format(0, "second");
+    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "second");
   }
+  const format = new Intl.RelativeTimeFormat(locale);
   const minute = 60_000;
   const [size, unit]: [number, Intl.RelativeTimeFormatUnit] =
     remaining <= 90 * minute ? [minute, "minute"] : remaining <= 24 * 60 * minute ? [60 * minute, "hour"] : [24 * 60 * minute, "day"];
