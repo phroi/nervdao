@@ -44,7 +44,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     an amount": appearing only when something was, it made the card jump. Also with
                     no conversions at all, so the first one does not move it either. */}
                 <button
-                    className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-80 disabled:hover:bg-btn-gradient"
+                    className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
                     onClick={collect}
                     disabled={isBusy || !state.hasCollectable}
                 >
