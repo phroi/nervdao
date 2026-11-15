@@ -3,7 +3,7 @@ import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
-import { IckbCompletedCard } from "./IckbConversionCards";
+import { ConversionTopLine, IckbCompletedCard } from "./IckbConversionCards";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
@@ -11,6 +11,10 @@ import IckbOrderInfo from "./IckbOrderInfo";
 
 // Five cards, and five more per click, as the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
+
+// A typical age, "11h ago", formatted as ageOf formats one, for the skeleton's hidden text.
+const sampleAge = (language: string) =>
+    new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { style: "narrow" }).format(-11, "hour");
 
 /**
  * "3 Completed": the account's conversions that are done, newest first. The history lists the
@@ -21,7 +25,7 @@ const PAGE_SIZE = 5;
  */
 const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const signer = ccc.useSigner();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
     const key = identityKey(signer);
     // Each ongoing conversion can take a place in the read, so it covers them and a page still fills.
@@ -41,22 +45,25 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
             previousQuery?.queryKey[1] === key ? previous : undefined,
     });
     // The first read is still loading: a skeleton of the loaded card, its head and five items,
-    // so the empty text below only shows for an account with no completed conversion.
+    // so the empty text below only shows for an account with no completed conversion. Each item
+    // is the card's own lines with sample text hidden under its bars, so it wraps where a card
+    // does, in each language and width, and keeps the loaded height.
     if (data === undefined && !isError) {
         return (
             <div className="bg-gray-900 rounded-lg p-4 animate-pulse">
                 <div className="h-7 w-40 mb-4 bg-gray-700 rounded" />
                 <div className="grid gap-2">
                     {Array.from({ length: PAGE_SIZE }, (_, i) => (
-                        <div key={i} className="bg-gray-800/50 rounded-lg px-3 py-2">
-                            <div className="h-5 flex items-center">
-                                <div className="h-3.5 w-28 bg-gray-700 rounded" />
-                            </div>
-                            <div className="mt-0.5 h-6 flex items-center">
-                                <div className="h-4 w-32 bg-gray-700 rounded" />
-                            </div>
-                            <div className="mt-1 h-5 flex items-center">
-                                <div className="h-3.5 w-36 bg-gray-700 rounded" />
+                        <div
+                            key={i}
+                            className="bg-gray-800/50 rounded-lg px-3 py-2 [&_span]:rounded [&_span]:bg-gray-700 [&_span]:text-transparent"
+                        >
+                            <ConversionTopLine
+                                direction="ckb-to-ickb"
+                                status={t("ickbHistoryOrders.requestedAgo", { age: sampleAge(i18n.language) })}
+                            />
+                            <div className="mt-0.5 font-play font-bold">
+                                <span>1500.00 CKB</span>
                             </div>
                         </div>
                     ))}

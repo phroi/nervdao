@@ -16,12 +16,45 @@ import { formatBalance } from "@/utils/stringUtils";
 const unitOf = (direction: ickb.ConversionDirection) => (direction === "ckb-to-ickb" ? "CKB" : "iCKB");
 const amountOf = (amount: bigint) => formatBalance(ccc.fixedPointToString(amount));
 
+/**
+ * Both cards' top line, one component so the two cannot drift: the direction at the left, a
+ * status at the right (Collect's "Ready: in 5 hours", Completed's "Requested: 11h ago"), its
+ * date on hover. Where both do not fit, as "Ready: in 90 minutes" or "Requested: 11h ago" beside
+ * the direction at 320px in en, the status drops under the direction at the left edge, where a
+ * second line starts: justify-between puts a line's only item at its start, so no width rule is
+ * needed. Hanging alone at the right edge, its line looked broken.
+ */
+export function ConversionTopLine({
+  direction,
+  status,
+  title,
+}: {
+  direction: ickb.ConversionDirection;
+  status?: string;
+  title?: string;
+}) {
+  const { t } = useTranslation();
+  const Icon = directionIcons[direction];
+  return (
+    <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
+      <span className="flex items-center gap-1 whitespace-nowrap">
+        <Icon className="w-4 h-4" />
+        {t(`ickbDirection.${direction}`)}
+      </span>
+      {status && (
+        <span className="whitespace-nowrap" title={title}>
+          {status}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** An ongoing conversion: its direction and Ready on a dim line, its amount, badge and bar. */
 export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
   const { txHash, direction, amount, collectable, progress, readyAt } = position;
-  const Icon = directionIcons[direction];
   // Purple while all of it is on its way, emerald once all of it can be collected; partially
   // collectable fades from one into the other, its text emerald as the part Collect takes.
   const badgeColor = {
@@ -43,19 +76,11 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
       rel="noopener noreferrer"
       className="block bg-gray-800 rounded-lg p-3 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      {/* Wraps as the amount line does: "Ready: in 90 minutes" beside "iCKB to CKB" outgrows a
-          320px card, and then Ready keeps the right edge on a line of its own. */}
-      <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
-        <span className="flex items-center gap-1 whitespace-nowrap">
-          <Icon className="w-4 h-4" />
-          {t(`ickbDirection.${direction}`)}
-        </span>
-        {converting && (
-          <span className="ml-auto whitespace-nowrap" title={formatTime(readyAt)}>
-            {t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) })}
-          </span>
-        )}
-      </div>
+      <ConversionTopLine
+        direction={direction}
+        status={converting ? t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) }) : undefined}
+        title={formatTime(readyAt)}
+      />
       <div className="mt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
         <span className="font-play text-lg font-bold text-white tabular-nums">
           {amountOf(amount)} {unitOf(direction)}
@@ -76,18 +101,15 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
 
 /**
  * A completed conversion: a Collect card with less on it, quieter and smaller, so Completed reads
- * as its settled form. The same dim top line, its amount a step smaller and gray-300 rather than
- * white, and no badge; a fainter fill and a tighter inset than the card's keep the family shape
- * a step back. Where the card's bar tells how far along it is, a dim line tells when it was
- * requested, worded as the card's Ready ("Requested: 11h ago"), the request date on hover. Not
- * beside the direction as Ready, nor in the badge's slot: at 320px in en it fits beside neither
- * the direction nor a seven-digit amount, and wrapped it hung alone at the right.
+ * as its settled form. The same top line, "Requested: 11h ago" in Ready's place, the request date
+ * on hover; then its amount, a step smaller and gray-300 rather than white. No badge and no bar,
+ * nothing being left to do with it; a fainter fill and a tighter inset than the card's keep the
+ * family shape a step back.
  */
 export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
   const { txHash, direction, amount, timestamp } = entry;
-  const Icon = directionIcons[direction];
   return (
     <a
       href={`${index}/transaction/${txHash}`}
@@ -95,20 +117,15 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
       rel="noopener noreferrer"
       className="block bg-gray-800/50 rounded-lg px-3 py-2 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      <div className="flex items-center gap-1 text-sm text-gray-400">
-        <Icon className="w-4 h-4" />
-        {t(`ickbDirection.${direction}`)}
-      </div>
-      <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
-        {amountOf(amount)} {unitOf(direction)}
-      </div>
       {/* The request's time, not the completion's, which the history does not carry: labelled
           so, as under "Completed" a bare "11h ago" would read as when it completed. */}
-      <div
-        className="mt-1 text-sm text-gray-400"
+      <ConversionTopLine
+        direction={direction}
+        status={t("ickbHistoryOrders.requestedAgo", { age: ageOf(timestamp, i18n.language) })}
         title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
-      >
-        {t("ickbHistoryOrders.requestedAgo", { age: ageOf(timestamp, i18n.language) })}
+      />
+      <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
+        {amountOf(amount)} {unitOf(direction)}
       </div>
     </a>
   );
