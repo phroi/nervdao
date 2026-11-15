@@ -9,7 +9,7 @@ import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
 import IckbOrderInfo from "./IckbOrderInfo";
 
-// Five rows, and five more per click, as the Dashboard's Recent Transactions.
+// Five cards, and five more per click, as the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
 
 /**
@@ -24,7 +24,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
     const key = identityKey(signer);
-    // Each ongoing conversion can take a row, so the read covers them and a page still fills.
+    // Each ongoing conversion can take a place in the read, so it covers them and a page still fills.
     const ongoing = state.positions.length;
     const { data, isError, isPlaceholderData } = useQuery({
         // Read right after its state: keyed by that state read (which also covers `ongoing`),
@@ -61,7 +61,10 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                         </div>
                     ))}
                 </div>
-                <div className="h-4 w-24 mt-5 bg-gray-700 rounded" />
+                {/* Show more's line: its h-6 and mt-4, the bar centred in it. */}
+                <div className="mt-4 h-6 flex items-center">
+                    <div className="h-4 w-24 bg-gray-700 rounded" />
+                </div>
             </div>
         );
     }
@@ -71,14 +74,14 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     // More may exist past the read, or past the page among the survivors.
     const hasMore = data?.hasMore || completed.length > limit;
     // Loading only while a longer page replaces a shorter one: a refetch of the same page, or a
-    // change in the count of ongoing conversions, keeps its rows as they are.
+    // change in the count of ongoing conversions, keeps its cards as they are.
     const isGrowing = isPlaceholderData && data !== undefined && data.limit < limit;
 
     return (
         <>
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
                 {/* Its info says what the name leaves open: done means fully collected, the line
-                    between this list and Collect's, and a row opens its transaction. */}
+                    between this list and Collect's, and a card opens its transaction. */}
                 <IckbStep
                     n={3}
                     info={IckbOrderInfo({
