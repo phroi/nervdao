@@ -77,6 +77,10 @@ const IckbConvert: React.FC<{
   const isCurrent = amount > BigInt(0) && settled === amount;
   const built = isCurrent ? preview.data : undefined;
   const previewFailed = isCurrent && preview.isError;
+  // A build held only by another send's inputs keeps the button: a click runs the request, whose
+  // fresh read either goes ahead, that send confirmed, or ends in this same reason as a
+  // notification, sending nothing. Nothing polls; the minute's refresh stays the fallback.
+  const waitsOnPending = built?.ok === false && built.reason === "inputs-pending";
 
   // An amount past MAX clamps to it, typed or kept across a switch of direction. Not when MAX
   // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
@@ -114,7 +118,7 @@ const IckbConvert: React.FC<{
     }
     // A build that cannot go ahead says why on the button it disables, so no line is reserved:
     // a planning outcome, or a preview that threw (the next state read rebuilds it).
-    if (built?.ok === false) {
+    if (built?.ok === false && !waitsOnPending) {
       return conversionFailureMessage(t, built, direction);
     }
     if (previewFailed) {
@@ -270,10 +274,14 @@ const IckbConvert: React.FC<{
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Converting zero would only collect; the Collect button owns that.
-        disabled={isBusy || amount === BigInt(0) || built?.ok === false || previewFailed}
+        disabled={isBusy || amount === BigInt(0) || (built?.ok === false && !waitsOnPending) || previewFailed}
       >
         {buttonText}
       </button>
+      {/* The button keeps its request label, so the reason goes under it, while it lasts. */}
+      {waitsOnPending && !isBusy && (
+        <p className="mt-2 text-center text-sm text-gray-400">{t("ickbTxInfo.inputsPending")}</p>
+      )}
       {/* What the typed amount was worth over time, why iCKB is worth holding. It ends phase 1,
           after the button as in the iCKB DApp: between the preview and the button it would push
           the action below the fold. Inside the card rather than a card of its own, so on a phone
