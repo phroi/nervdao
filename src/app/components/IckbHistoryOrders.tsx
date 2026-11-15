@@ -2,7 +2,7 @@ import React from "react";
 import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { readHistoryPage, identityKey } from "@/cores/ickb";
+import { ageText, readHistoryPage, identityKey } from "@/cores/ickb";
 import { ConversionTopLine, IckbCompletedCard } from "./IckbConversionCards";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -11,10 +11,6 @@ import IckbOrderInfo from "./IckbOrderInfo";
 
 // Five cards, and five more per click, as the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
-
-// A typical age, "11h ago", formatted as ageOf formats one, for the skeleton's hidden text.
-const sampleAge = (language: string) =>
-    new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { style: "narrow" }).format(-11, "hour");
 
 /**
  * "3 Completed": the account's conversions that are done, newest first. The history lists the
@@ -46,21 +42,24 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     });
     // The first read is still loading: a skeleton of the loaded card, its head and five items,
     // so the empty text below only shows for an account with no completed conversion. Each item
-    // is the card's own lines with sample text hidden under its bars, so it wraps where a card
-    // does, in each language and width, and keeps the loaded height.
+    // is the card's own lines with sample text hidden, so it wraps where a card does, in each
+    // language and width, and keeps the loaded height. Each bar is a 1em ::after centred on its
+    // text, 14px and 16px as the Dashboard's skeleton bars, about 8px apart: the text's own box,
+    // its full line, stacked the bars into one block. Inert, so that text is neither read out as
+    // five conversions nor matched by find-in-page.
     if (data === undefined && !isError) {
         return (
-            <div className="bg-gray-900 rounded-lg p-4 animate-pulse">
+            <div inert className="bg-gray-900 rounded-lg p-4 animate-pulse">
                 <div className="h-7 w-40 mb-4 bg-gray-700 rounded" />
                 <div className="grid gap-2">
                     {Array.from({ length: PAGE_SIZE }, (_, i) => (
                         <div
                             key={i}
-                            className="bg-gray-800/50 rounded-lg px-3 py-2 [&_span]:rounded [&_span]:bg-gray-700 [&_span]:text-transparent"
+                            className="bg-gray-800/50 rounded-lg px-3 py-2 [&_span]:relative [&_span]:text-transparent [&_span]:after:absolute [&_span]:after:inset-x-0 [&_span]:after:top-1/2 [&_span]:after:h-[1em] [&_span]:after:-translate-y-1/2 [&_span]:after:rounded [&_span]:after:bg-gray-700"
                         >
                             <ConversionTopLine
                                 direction="ckb-to-ickb"
-                                status={t("ickbHistoryOrders.requestedAgo", { age: sampleAge(i18n.language) })}
+                                status={t("ickbHistoryOrders.requestedAgo", { age: ageText(11.5 * 3_600_000, i18n.language) })}
                             />
                             <div className="mt-0.5 font-play font-bold">
                                 <span>1500.00 CKB</span>
