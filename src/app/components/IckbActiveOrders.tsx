@@ -40,7 +40,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 {/* The phase ends with its action, as the form ends with Request conversion. */}
                 {state.hasCollectable &&
                         <button
-                            className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
+                            className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-80 disabled:hover:bg-btn-gradient"
                             onClick={collect}
                             disabled={isBusy}
                         >

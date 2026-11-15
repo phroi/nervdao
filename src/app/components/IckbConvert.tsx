@@ -266,8 +266,10 @@ const IckbConvert: React.FC<{
       </div>
       <button
         onClick={handleSubmit}
-        className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
-        // Converting zero would only collect; the Collect button owns that.
+        className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-80 disabled:hover:bg-btn-gradient"
+        // Converting zero would only collect; the Collect button owns that. Dimmed to 80%, not
+        // NervDAO's 50%: disabled, its label is the only statement of why, and 80% keeps it at
+        // 4.8:1 against the gradient's darkest end, where 50% gave 2.7:1.
         disabled={isBusy || amount === BigInt(0) || built?.ok === false || previewFailed}
       >
         {buttonText}
