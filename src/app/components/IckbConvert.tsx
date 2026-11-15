@@ -78,23 +78,20 @@ const IckbConvert: React.FC<{
   const built = isCurrent ? preview.data : undefined;
   const previewFailed = isCurrent && preview.isError;
 
-  // A switch of direction keeps the amount; past the new direction's MAX it clamps as typing
-  // past MAX does. Adjusted during render, React's way to follow a prop without an effect.
+  // An amount past MAX clamps to it, typed or kept across a switch of direction. Not when MAX
+  // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
+  // (more than you have, or not enough spare CKB for the cells and the fee) reaches the button.
+  const clamp = (value: string) =>
+    convertible > BigInt(0) && amountOf(value) > convertible ? ccc.fixedPointToString(convertible) : value;
+  // Adjusted during render, React's way to follow a prop without an effect.
   const [shownDirection, setShownDirection] = useState(direction);
   if (direction !== shownDirection) {
     setShownDirection(direction);
-    if (amountOf(text) > convertible) {
-      setText(ccc.fixedPointToString(convertible));
-    }
+    setText(clamp(text));
   }
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = sanitizeNumericInput(e.target.value);
-    setText(
-      amountOf(value) > convertible
-        ? ccc.fixedPointToString(convertible)
-        : value,
-    );
+    setText(clamp(sanitizeNumericInput(e.target.value)));
   };
 
   // The amount clears only once the conversion went through: after a declined signature or an
