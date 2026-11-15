@@ -5,7 +5,6 @@ import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
 import { IckbSettledRow } from "./IckbConversionRow";
 import { useTranslation } from "react-i18next";
-import { DashboardRecentTransactionsSkeleton } from "./TransactionSkeleton";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
 import IckbOrderInfo from "./IckbOrderInfo";
@@ -40,10 +39,21 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === key ? previous : undefined,
     });
-    // The first read is still loading: NervDAO's own history skeleton, so the empty text below
-    // only shows for an account with no completed conversion.
+    // The first read is still loading: a skeleton of the loaded card, its head and five lines,
+    // so the empty text below only shows for an account with no completed conversion.
     if (data === undefined && !isError) {
-        return <DashboardRecentTransactionsSkeleton itemCount={PAGE_SIZE} className="" />;
+        return (
+            <div className="bg-gray-900 rounded-lg p-4 animate-pulse">
+                <div className="h-7 w-40 mb-4 bg-gray-700 rounded" />
+                {Array.from({ length: PAGE_SIZE }, (_, i) => (
+                    <div key={i} className="flex justify-between gap-4 py-2 sm:py-2.5">
+                        <div className="h-4 w-44 bg-gray-700 rounded" />
+                        <div className="h-4 w-12 bg-gray-700 rounded" />
+                    </div>
+                ))}
+                <div className="h-4 w-24 mt-5 bg-gray-700 rounded" />
+            </div>
+        );
     }
     const ongoingHashes = new Set(state.positions.map((position) => position.txHash));
     const completed = (data?.entries ?? []).filter((entry) => !ongoingHashes.has(entry.txHash));

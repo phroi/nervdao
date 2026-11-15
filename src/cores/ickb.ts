@@ -15,8 +15,8 @@ export function newClientCache(): ccc.ClientCacheMemory {
 /**
  * Each direction drawn as what it yields: iCKB as NervDAO's droplet, CKB as an outlined cube (a
  * hexagon split into three faces), the same stroke and size. The droplet carries a shine arc at
- * the cube's stroke, so it has inner detail as the cube has its edges. The tabs, conversion cards
- * and History rows share them.
+ * the cube's stroke, so it has inner detail as the cube has its edges. The tabs, Collect's cards
+ * and Completed's lines share them.
  */
 const DropletShine = createLucideIcon("droplet-shine", [
   // Lucide's droplet, unchanged.
@@ -116,8 +116,8 @@ export function previewKey(
 }
 
 /**
- * The account's newest `rows` conversions, one History row each, and whether older ones
- * exist.
+ * The account's newest `rows` conversions, ongoing ones included (Completed skips those at
+ * render), and whether older ones exist.
  */
 export async function readHistoryPage(
   signer: ccc.Signer,

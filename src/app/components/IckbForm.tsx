@@ -31,9 +31,9 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     return (
         <>
             {/* Two columns from lg: phase 1, the Request card with its rate chart, on the left;
-                your conversions on the right, Collect over History, in progress then done. From
-                2xl the right column dissolves into Ickb's three equal grid columns: Request,
-                Collect, History. Below lg everything stacks in that same order. */}
+                your conversions on the right, Collect over Completed, in progress then done.
+                From 2xl the right column dissolves into Ickb's three equal grid columns:
+                Request, Collect, Completed. Below lg everything stacks in that same order. */}
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6">
                 {/* p-4 on a phone, as the Dashboard's cards: a 320px screen then fits both tabs. */}
                 <div className="bg-gray-800 rounded-lg p-4 sm:p-6">
