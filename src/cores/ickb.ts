@@ -65,6 +65,20 @@ export function readyIn(at: bigint, language: string): string {
   return format.format(Math.ceil(remaining / size), unit);
 }
 
+/**
+ * How long ago a conversion was requested, as T3 Code dates its settled threads: "2d ago", zh
+ * "2天前", in the narrow style so a list's right edge stays short. Minutes up to 90, hours up to a
+ * day, then days, each rounded down.
+ */
+export function ageOf(at: bigint, language: string): string {
+  const format = new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { style: "narrow" });
+  const elapsed = Math.max(0, Date.now() - Number(at));
+  const minute = 60_000;
+  const [size, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    elapsed <= 90 * minute ? [minute, "minute"] : elapsed <= 24 * 60 * minute ? [60 * minute, "hour"] : [24 * 60 * minute, "day"];
+  return format.format(-Math.floor(elapsed / size), unit);
+}
+
 const identityKeys = new WeakMap<object, number>();
 let nextIdentityKey = 1;
 

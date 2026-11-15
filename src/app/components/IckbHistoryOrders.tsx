@@ -3,7 +3,7 @@ import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
-import { IckbConversionRow } from "./IckbConversionRow";
+import { IckbSettledRow } from "./IckbConversionRow";
 import { useTranslation } from "react-i18next";
 import { DashboardRecentTransactionsSkeleton } from "./TransactionSkeleton";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -65,15 +65,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     className="mb-4"
                 />
                 {entries.length > 0 ? <>
-                    {entries.map((entry) => (
-                        <IckbConversionRow
-                            key={entry.txHash}
-                            txHash={entry.txHash}
-                            direction={entry.direction}
-                            amount={entry.amount}
-                            at={entry.timestamp}
-                        />
-                    ))}
+                    {entries.map((entry) => <IckbSettledRow key={entry.txHash} entry={entry} />)}
                     {hasMore ? (
                         // While the longer page loads (the shorter one still shown as placeholder;
                         // the 60 s refetch of the same page is not a placeholder), the link shows

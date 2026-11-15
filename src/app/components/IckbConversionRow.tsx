@@ -3,83 +3,102 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
-import { directionIcons, formatTime, readyIn } from "@/cores/ickb";
+import { ageOf, directionIcons, formatTime, readyIn } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
 
-/**
- * One conversion, as "2 Collect" and "3 Completed" both list it: the Dashboard's row, an icon
- * circle beside "1000.00 iCKB to CKB" over the date it was requested, linking to its
- * transaction. The amount leads the direction label, which already starts with the spent
- * unit, so the phrase reads the same in zh ("1000.00 iCKB 兑换 CKB"). An ongoing one adds its
- * state: the badge, its Ready time and a progress bar while some of it still converts.
+/*
+ * A conversion in "2 Collect" or "3 Completed", in the owner's model of T3 Code's threads: an
+ * active one is a card at full emphasis carrying its live state, a settled one a muted line
+ * keeping only what identifies it. Both link to the transaction on the explorer, and both keep
+ * a time at the right: when it will be ready, or how long ago it was requested.
  */
-export function IckbConversionRow({
-  txHash,
-  direction,
-  amount,
-  at,
-  position,
-}: {
-  txHash: ccc.Hex;
-  direction: ickb.ConversionDirection;
-  amount: bigint;
-  /** When it was requested, in unix ms. */
-  at: bigint;
-  /** Its state, while it is in Collect. */
-  position?: Pick<ickb.Position, "collectable" | "progress" | "readyAt">;
-}) {
+
+const unitOf = (direction: ickb.ConversionDirection) => (direction === "ckb-to-ickb" ? "CKB" : "iCKB");
+const amountOf = (amount: bigint) => formatBalance(ccc.fixedPointToString(amount));
+
+/** An ongoing conversion: its direction and Ready on a dim line, its amount, badge and bar. */
+export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
+  const { txHash, direction, amount, collectable, progress, readyAt } = position;
   const Icon = directionIcons[direction];
   // Purple while all of it is on its way, emerald once all of it can be collected; partially
   // collectable fades from one into the other, its text emerald as the part Collect takes.
-  const badgeColor = position && {
+  const badgeColor = {
     none: "bg-purple-900 text-purple-400",
     some: "bg-linear-to-r from-purple-900 to-emerald-900 text-emerald-400",
     all: "bg-emerald-900 text-emerald-400",
-  }[position.collectable];
+  }[collectable];
   // Ready and the bar go once all of it is collectable: a full bar would repeat the badge, and
   // an order no bot would fill is collectable with its bar short of full.
-  const converting = position && position.collectable !== "all";
+  const converting = collectable !== "all";
 
+  return (
+    // The Dashboard tiles' lighter fill; hover rings it rather than lightening it, so its dim
+    // text keeps its contrast.
+    <a
+      href={`${index}/transaction/${txHash}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block bg-gray-800 rounded-lg p-3 transition-shadow hover:ring-1 hover:ring-white/20"
+    >
+      <div className="flex justify-between items-center gap-3 text-sm text-gray-400">
+        <span className="flex items-center gap-1 whitespace-nowrap">
+          <Icon className="w-4 h-4" />
+          {t(`ickbDirection.${direction}`)}
+        </span>
+        {converting && (
+          <span className="whitespace-nowrap" title={formatTime(readyAt)}>
+            {t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) })}
+          </span>
+        )}
+      </div>
+      <div className="mt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
+        <span className="font-play text-lg font-bold text-white tabular-nums">
+          {amountOf(amount)} {unitOf(direction)}
+        </span>
+        <span className={`whitespace-nowrap px-2 py-0.5 rounded text-xs ${badgeColor}`}>
+          {t(`ickbOrderItem.${collectable}`)}
+        </span>
+      </div>
+      {converting && (
+        <div className="mt-2 w-full bg-gray-700 rounded-full h-1">
+          <div
+            className={`${collectable === "none" ? "bg-purple-400" : "bg-emerald-400"} h-1 rounded-full`}
+            style={{ width: `${progress * 100}%` }}
+          />
+        </div>
+      )}
+    </a>
+  );
+}
+
+/**
+ * A completed conversion on one muted line: a small icon, "39.22 iCKB to CKB" (the amount leads
+ * the direction label, which starts with the spent unit, so zh reads "39.22 iCKB 兑换 CKB"), and
+ * its age at the right, the date on hover.
+ */
+export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
+  const { t, i18n } = useTranslation();
+  const { index } = useGetExplorerLink();
+  const { txHash, direction, amount, timestamp } = entry;
+  const Icon = directionIcons[direction];
   return (
     <a
       href={`${index}/transaction/${txHash}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 py-2 rounded-lg px-2 -mx-2 transition-colors hover:bg-white/5"
+      className="flex items-center gap-2 py-1.5 px-2 -mx-2 rounded-lg transition-colors hover:bg-white/5"
     >
-      {/* The Dashboard's 32px circle on the selected direction tab's fill. */}
-      <div className="row-span-2 self-start mt-0.5 bg-btn-gradient text-gray-800 rounded-full p-[5px]">
-        <Icon className="w-[22px] h-[22px]" />
-      </div>
-      {/* From sm the state sits right of the phrase and the date; on a phone it takes a line of
-          its own under them, so the phrase and the date keep the row's width. */}
-      <p className="col-span-2 sm:col-span-1 text-white font-work-sans text-body-2 tabular-nums">
-        {formatBalance(ccc.fixedPointToString(amount))} {t(`ickbDirection.${direction}`)}
-      </p>
-      {position && (
-        <span className={`row-start-3 col-start-2 sm:row-start-1 sm:col-start-3 justify-self-start sm:justify-self-end mt-1 sm:mt-0 whitespace-nowrap px-2 py-0.5 rounded text-xs ${badgeColor}`}>
-          {t(`ickbOrderItem.${position.collectable}`)}
-        </span>
-      )}
-      <p className="col-start-2 col-span-2 sm:col-span-1 text-gray-400 font-work-sans text-sm">{formatTime(at)}</p>
-      {converting && (
-        <p
-          className="row-start-3 col-start-3 sm:row-start-2 justify-self-end self-end whitespace-nowrap text-gray-400 font-work-sans text-sm"
-          title={formatTime(position.readyAt)}
-        >
-          {t("ickbOrderItem.estimatedFill", { date: readyIn(position.readyAt, i18n.language) })}
-        </p>
-      )}
-      {converting && (
-        <div className="col-start-2 col-span-2 mt-1.5 w-full bg-gray-700 rounded-full h-1">
-          <div
-            className={`${position.collectable === "none" ? "bg-purple-400" : "bg-emerald-400"} h-1 rounded-full`}
-            style={{ width: `${position.progress * 100}%` }}
-          />
-        </div>
-      )}
+      {/* From sm only: on a phone its phrase already names the direction, and the 24px let the
+          longest zh phrase ("1804898.88 CKB 兑换 iCKB") keep one line at 320px. */}
+      <Icon className="hidden sm:block w-4 h-4 shrink-0 text-gray-400" />
+      <span className="flex-1 text-sm sm:text-base text-gray-300 tabular-nums">
+        {amountOf(amount)} {t(`ickbDirection.${direction}`)}
+      </span>
+      <span className="whitespace-nowrap text-sm text-gray-400" title={formatTime(timestamp)}>
+        {ageOf(timestamp, i18n.language)}
+      </span>
     </a>
   );
 }
