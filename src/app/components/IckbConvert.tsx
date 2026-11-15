@@ -143,13 +143,16 @@ const IckbConvert: React.FC<{
             field. On a phone it is smaller and closer to MAX; a longer amount scrolls in the field. */}
         <span className="absolute right-0 p-3 flex items-baseline gap-2 sm:gap-3">
           <span className="text-sm sm:text-base text-gray-400">{inUnit}</span>
-          {/* Gray and inert while a conversion is in flight, when it does nothing. */}
-          <span
-            className={isBusy ? "text-gray-400" : "text-teal-500 cursor-pointer"}
-            onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
-          >
-            {t("common.max")}
-          </span>
+          {/* Gray and inert while a conversion is in flight, when it does nothing; gone when MAX
+              is zero, as the iCKB DApp's, since it would only fill "0". */}
+          {convertible > BigInt(0) && (
+            <span
+              className={isBusy ? "text-gray-400" : "text-teal-500 cursor-pointer"}
+              onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
+            >
+              {t("common.max")}
+            </span>
+          )}
         </span>
       </div>
       {/* What this tab spends, right under the field and its MAX: the wallet balance and what the
