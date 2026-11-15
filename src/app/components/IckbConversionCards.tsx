@@ -9,8 +9,8 @@ import { formatBalance } from "@/utils/stringUtils";
 /*
  * A conversion in "2 Collect" or "3 Completed": an active one is a card at full emphasis
  * carrying its live state, a settled one the same card quieter and smaller, keeping only what
- * identifies it. Both link to the transaction on the explorer, and both keep a time at the
- * right of their top line: when it will be ready, or how long ago it was requested.
+ * identifies it. Both link to the transaction on the explorer, and both keep a time: when it
+ * will be ready, or how long ago it was requested.
  */
 
 const unitOf = (direction: ickb.ConversionDirection) => (direction === "ckb-to-ickb" ? "CKB" : "iCKB");
@@ -76,10 +76,12 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
 
 /**
  * A completed conversion: a Collect card with less on it, quieter and smaller, so Completed reads
- * as its settled form. The same dim top line, the age in Ready's slot: how long ago it was
- * requested, labelled so, the request date on hover. Then its amount, a step smaller and
- * gray-300 rather than white. No badge and no bar, nothing being left to do with it; a fainter
- * fill and a tighter inset than the card's keep the family shape a step back.
+ * as its settled form. The same dim top line, its amount a step smaller and gray-300 rather than
+ * white, and no badge; a fainter fill and a tighter inset than the card's keep the family shape
+ * a step back. Where the card's bar tells how far along it is, a dim line tells when it was
+ * requested, worded as the card's Ready ("Requested: 11h ago"), the request date on hover. Not
+ * beside the direction as Ready, nor in the badge's slot: at 320px in en it fits beside neither
+ * the direction nor a seven-digit amount, and wrapped it hung alone at the right.
  */
 export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
@@ -93,25 +95,20 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
       rel="noopener noreferrer"
       className="block bg-gray-800/50 rounded-lg px-3 py-2 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      {/* Wraps as the Collect card's top line: on a narrow phone "Requested 4h ago" beside the
-          direction outgrows the card in en, and then the age keeps the right edge on a line of
-          its own. The icon stays at every width, as on the Collect card. */}
-      <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
-        <span className="flex items-center gap-1 whitespace-nowrap">
-          <Icon className="w-4 h-4" />
-          {t(`ickbDirection.${direction}`)}
-        </span>
-        {/* The request's time, not the completion's, which the history does not carry: labelled
-            so, as under "Completed" a bare "4h ago" would read as when it completed. */}
-        <span
-          className="ml-auto whitespace-nowrap"
-          title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
-        >
-          {t("ickbHistoryOrders.requestedAgo", { age: ageOf(timestamp, i18n.language) })}
-        </span>
+      <div className="flex items-center gap-1 text-sm text-gray-400">
+        <Icon className="w-4 h-4" />
+        {t(`ickbDirection.${direction}`)}
       </div>
       <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
         {amountOf(amount)} {unitOf(direction)}
+      </div>
+      {/* The request's time, not the completion's, which the history does not carry: labelled
+          so, as under "Completed" a bare "11h ago" would read as when it completed. */}
+      <div
+        className="mt-1 text-sm text-gray-400"
+        title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
+      >
+        {t("ickbHistoryOrders.requestedAgo", { age: ageOf(timestamp, i18n.language) })}
       </div>
     </a>
   );

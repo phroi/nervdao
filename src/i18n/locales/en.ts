@@ -171,7 +171,7 @@ const en = {
     viewAllHistory: "Show more",
     info: "Your conversions once fully collected; until then they are in Collect. Ordered by request, newest first. Click one to see its transaction in the explorer.",
     requested: "Requested {{date}}",
-    requestedAgo: "Requested {{age}}",
+    requestedAgo: "Requested: {{age}}",
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",

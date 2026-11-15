@@ -49,12 +49,14 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 <div className="grid gap-2">
                     {Array.from({ length: PAGE_SIZE }, (_, i) => (
                         <div key={i} className="bg-gray-800/50 rounded-lg px-3 py-2">
-                            <div className="h-5 flex justify-between items-center">
+                            <div className="h-5 flex items-center">
                                 <div className="h-3.5 w-28 bg-gray-700 rounded" />
-                                <div className="h-3.5 w-12 bg-gray-700 rounded" />
                             </div>
                             <div className="mt-0.5 h-6 flex items-center">
                                 <div className="h-4 w-32 bg-gray-700 rounded" />
+                            </div>
+                            <div className="mt-1 h-5 flex items-center">
+                                <div className="h-3.5 w-36 bg-gray-700 rounded" />
                             </div>
                         </div>
                     ))}
