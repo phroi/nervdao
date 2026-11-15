@@ -8,13 +8,14 @@ const W = 400;
 const H = 120;
 
 const ONE = ccc.fixedPointFrom(1);
+const MAX_SHANNONS = (BigInt(1) << BigInt(64)) - BigInt(1);
 
 /**
  * What the amount typed in this tab was worth in the other asset, from the chain's genesis to
  * now: iCKB's worth in CKB rising, or, inverted for CKB to iCKB, what CKB buys falling. The
  * curve is the SDK's display-only issuance approximation (`ickbWorthHistory`), scaled by the
  * amount as the iCKB DApp's rate chart is (stack interface/src/chart/model.ts at 4988b7e8): at
- * least 1, the title and marks in a compact style of at most three significant digits, so the
+ * least 1, the title and marks compact, three significant digits (four in zh-CN), so the
  * end value tells the magnitude "You'll receive" gives exactly. It is the header's APY shown
  * as a trend.
  */
@@ -33,8 +34,10 @@ export function IckbRateChart({
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
 
   const locale = i18n.language === "zh" ? "zh-CN" : "en-US";
-  // The amount the curve is scaled by: what is typed, at least 1, so an empty field shows 1.
-  const scale = Number(ccc.fixedPointToString(amount > ONE ? amount : ONE));
+  // The amount the curve is scaled by: what is typed, at least 1 so an empty field shows 1, and
+  // at most a cell's u64 of shannons, as the DApp's clampShannons, so an amount typed past a
+  // zero MAX (which does not clamp) cannot print marks wider than their column.
+  const scale = Number(ccc.fixedPointToString(ccc.numMin(ccc.numMax(amount, ONE), MAX_SHANNONS)));
 
   const view = useMemo(() => {
     const samples = ickb
