@@ -1,6 +1,6 @@
 import React from "react";
 import { ickb } from "@ickb/sdk";
-import { IckbConvertingItem } from "./IckbConvertingItem";
+import { IckbConversionRow } from "./IckbConversionRow";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";
@@ -30,8 +30,17 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 {/* Phase 2 heads the card; its info tells what the cards below are. */}
                 <IckbStep n={2} info={info} className="mb-4" />
                 {state.positions.length > 0 ?
-                    <div className="grid gap-2">
-                        {state.positions.map((position) => <IckbConvertingItem key={`${position.txHash}/${position.direction}`} position={position} />)}
+                    <div className="flex flex-col">
+                        {state.positions.map((position) => (
+                            <IckbConversionRow
+                                key={`${position.txHash}/${position.direction}`}
+                                txHash={position.txHash}
+                                direction={position.direction}
+                                amount={position.amount}
+                                at={position.createdAt}
+                                position={position}
+                            />
+                        ))}
                     </div>
                     : <div className="flex items-center justify-center bg-gray-800 rounded-lg p-4">
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
