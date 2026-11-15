@@ -2,7 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
+import { ickb } from "@ickb/sdk";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { ickbStateOptions } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
@@ -22,6 +25,12 @@ const Transfer: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState(false);
+  // iCKB is a plain xUDT, sent as any other (the SDK's "Use iCKB as a token"); its balance comes
+  // from the iCKB state the app already reads, enabled only while iCKB is chosen.
+  const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
+  const queryClient = useQueryClient();
+  const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: unit === "iCKB" });
+  const ickbAvailable = ickbState ? ccc.fixedPointToString(ickbState.ickbNative) : "-";
 
   const refreshBalance = useCallback(async () => {
     if (!signer) return;
@@ -42,6 +51,24 @@ const Transfer: React.FC = () => {
   const buildTransaction = useCallback(async () => {
     if (!signer) throw new Error(t("transferForm.walletUnavailable"));
     const recipient = await getRecipient();
+    if (unit === "iCKB") {
+      const value = ccc.fixedPointFrom(amount);
+      if (ickbState && value > ickbState.ickbNative) {
+        throw new Error(t("ickbTxInfo.insufficientIckb"));
+      }
+      const tx = ccc.Transaction.default();
+      tx.addOutput({ lock: recipient.script, type: ickb.UDT }, ccc.numLeToBytes(value, 16));
+      await tx.addCellDepsOfKnownScripts(signer.client, ccc.KnownScript.XUdt);
+      await tx.completeInputsByUdt(signer, ickb.UDT);
+      // The iCKB the inputs hold beyond the amount goes back to the sender; none after MAX.
+      const change = (await tx.getInputsUdtBalance(signer.client, ickb.UDT)) - tx.getOutputsUdtBalance(ickb.UDT);
+      if (change > BigInt(0)) {
+        const { script: lock } = await signer.getRecommendedAddressObj();
+        tx.addOutput({ lock, type: ickb.UDT }, ccc.numLeToBytes(change, 16));
+      }
+      await tx.completeFeeBy(signer);
+      return tx;
+    }
     const capacity = ccc.fixedPointFrom(amount);
     const output = ccc.CellOutput.from({ capacity, lock: recipient.script });
     const minimalCapacity = ccc.fixedPointFrom(output.occupiedSize);
@@ -58,7 +85,7 @@ const Transfer: React.FC = () => {
     await tx.completeInputsByCapacity(signer);
     await tx.completeFeeBy(signer);
     return tx;
-  }, [amount, getRecipient, signer, t]);
+  }, [amount, getRecipient, ickbState, signer, t, unit]);
 
   // Debounce transaction building to validate the recipient/amount and estimate the fee before sending.
   useEffect(() => {
@@ -121,7 +148,10 @@ const Transfer: React.FC = () => {
 
   const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = sanitizeNumericInput(event.target.value);
-    if (balance !== "-" && Number(value) >= Number(balance)) {
+    if (unit === "iCKB") {
+      // The fee is paid in CKB, so all of the iCKB can go.
+      setAmountError(ickbAvailable !== "-" && Number(value) > Number(ickbAvailable) ? t("ickbTxInfo.insufficientIckb") : "");
+    } else if (balance !== "-" && Number(value) >= Number(balance)) {
       setAmountError(t("transferForm.insufficientBalanceWithFee"));
     } else {
       setAmountError("");
@@ -132,6 +162,11 @@ const Transfer: React.FC = () => {
 
   const handleMax = async () => {
     if (!signer) return;
+    if (unit === "iCKB") {
+      if (ickbAvailable !== "-") setAmount(ickbAvailable);
+      setAmountError("");
+      return;
+    }
     if (!(await validateAddress())) return;
 
     try {
@@ -176,6 +211,7 @@ const Transfer: React.FC = () => {
       setAmount("");
       setTransactionFee("-");
       setShowMaxBalanceHint(false);
+      void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
       await refreshBalance();
     } catch (error) {
       showNotification("error", formatError(error));
@@ -190,10 +226,34 @@ const Transfer: React.FC = () => {
     <div className="flex flex-grow justify-center">
       <div className="bg-gray-800 rounded-lg p-6 w-full max-w-2xl self-start">
         <h2 className="text-2xl font-play font-bold mb-4">
-          {t("transferForm.sendCkb")}
+          {t(unit === "CKB" ? "transferForm.sendCkb" : "transferForm.sendIckb")}
         </h2>
-        <p className="text-gray-400 mb-2">{t("transferForm.availableCkb")}</p>
-        <p className="text-3xl font-bold font-play mb-6">{balance} CKB</p>
+        {/* The iCKB page's direction tabs, as a choice of what to send. */}
+        <div role="tablist" className="flex gap-1 p-1 mb-6 font-play bg-gray-900 border border-white/10 rounded-lg">
+          {(["CKB", "iCKB"] as const).map((u) => (
+            <button
+              key={u}
+              type="button"
+              role="tab"
+              aria-selected={unit === u}
+              disabled={isSubmitting}
+              className={`basis-1/2 h-12 rounded-md text-sm sm:text-base transition duration-200 ${unit === u
+                ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
+                : "text-gray-400 enabled:hover:text-white enabled:hover:bg-white/10 disabled:opacity-50"}`}
+              onClick={() => {
+                setUnit(u);
+                setAmount("");
+                setAmountError("");
+                setTransactionFee("-");
+                setShowMaxBalanceHint(false);
+              }}
+            >
+              {u}
+            </button>
+          ))}
+        </div>
+        <p className="text-gray-400 mb-2">{t(unit === "CKB" ? "transferForm.availableCkb" : "transferForm.availableIckb")}</p>
+        <p className="text-3xl font-bold font-play mb-6">{unit === "CKB" ? balance : ickbAvailable} {unit}</p>
 
         <label className="block text-gray-400 mb-2" htmlFor="recipient-address">
           {t("transferForm.recipientAddress")}

@@ -103,7 +103,9 @@ const en = {
   },
   transferForm: {
     sendCkb: "Send CKB",
+    sendIckb: "Send iCKB",
     availableCkb: "Available CKB",
+    availableIckb: "Available iCKB",
     recipientAddress: "Recipient Address",
     enterRecipientAddress: "Enter CKB address",
     amount: "Amount",

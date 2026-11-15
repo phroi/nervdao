@@ -103,7 +103,9 @@ const zh = {
   },
   transferForm: {
     sendCkb: "发送 CKB",
+    sendIckb: "发送 iCKB",
     availableCkb: "可用 CKB",
+    availableIckb: "可用 iCKB",
     recipientAddress: "接收地址",
     enterRecipientAddress: "输入 CKB 地址",
     amount: "转账金额",
