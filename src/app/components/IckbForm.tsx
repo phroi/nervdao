@@ -6,19 +6,14 @@ import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
 import { directionIcons } from "@/cores/ickb";
 import { IckbStep } from "./IckbStep";
-import { Info } from "lucide-react";
-import { Tooltip } from "react-tooltip";
-import { tooltipLook } from "./tooltipLook";
 import IckbOrderInfo from "./IckbOrderInfo";
-import { IckbModal } from "./IckbModal";
 
 const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [selected, setSelected] = useState<ickb.ConversionDirection>("ckb-to-ickb");
     const { t } = useTranslation();
-    const [infoOpen, setInfoOpen] = useState(false);
-    // What any request does, for the tooltip and the phone's modal: the Via row's words with
+    // What any request does, for the heading's info: the Via row's words with
     // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
         whatAreActiveOrders: t("ickbRequestInfo.title"),
@@ -42,14 +37,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                 <div className="bg-gray-800 rounded-lg p-4 sm:p-6">
                     {/* Phase 1, beside phase 2's card. From lg the -mt-2 puts this heading level with
                         that one, whose card has the smaller p-4 inset. */}
-                    <IckbStep n={1} className="mb-4 lg:-mt-2">
-                        <a className="hidden sm:flex" data-tooltip-id="request-tooltip">
-                            <Info className="w-5 h-5 cursor-pointer" />
-                        </a>
-                        <a className="flex sm:hidden" onClick={() => setInfoOpen(true)}>
-                            <Info className="w-5 h-5 cursor-pointer" />
-                        </a>
-                    </IckbStep>
+                    <IckbStep n={1} info={info} className="mb-4 lg:-mt-2" />
                     {/* A segmented control: the selected tab is a raised primary button (NervDAO's
                         btn-gradient, with the cyan glow its header buttons show on hover) on a
                         darker inset track; the other tab answers hover as those header buttons do. */}
@@ -83,10 +71,6 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                 <IckbActiveOrders state={state} />
                 <IckbHistoryOrders />
             </div>
-            <Tooltip id="request-tooltip" openOnClick place="bottom-start" {...tooltipLook}>
-                {info}
-            </Tooltip>
-            {infoOpen && <IckbModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} infos={info} />}
         </>
     );
 };
