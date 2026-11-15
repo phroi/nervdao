@@ -141,15 +141,15 @@ const IckbConvert: React.FC<{
         />
         {/* The amount's unit, the spent asset's, beside MAX, so the tab's direction shows in the
             field. On a phone it is smaller and closer to MAX; a longer amount scrolls in the field.
-            Unit, placeholder and inert MAX in gray-300: gray-400 fell just under AA on the
-            field's tint. */}
+            Unit, placeholder and inert MAX in gray-300, MAX in teal-400: a shade lighter than
+            NervDAO's, which fell under AA on the field's tint (MAX under its hover tint). */}
         <span className="absolute right-0 p-3 flex items-baseline gap-2 sm:gap-3">
           <span className="text-sm sm:text-base text-gray-300">{inUnit}</span>
           {/* Gray and inert while a conversion is in flight, when it does nothing; gone when MAX
               is zero, as the iCKB DApp's, since it would only fill "0". */}
           {convertible > BigInt(0) && (
             <span
-              className={isBusy ? "text-gray-300" : "text-teal-500 cursor-pointer"}
+              className={isBusy ? "text-gray-300" : "text-teal-400 cursor-pointer"}
               onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
             >
               {t("common.max")}
