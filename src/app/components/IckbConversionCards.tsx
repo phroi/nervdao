@@ -77,11 +77,11 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
 /**
  * A completed conversion: a Collect card with less on it, quieter and smaller, so Completed reads
  * as its settled form. The same dim top line, the age in Ready's slot: how long ago it was
- * requested, the request date on hover. Then its amount, a step smaller and gray-300 rather than
- * white. No badge and no bar, nothing being left to do with it; a fainter fill and a tighter
- * inset than the card's keep the family shape a step back.
+ * requested, labelled so, the request date on hover. Then its amount, a step smaller and
+ * gray-300 rather than white. No badge and no bar, nothing being left to do with it; a fainter
+ * fill and a tighter inset than the card's keep the family shape a step back.
  */
-export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
+export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
   const { txHash, direction, amount, timestamp } = entry;
@@ -93,18 +93,21 @@ export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
       rel="noopener noreferrer"
       className="block bg-gray-800/50 rounded-lg px-3 py-2 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
+      {/* Wraps as the Collect card's top line, the age then on a line of its own. Below 360px
+          the icon goes, and the gap is narrower than the card's, so up to "Requested 365d ago"
+          keeps one line at 320px in en; zh has room to spare. */}
+      <div className="flex flex-wrap justify-between items-center gap-x-2 gap-y-0.5 text-sm text-gray-400">
         <span className="flex items-center gap-1 whitespace-nowrap">
-          <Icon className="w-4 h-4" />
+          <Icon className="w-4 h-4 max-[360px]:hidden" />
           {t(`ickbDirection.${direction}`)}
         </span>
-        {/* The request's time, not the completion's, which the history does not carry: the hover
-            and Completed's info say so. */}
+        {/* The request's time, not the completion's, which the history does not carry: labelled
+            so, as under "Completed" a bare "4h ago" would read as when it completed. */}
         <span
           className="ml-auto whitespace-nowrap"
           title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
         >
-          {ageOf(timestamp, i18n.language)}
+          {t("ickbHistoryOrders.requestedAgo", { age: ageOf(timestamp, i18n.language) })}
         </span>
       </div>
       <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">

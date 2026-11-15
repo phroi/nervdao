@@ -3,7 +3,7 @@ import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
-import { IckbSettledRow } from "./IckbConversionRow";
+import { IckbCompletedCard } from "./IckbConversionCards";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
@@ -88,7 +88,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 {entries.length > 0 ? <>
                     {/* Spaced as Collect's cards, whose quieter form these are. */}
                     <div className="grid gap-2">
-                        {entries.map((entry) => <IckbSettledRow key={entry.txHash} entry={entry} />)}
+                        {entries.map((entry) => <IckbCompletedCard key={entry.txHash} entry={entry} />)}
                     </div>
                     {hasMore ? (
                         // While the longer page loads (the shorter one still shown as placeholder;

@@ -1,6 +1,6 @@
 import React from "react";
 import { ickb } from "@ickb/sdk";
-import { IckbOngoingCard } from "./IckbConversionRow";
+import { IckbOngoingCard } from "./IckbConversionCards";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";

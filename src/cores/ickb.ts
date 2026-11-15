@@ -16,7 +16,7 @@ export function newClientCache(): ccc.ClientCacheMemory {
  * Each direction drawn as what it yields: iCKB as NervDAO's droplet, CKB as an outlined cube (a
  * hexagon split into three faces), the same stroke and size. The droplet carries a shine arc at
  * the cube's stroke, so it has inner detail as the cube has its edges. The tabs, Collect's cards
- * and Completed's lines share them.
+ * and Completed's share them.
  */
 const DropletShine = createLucideIcon("droplet-shine", [
   // Lucide's droplet, unchanged.
