@@ -179,5 +179,7 @@ export function conversionFailureMessage(
       return t("ickbTxInfo.insufficientIckb");
     case "insufficient-capacity":
       return t("ickbTxInfo.insufficientCapacity");
+    case "inputs-pending":
+      return t("ickbTxInfo.inputsPending");
   }
 }

@@ -222,6 +222,7 @@ const zh = {
     insufficientCkb: "超出您持有的 CKB",
     insufficientIckb: "超出您持有的 iCKB",
     insufficientCapacity: "剩余 CKB 不足以支付单元空间和网络手续费",
+    inputsPending: "另一笔交易正在确认中，请稍后重试",
   },
   ickbTx: {
     retrying: "正在重试 <tx>{{hash}}</tx>：{{error}}",

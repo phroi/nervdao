@@ -222,6 +222,7 @@ const en = {
     insufficientCkb: "More CKB than you have",
     insufficientIckb: "More iCKB than you have",
     insufficientCapacity: "Not enough spare CKB for the cells and the network fee",
+    inputsPending: "Another transaction is confirming; try again shortly",
   },
   ickbTx: {
     retrying: "Retrying <tx>{{hash}}</tx>: {{error}}",
