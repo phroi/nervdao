@@ -47,8 +47,8 @@ function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?:
 /**
  * The iCKB pool's figures beside the title: TVL, compact as a headline figure of 10^5 to 10^8
  * CKB reads best, with two decimals as the page's other figures (its tooltip gives the exact
- * amount and what it counts); and APY, the protocol rate the preview used to split Rate from
- * You'll receive with. One label and value pattern for both.
+ * amount and what it counts); and APY, a protocol rate like TVL. One label and value pattern
+ * for both.
  */
 function IckbStats({ state, lang, className }: { state: ickb.State; lang: SupportedLanguage; className: string }) {
   const { t } = useTranslation();

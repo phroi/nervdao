@@ -15,8 +15,8 @@ const ONE = ccc.fixedPointFrom(1);
  * curve is the SDK's display-only issuance approximation (`ickbWorthHistory`), scaled by the
  * amount as the iCKB DApp's rate chart is (stack interface/src/chart/model.ts at 4988b7e8): at
  * least 1, the title and marks in a compact style of at most three significant digits, so the
- * end value tells the magnitude "You'll receive" gives exactly. It is the APY row's figure
- * shown as a trend.
+ * end value tells the magnitude "You'll receive" gives exactly. It is the header's APY shown
+ * as a trend.
  */
 export function IckbRateChart({
   direction,

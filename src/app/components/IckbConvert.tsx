@@ -189,7 +189,7 @@ const IckbConvert: React.FC<{
         </div>
         {/* The preview continues the Rate rows, as the iCKB DApp lists its Fee and Ready: every
             row always there, with "..." until a build for this amount exists, so the button never
-            moves. Via says how this request converts, in icons and a word or three, and the button
+            moves. Via says how this request converts, in a word or three, and the button
             says when it also collects; Request's info explains both.
             Fee is the conversion fee plus the network fee, exact: the network part is a fraction
             of a cent that two decimals would hide. Its info icon splits the two, as the page's
