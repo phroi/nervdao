@@ -42,13 +42,15 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
       rel="noopener noreferrer"
       className="block bg-gray-800 rounded-lg p-3 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      <div className="flex justify-between items-center gap-3 text-sm text-gray-400">
+      {/* Wraps as the amount line does: "Ready: in 90 minutes" beside "iCKB to CKB" outgrows a
+          320px card, and then Ready keeps the right edge on a line of its own. */}
+      <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
         <span className="flex items-center gap-1 whitespace-nowrap">
           <Icon className="w-4 h-4" />
           {t(`ickbDirection.${direction}`)}
         </span>
         {converting && (
-          <span className="whitespace-nowrap" title={formatTime(readyAt)}>
+          <span className="ml-auto whitespace-nowrap" title={formatTime(readyAt)}>
             {t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) })}
           </span>
         )}
