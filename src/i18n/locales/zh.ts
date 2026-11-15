@@ -146,6 +146,7 @@ const zh = {
     step: "第 {{n}} 步",
     request: "申请",
     collect: "领取",
+    completed: "已完成",
   },
   ickbRequest: {
     rate: "汇率",
@@ -165,8 +166,7 @@ const zh = {
     estimatedFill: "就绪：{{date}}",
   },
   ickbHistoryOrders: {
-    recentOrders: "历史记录",
-    noRecentTransactions: "暂无兑换记录",
+    none: "暂无已完成的兑换",
     viewAllHistory: "显示更多",
   },
   ickbInfo: {

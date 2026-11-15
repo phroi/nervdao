@@ -1,4 +1,5 @@
 import React from "react";
+import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
@@ -6,37 +7,57 @@ import { IckbHistoryOrderItems } from "./IckbHistoryOrderItems";
 import { useTranslation } from "react-i18next";
 import { DashboardRecentTransactionsSkeleton } from "./TransactionSkeleton";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
+import { IckbStep } from "./IckbStep";
 
 // Five rows, and five more per click, as the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
 
-const IckbHistoryOrders: React.FC = () => {
+/**
+ * "3 Completed": the account's conversions that are done, newest first. The history lists the
+ * ongoing ones too, under the same txHash as their Collect card, so they are skipped at render
+ * against `state`, the same object Collect draws from (sdk/docs/history.md): a filter applied
+ * to the fetched page would show a conversion sent in between as completed until both reads
+ * refresh.
+ */
+const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const signer = ccc.useSigner();
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
     const key = identityKey(signer);
+    // Each ongoing conversion can take a row, so the read covers them and a page still fills.
+    const ongoing = state.positions.length;
     const { data, isError, isPlaceholderData } = useQuery({
-        queryKey: ["ickbHistory", key, limit],
-        queryFn: signer ? () => readHistoryPage(signer, limit) : skipToken,
+        queryKey: ["ickbHistory", key, limit, ongoing],
+        queryFn: signer
+            ? async () => ({ ...(await readHistoryPage(signer, limit + ongoing)), limit })
+            : skipToken,
         refetchInterval: 60_000,
         // A longer page keeps the shorter one on screen while it loads, but never another wallet's.
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === key ? previous : undefined,
     });
     // The first read is still loading: NervDAO's own history skeleton, so the empty text below
-    // only shows for an account with no conversions.
+    // only shows for an account with no completed conversion.
     if (data === undefined && !isError) {
         return <DashboardRecentTransactionsSkeleton itemCount={PAGE_SIZE} className="" />;
     }
-    const entries = data?.entries ?? [];
+    const ongoingHashes = new Set(state.positions.map((position) => position.txHash));
+    const completed = (data?.entries ?? []).filter((entry) => !ongoingHashes.has(entry.txHash));
+    const entries = completed.slice(0, limit);
+    // More may exist past the read, or past the page among the survivors.
+    const hasMore = data?.hasMore || completed.length > limit;
+    // Loading only while a longer page replaces a shorter one: a refetch of the same page, or a
+    // change in the count of ongoing conversions, keeps its rows as they are.
+    const isGrowing = isPlaceholderData && data !== undefined && data.limit < limit;
 
     return (
         <>
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-                <h3 className="text-xl font-play font-bold mb-4">{t("ickbHistoryOrders.recentOrders")}</h3>
+                {/* No info: the name says it, and its rows link to the explorer as the Dashboard's. */}
+                <IckbStep n={3} className="mb-4" />
                 {entries.length > 0 ? <>
                     {entries.map((entry) => <IckbHistoryOrderItems key={entry.txHash} entry={entry} />)}
-                    {data?.hasMore ? (
+                    {hasMore ? (
                         // While the longer page loads (the shorter one still shown as placeholder;
                         // the 60 s refetch of the same page is not a placeholder), the link shows
                         // the "Confirming..." buttons' spinner and takes no second click. Its fixed
@@ -44,10 +65,10 @@ const IckbHistoryOrders: React.FC = () => {
                         <button
                             className="self-start h-6 mt-4 text-cyan-400 enabled:hover:underline"
                             onClick={() => setLimit(limit + PAGE_SIZE)}
-                            disabled={isPlaceholderData}
-                            aria-busy={isPlaceholderData}
+                            disabled={isGrowing}
+                            aria-busy={isGrowing}
                         >
-                            {isPlaceholderData ? (
+                            {isGrowing ? (
                                 <ButtonLoadingContent>{t("ickbHistoryOrders.viewAllHistory")}</ButtonLoadingContent>
                             ) : (
                                 t("ickbHistoryOrders.viewAllHistory")
@@ -55,7 +76,7 @@ const IckbHistoryOrders: React.FC = () => {
                         </button>
                     ) : undefined}</>
                     : <div className={`flex flex-grow items-center justify-center bg-gray-800 rounded-lg p-4`}>
-                        <p className="text-gray-400">{t(isError ? "ickbForm.stateError" : "ickbHistoryOrders.noRecentTransactions")}</p>
+                        <p className="text-gray-400">{t(isError ? "ickbForm.stateError" : "ickbHistoryOrders.none")}</p>
                     </div>}
             </div>
         </>

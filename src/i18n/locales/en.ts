@@ -146,6 +146,7 @@ const en = {
     step: "Step {{n}}",
     request: "Request",
     collect: "Collect",
+    completed: "Completed",
   },
   ickbRequest: {
     rate: "Rate",
@@ -165,8 +166,7 @@ const en = {
     estimatedFill: "Ready: {{date}}",
   },
   ickbHistoryOrders: {
-    recentOrders: "History",
-    noRecentTransactions: "No conversions yet",
+    none: "No completed conversions yet",
     viewAllHistory: "Show more",
   },
   ickbInfo: {
