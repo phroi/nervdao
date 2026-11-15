@@ -170,7 +170,6 @@ const zh = {
     none: "暂无已完成的兑换",
     viewAllHistory: "显示更多",
     info: "已全部领取的兑换；在此之前它们显示在“领取”中。按申请时间由新到旧排列。点击一笔可在浏览器中查看其交易。",
-    requested: "申请于 {{date}}",
     requestedAgo: "申请：{{age}}",
   },
   ickbInfo: {

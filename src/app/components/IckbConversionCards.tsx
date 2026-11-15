@@ -122,7 +122,7 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
       <ConversionTopLine
         direction={direction}
         status={t("ickbHistoryOrders.requestedAgo", { age: ageOf(timestamp, i18n.language) })}
-        title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
+        title={formatTime(timestamp)}
       />
       <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
         {amountOf(amount)} {unitOf(direction)}
