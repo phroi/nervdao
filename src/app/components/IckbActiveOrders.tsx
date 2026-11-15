@@ -39,21 +39,25 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
                     </div>
                 }
-                {/* The phase ends with its action, as the form ends with Request conversion. */}
-                {state.hasCollectable &&
-                        <button
-                            className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-80 disabled:hover:bg-btn-gradient"
-                            onClick={collect}
-                            disabled={isBusy}
-                        >
-                            {/* Busy as the Request button reads, so an action started here
-                                says so here too, where a phone's screen is. */}
-                            {isBusy ? (
-                                <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
-                            ) : (
-                                t("ickbActiveOrders.extract")
-                            )}
-                        </button>}
+                {/* The phase ends with its action, as the form ends with Request conversion. Always
+                    there, disabled and saying why while nothing is collectable, as Request's "Enter
+                    an amount": appearing only when something was, it made the card jump. Also with
+                    no conversions at all, so the first one does not move it either. */}
+                <button
+                    className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-80 disabled:hover:bg-btn-gradient"
+                    onClick={collect}
+                    disabled={isBusy || !state.hasCollectable}
+                >
+                    {/* Busy as the Request button reads, so an action started here
+                        says so here too, where a phone's screen is. */}
+                    {isBusy ? (
+                        <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
+                    ) : state.hasCollectable ? (
+                        t("ickbActiveOrders.extract")
+                    ) : (
+                        t("ickbActiveOrders.nothingToCollect")
+                    )}
+                </button>
             </div>
     )
 }

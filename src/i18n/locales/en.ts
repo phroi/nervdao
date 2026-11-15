@@ -158,6 +158,7 @@ const en = {
   ickbActiveOrders: {
     extract: "Collect",
     noActiveOrders: "No conversions",
+    nothingToCollect: "Nothing to collect yet",
   },
   ickbOrderItem: {
     none: "Converting",
