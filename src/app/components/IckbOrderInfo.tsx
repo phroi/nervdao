@@ -87,8 +87,9 @@ interface IckbOrderInfoProps {
     desc: string;
     /** Labelled items; the tone is the li's class, each with its color above. */
     states: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
-    tip: string;
-    tipDesc: string;
+    /** A tip box, when the info has one. */
+    tip?: string;
+    tipDesc?: string;
 }
 
 export function IckbOrderInfo(props: IckbOrderInfoProps) {
@@ -103,10 +104,12 @@ export function IckbOrderInfo(props: IckbOrderInfoProps) {
                     <li key={label} className={state}><strong>{label}</strong>{desc}</li>
                 ))}
             </ul>
-            <div className="tips">
-                <h5><Lightbulb size={18} /> {props.tip}</h5>
-                <p>{props.tipDesc}</p>
-            </div>
+            {props.tipDesc && (
+                <div className="tips">
+                    <h5><Lightbulb size={18} /> {props.tip}</h5>
+                    <p>{props.tipDesc}</p>
+                </div>
+            )}
 
         </Info>
 

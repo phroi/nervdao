@@ -27,8 +27,6 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
             label: t("ickbOrderInfo.stateLabel", { state: t(`ickbOrderItem.${state}`) }),
             desc: t(`ickbOrderInfo.${state}`),
         })),
-        tip: t("ickbOrderInfo.tip"),
-        tipDesc: t("ickbOrderInfo.tipDesc"),
     });
 
     return (

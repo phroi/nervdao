@@ -189,9 +189,8 @@ const en = {
     tip: "Tip",
     stateLabel: "{{state}}: ",
     none: "Waits for a bot to fill it, or for its fixed time.",
-    some: "Part is collectable; the rest still converts.",
+    some: "Collect takes the collectable part; the rest keeps converting.",
     all: "All of it is collectable, including any part no bot would fill.",
-    tipDesc: "Collect takes every collectable part; the rest keeps converting.",
   },
   ickbChart: {
     title: "{{amount}} {{unit}} worth over time",
