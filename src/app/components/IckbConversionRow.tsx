@@ -29,8 +29,9 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
     some: "bg-linear-to-r from-purple-900 to-emerald-900 text-emerald-400",
     all: "bg-emerald-900 text-emerald-400",
   }[collectable];
-  // Ready and the bar go once all of it is collectable: a full bar would repeat the badge, and
-  // an order no bot would fill is collectable with its bar short of full.
+  // Ready goes once all of it is collectable. The bar stays, full in the Collectable colour, so
+  // every card keeps one shape and a full bar reads as done; full even where progress is short of
+  // 1, as for an order no bot would fill, which is collectable all the same.
   const converting = collectable !== "all";
 
   return (
@@ -63,14 +64,12 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
           {t(`ickbOrderItem.${collectable}`)}
         </span>
       </div>
-      {converting && (
-        <div className="mt-2 w-full bg-gray-700 rounded-full h-1">
-          <div
-            className={`${collectable === "none" ? "bg-purple-400" : "bg-emerald-400"} h-1 rounded-full`}
-            style={{ width: `${progress * 100}%` }}
-          />
-        </div>
-      )}
+      <div className="mt-2 w-full bg-gray-700 rounded-full h-1">
+        <div
+          className={`${collectable === "none" ? "bg-purple-400" : "bg-emerald-400"} h-1 rounded-full`}
+          style={{ width: `${converting ? progress * 100 : 100}%` }}
+        />
+      </div>
     </a>
   );
 }
