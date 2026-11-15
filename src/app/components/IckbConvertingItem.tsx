@@ -16,10 +16,10 @@ export function IckbConvertingItem({
   // Styled as the Dashboard's DaoCard: purple while all of it is on its way, emerald once all
   // of it can be collected. Partially collectable is both at once, a badge fading from
   // Converting's purple into Collectable's emerald, its text emerald as the part Collect takes.
-  const [badgeColor, barColor] = {
-    none: ["bg-purple-900 text-purple-400", "bg-purple-400"],
-    some: ["bg-linear-to-r from-purple-900 to-emerald-900 text-emerald-400", "bg-emerald-400"],
-    all: ["bg-emerald-900 text-emerald-400", "bg-emerald-400"],
+  const badgeColor = {
+    none: "bg-purple-900 text-purple-400",
+    some: "bg-linear-to-r from-purple-900 to-emerald-900 text-emerald-400",
+    all: "bg-emerald-900 text-emerald-400",
   }[collectable];
 
   return (
@@ -33,26 +33,28 @@ export function IckbConvertingItem({
           {t(`ickbOrderItem.${collectable}`)}
         </span>
       </div>
-      <div className="text-2xl font-bold text-white mb-4">
+      <div className="text-2xl font-bold text-white">
         {formatBalance(ccc.fixedPointToString(amount))}{" "}
         {direction === "ckb-to-ickb" ? "CKB" : "iCKB"}
       </div>
-      {/* DaoCard's row over its bar: when it is ready, until the last part is collectable.
-          Progress can stay below 1 for a collectable order no bot would fill, so the gate is the
-          state, not the bar. When it began is History's first row, not repeated here. */}
-      <div className="flex justify-end mb-1 text-sm text-gray-400">
-        {collectable !== "all" && (
-          <span title={formatTime(readyAt)}>
-            {t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) })}
-          </span>
-        )}
-      </div>
-      <div className="w-full bg-gray-700 rounded-full h-1">
-        <div
-          className={`${barColor} h-1 rounded-full`}
-          style={{ width: `${progress * 100}%` }}
-        />
-      </div>
+      {/* DaoCard's row over its bar: when it is ready, and how far. Both go once all of it is
+          collectable: a full bar would repeat the badge, and an order no bot would fill is
+          collectable with its bar short of full. When it began is History's first row. */}
+      {collectable !== "all" && (
+        <>
+          <div className="mt-4 mb-1 text-right text-sm text-gray-400">
+            <span title={formatTime(readyAt)}>
+              {t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) })}
+            </span>
+          </div>
+          <div className="w-full bg-gray-700 rounded-full h-1">
+            <div
+              className={`${collectable === "none" ? "bg-purple-400" : "bg-emerald-400"} h-1 rounded-full`}
+              style={{ width: `${progress * 100}%` }}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }
