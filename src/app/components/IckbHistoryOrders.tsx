@@ -27,11 +27,12 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     // Each ongoing conversion can take a row, so the read covers them and a page still fills.
     const ongoing = state.positions.length;
     const { data, isError, isPlaceholderData } = useQuery({
-        // Read after its state: keyed by that state read, the history refreshes when the state
-        // does (its 60 s poll, or after a send) and never runs ahead of it. Read first, a
-        // conversion sent since that state, here or on another device, has no position yet
-        // and would show as completed until the state caught up.
-        queryKey: ["ickbHistory", key, identityKey(state), limit, ongoing],
+        // Read right after its state: keyed by that state read (which also covers `ongoing`),
+        // the history refreshes when the state does, its 60 s poll or after a send. It runs
+        // ahead of the state only by the gap between the two reads: a conversion committed in
+        // that gap, from another device, shows as completed until the next state read. Polled
+        // on its own, it could run a minute ahead.
+        queryKey: ["ickbHistory", key, identityKey(state), limit],
         queryFn: signer
             ? async () => ({ ...(await readHistoryPage(signer, limit + ongoing)), limit })
             : skipToken,
