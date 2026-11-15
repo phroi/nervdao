@@ -68,8 +68,8 @@ const Info = styled.div`
 interface IckbOrderInfoProps {
     whatAreActiveOrders: string;
     desc: string;
-    /** Labelled items; the tone is the li's class, each with its color above. */
-    states: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
+    /** Labelled items, when the info has some; the tone is the li's class, each with its color above. */
+    states?: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
     /** A tip box, when the info has one. */
     tip?: string;
     tipDesc?: string;
@@ -82,11 +82,13 @@ export function IckbOrderInfo(props: IckbOrderInfoProps) {
         <Info >
             <h4>{props.whatAreActiveOrders}</h4>
             <p>{props.desc}</p>
-            <ul>
-                {props.states.map(({ state, label, desc }) => (
-                    <li key={label} className={state}><strong>{label}</strong>{desc}</li>
-                ))}
-            </ul>
+            {props.states && (
+                <ul>
+                    {props.states.map(({ state, label, desc }) => (
+                        <li key={label} className={state}><strong>{label}</strong>{desc}</li>
+                    ))}
+                </ul>
+            )}
             {props.tipDesc && (
                 <div className="tips">
                     <h5><Lightbulb size={18} /> {props.tip}</h5>

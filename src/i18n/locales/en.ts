@@ -168,6 +168,7 @@ const en = {
   ickbHistoryOrders: {
     none: "No completed conversions yet",
     viewAllHistory: "Show more",
+    info: "Your conversions once fully collected, newest first; until then they are in Collect. A row opens its transaction in the explorer.",
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",
@@ -185,7 +186,7 @@ const en = {
   },
   ickbOrderInfo: {
     whatAreActiveOrders: "What is listed here?",
-    desc: "Your conversions, each until you collect it. Each one is:",
+    desc: "Your conversions, each until you collect it; a row opens its transaction in the explorer. Each one is:",
     tip: "Tip",
     stateLabel: "{{state}}: ",
     none: "Waits for a bot to fill it, or for its fixed time.",

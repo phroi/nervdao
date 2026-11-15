@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { DashboardRecentTransactionsSkeleton } from "./TransactionSkeleton";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
+import IckbOrderInfo from "./IckbOrderInfo";
 
 // Five rows, and five more per click, as the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
@@ -53,8 +54,16 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     return (
         <>
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-                {/* No info: the name says it, and its rows link to the explorer as the Dashboard's. */}
-                <IckbStep n={3} className="mb-4" />
+                {/* Its info says what the name leaves open: done means fully collected, the line
+                    between this list and Collect's, and a row opens its transaction. */}
+                <IckbStep
+                    n={3}
+                    info={IckbOrderInfo({
+                        whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"),
+                        desc: t("ickbHistoryOrders.info"),
+                    })}
+                    className="mb-4"
+                />
                 {entries.length > 0 ? <>
                     {entries.map((entry) => (
                         <IckbConversionRow
