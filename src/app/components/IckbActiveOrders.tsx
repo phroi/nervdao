@@ -5,6 +5,7 @@ import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
+import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
@@ -43,7 +44,13 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                             onClick={collect}
                             disabled={isBusy}
                         >
-                            {t("ickbActiveOrders.extract")}
+                            {/* Busy as the Request button reads, so an action started here
+                                says so here too, where a phone's screen is. */}
+                            {isBusy ? (
+                                <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
+                            ) : (
+                                t("ickbActiveOrders.extract")
+                            )}
                         </button>}
             </div>
     )
