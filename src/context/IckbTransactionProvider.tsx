@@ -149,10 +149,10 @@ export function IckbTransactionProvider({
     } finally {
       if (progressId) removeNotification(progressId);
     }
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["ickbState"] }),
-      queryClient.invalidateQueries({ queryKey: ["ickbHistory"] }),
-    ]);
+    // Not awaited: the busy state ends with the outcome the user was shown, not seconds later
+    // when the full state read returns. The next send reads fresh state before it builds.
+    void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+    void queryClient.invalidateQueries({ queryKey: ["ickbHistory"] });
     return wentThrough;
   };
 
