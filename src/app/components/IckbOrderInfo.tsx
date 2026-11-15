@@ -5,14 +5,6 @@ import React from "react";
 import styled from 'styled-components';
 const Info = styled.div`
     width:480px;
-    padding:0 16px
-    h4{
-        font-size:18px;
-        font-weight:700;
-        color:#fff;
-        margin:10px 0;
-        line-height:22px;
-    }
     p{
         font-weight:400;
         line-height:20px;
