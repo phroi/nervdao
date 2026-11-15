@@ -3,7 +3,7 @@ import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
-import { IckbSettledRow, settledColumns } from "./IckbConversionRow";
+import { IckbSettledRow } from "./IckbConversionRow";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
@@ -40,18 +40,25 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === key ? previous : undefined,
     });
-    // The first read is still loading: a skeleton of the loaded card, its head and five lines,
+    // The first read is still loading: a skeleton of the loaded card, its head and five items,
     // so the empty text below only shows for an account with no completed conversion.
     if (data === undefined && !isError) {
         return (
             <div className="bg-gray-900 rounded-lg p-4 animate-pulse">
                 <div className="h-7 w-40 mb-4 bg-gray-700 rounded" />
-                {Array.from({ length: PAGE_SIZE }, (_, i) => (
-                    <div key={i} className="flex justify-between gap-4 py-2 sm:py-2.5">
-                        <div className="h-4 w-44 bg-gray-700 rounded" />
-                        <div className="h-4 w-12 bg-gray-700 rounded" />
-                    </div>
-                ))}
+                <div className="grid gap-2">
+                    {Array.from({ length: PAGE_SIZE }, (_, i) => (
+                        <div key={i} className="bg-gray-800/50 rounded-lg px-3 py-2">
+                            <div className="h-5 flex justify-between items-center">
+                                <div className="h-3.5 w-28 bg-gray-700 rounded" />
+                                <div className="h-3.5 w-12 bg-gray-700 rounded" />
+                            </div>
+                            <div className="mt-0.5 h-6 flex items-center">
+                                <div className="h-4 w-32 bg-gray-700 rounded" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
                 <div className="h-4 w-24 mt-5 bg-gray-700 rounded" />
             </div>
         );
@@ -79,7 +86,8 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     className="mb-4"
                 />
                 {entries.length > 0 ? <>
-                    <div className={settledColumns}>
+                    {/* Spaced as Collect's cards, whose quieter form these are. */}
+                    <div className="grid gap-2">
                         {entries.map((entry) => <IckbSettledRow key={entry.txHash} entry={entry} />)}
                     </div>
                     {hasMore ? (

@@ -7,10 +7,10 @@ import { ageOf, directionIcons, formatTime, readyIn } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
 
 /*
- * A conversion in "2 Collect" or "3 Completed", in the owner's model of T3 Code's threads: an
- * active one is a card at full emphasis carrying its live state, a settled one a muted line
- * keeping only what identifies it. Both link to the transaction on the explorer, and both keep
- * a time at the right: when it will be ready, or how long ago it was requested.
+ * A conversion in "2 Collect" or "3 Completed": an active one is a card at full emphasis
+ * carrying its live state, a settled one the same card quieter and smaller, keeping only what
+ * identifies it. Both link to the transaction on the explorer, and both keep a time at the
+ * right of their top line: when it will be ready, or how long ago it was requested.
  */
 
 const unitOf = (direction: ickb.ConversionDirection) => (direction === "ckb-to-ickb" ? "CKB" : "iCKB");
@@ -76,19 +76,11 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
 }
 
 /**
- * The columns a list of IckbSettledRow lays out on, each row a subgrid of them, so every line
- * agrees: from sm the icon; the amount, right-aligned with tabular figures in a column as wide as
- * the widest amount shown, so the points line up; the direction, starting at one x on every line
- * and taking the slack; the age at the right. A phone drops the icon, and with it its column.
- */
-export const settledColumns =
-  "grid grid-cols-[auto_auto_minmax(0,1fr)_auto] max-sm:grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5";
-
-/**
- * A completed conversion on one muted line: a small icon, "39.22 iCKB to CKB" (the amount leads
- * the direction label, which starts with the spent unit, so zh reads "39.22 iCKB 兑换 CKB"), and
- * how long ago it was requested at the right, the request date on hover. Its cells sit on the
- * list's settledColumns, the link spanning them all, so hover and click cover the whole line.
+ * A completed conversion: a Collect card with less on it, quieter and smaller, so Completed reads
+ * as its settled form. The same dim top line, the age in Ready's slot: how long ago it was
+ * requested, the request date on hover. Then its amount, a step smaller and gray-300 rather than
+ * white. No badge and no bar, nothing being left to do with it; a fainter fill and a tighter
+ * inset than the card's keep the family shape a step back.
  */
 export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
@@ -100,21 +92,25 @@ export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
       href={`${index}/transaction/${txHash}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="col-span-full grid grid-cols-subgrid items-center py-1.5 px-2 -mx-2 rounded-lg transition-colors hover:bg-white/5 text-sm sm:text-base text-gray-300"
+      className="block bg-gray-800/50 rounded-lg px-3 py-2 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      {/* From sm only: on a phone its phrase already names the direction, and the 24px let the
-          longest zh phrase ("1804898.88 CKB 兑换 iCKB") keep one line at 320px. */}
-      <Icon className="hidden sm:block w-4 h-4 text-gray-400" />
-      <span className="text-right tabular-nums">{amountOf(amount)}</span>
-      <span>{t(`ickbDirection.${direction}`)}</span>
-      {/* The request's time, not the completion's, which the history does not carry: the hover
-          and Completed's info say so. */}
-      <span
-        className="text-right whitespace-nowrap text-sm text-gray-400"
-        title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
-      >
-        {ageOf(timestamp, i18n.language)}
-      </span>
+      <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
+        <span className="flex items-center gap-1 whitespace-nowrap">
+          <Icon className="w-4 h-4" />
+          {t(`ickbDirection.${direction}`)}
+        </span>
+        {/* The request's time, not the completion's, which the history does not carry: the hover
+            and Completed's info say so. */}
+        <span
+          className="ml-auto whitespace-nowrap"
+          title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
+        >
+          {ageOf(timestamp, i18n.language)}
+        </span>
+      </div>
+      <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
+        {amountOf(amount)} {unitOf(direction)}
+      </div>
     </a>
   );
 }
