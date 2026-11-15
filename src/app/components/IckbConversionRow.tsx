@@ -76,9 +76,19 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
 }
 
 /**
+ * The columns a list of IckbSettledRow lays out on, each row a subgrid of them, so every line
+ * agrees: from sm the icon; the amount, right-aligned with tabular figures in a column as wide as
+ * the widest amount shown, so the points line up; the direction, starting at one x on every line
+ * and taking the slack; the age at the right. A phone drops the icon, and with it its column.
+ */
+export const settledColumns =
+  "grid grid-cols-[auto_auto_minmax(0,1fr)_auto] max-sm:grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5";
+
+/**
  * A completed conversion on one muted line: a small icon, "39.22 iCKB to CKB" (the amount leads
  * the direction label, which starts with the spent unit, so zh reads "39.22 iCKB 兑换 CKB"), and
- * how long ago it was requested at the right, the request date on hover.
+ * how long ago it was requested at the right, the request date on hover. Its cells sit on the
+ * list's settledColumns, the link spanning them all, so hover and click cover the whole line.
  */
 export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
@@ -90,18 +100,17 @@ export function IckbSettledRow({ entry }: { entry: ickb.HistoryEntry }) {
       href={`${index}/transaction/${txHash}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-2 py-1.5 px-2 -mx-2 rounded-lg transition-colors hover:bg-white/5"
+      className="col-span-full grid grid-cols-subgrid items-center py-1.5 px-2 -mx-2 rounded-lg transition-colors hover:bg-white/5 text-sm sm:text-base text-gray-300"
     >
       {/* From sm only: on a phone its phrase already names the direction, and the 24px let the
           longest zh phrase ("1804898.88 CKB 兑换 iCKB") keep one line at 320px. */}
-      <Icon className="hidden sm:block w-4 h-4 shrink-0 text-gray-400" />
-      <span className="flex-1 text-sm sm:text-base text-gray-300 tabular-nums">
-        {amountOf(amount)} {t(`ickbDirection.${direction}`)}
-      </span>
+      <Icon className="hidden sm:block w-4 h-4 text-gray-400" />
+      <span className="text-right tabular-nums">{amountOf(amount)}</span>
+      <span>{t(`ickbDirection.${direction}`)}</span>
       {/* The request's time, not the completion's, which the history does not carry: the hover
           and Completed's info say so. */}
       <span
-        className="whitespace-nowrap text-sm text-gray-400"
+        className="text-right whitespace-nowrap text-sm text-gray-400"
         title={t("ickbHistoryOrders.requested", { date: formatTime(timestamp) })}
       >
         {ageOf(timestamp, i18n.language)}
