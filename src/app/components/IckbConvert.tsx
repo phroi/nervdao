@@ -143,8 +143,9 @@ const IckbConvert: React.FC<{
             field. On a phone it is smaller and closer to MAX; a longer amount scrolls in the field. */}
         <span className="absolute right-0 p-3 flex items-baseline gap-2 sm:gap-3">
           <span className="text-sm sm:text-base text-gray-400">{inUnit}</span>
+          {/* Gray and inert while a conversion is in flight, when it does nothing. */}
           <span
-            className="text-teal-500 cursor-pointer"
+            className={isBusy ? "text-gray-400" : "text-teal-500 cursor-pointer"}
             onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
           >
             {t("common.max")}
