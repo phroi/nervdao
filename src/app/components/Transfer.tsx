@@ -51,8 +51,12 @@ const Transfer: React.FC = () => {
   const buildTransaction = useCallback(async () => {
     if (!signer) throw new Error(t("transferForm.walletUnavailable"));
     const recipient = await getRecipient();
+    const value = ccc.fixedPointFrom(amount);
+    // "0." or "0.0" pass the text guards; a zero iCKB send would still move a cell's CKB.
+    if (value === BigInt(0)) {
+      throw new Error(t("transferForm.amountRequired"));
+    }
     if (unit === "iCKB") {
-      const value = ccc.fixedPointFrom(amount);
       if (ickbState && value > ickbState.ickbNative) {
         throw new Error(t("ickbTxInfo.insufficientIckb"));
       }
@@ -69,7 +73,7 @@ const Transfer: React.FC = () => {
       await tx.completeFeeBy(signer);
       return tx;
     }
-    const capacity = ccc.fixedPointFrom(amount);
+    const capacity = value;
     const output = ccc.CellOutput.from({ capacity, lock: recipient.script });
     const minimalCapacity = ccc.fixedPointFrom(output.occupiedSize);
 
