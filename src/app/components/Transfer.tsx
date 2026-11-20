@@ -31,7 +31,10 @@ const Transfer: React.FC = () => {
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
   const queryClient = useQueryClient();
   const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: unit === "iCKB" });
-  const ickbAvailable = ickbState ? ccc.fixedPointToString(ickbState.ickbNative) : "-";
+  // The balance, not the state object: a refetch is a new object, which would rebuild the
+  // preview and blink Send disabled every minute.
+  const ickbNative = ickbState?.ickbNative;
+  const ickbAvailable = ickbNative !== undefined ? ccc.fixedPointToString(ickbNative) : "-";
 
   const refreshBalance = useCallback(async () => {
     if (!signer) return;
@@ -58,7 +61,7 @@ const Transfer: React.FC = () => {
       throw new Error(t("transferForm.amountRequired"));
     }
     if (unit === "iCKB") {
-      if (ickbState && value > ickbState.ickbNative) {
+      if (ickbNative !== undefined && value > ickbNative) {
         throw new Error(t("ickbTxInfo.insufficientIckb"));
       }
       const tx = ccc.Transaction.default();
@@ -92,7 +95,7 @@ const Transfer: React.FC = () => {
     await tx.completeInputsByCapacity(signer);
     await tx.completeFeeBy(signer);
     return tx;
-  }, [amount, getRecipient, ickbState, signer, t, unit]);
+  }, [amount, getRecipient, ickbNative, signer, t, unit]);
 
   // Debounce transaction building to validate the recipient/amount and estimate the fee before sending.
   useEffect(() => {
