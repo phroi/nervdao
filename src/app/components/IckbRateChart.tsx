@@ -13,7 +13,7 @@ const MAX_SHANNONS = (BigInt(1) << BigInt(64)) - BigInt(1);
 /**
  * What the amount typed in this tab was worth in the other asset, from the chain's genesis to
  * now: iCKB's worth in CKB rising, or, inverted for CKB to iCKB, what CKB buys falling. The
- * curve is the SDK's display-only issuance approximation (`ickbWorthHistory`), scaled by the
+ * curve is the SDK's modelled issuance curve (`worthCurve`, within 0.04% on mainnet), scaled by the
  * amount as the iCKB DApp's rate chart is (stack interface/src/chart/model.ts at 4988b7e8): at
  * least 1, the title and marks compact, three significant digits (four in zh-CN), so the
  * end value tells the magnitude "You'll receive" gives exactly. It is the header's APY shown
@@ -41,7 +41,7 @@ export function IckbRateChart({
 
   const view = useMemo(() => {
     const samples = ickb
-      .ickbWorthHistory(chain)
+      .worthCurve(chain)
       .map(({ time, ckbPerIckb }) => ({ x: time.getTime(), y: isCkb ? 1 / ckbPerIckb : ckbPerIckb }));
     const xs = samples.map((s) => s.x);
     const ys = samples.map((s) => s.y);
