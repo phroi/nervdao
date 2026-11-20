@@ -118,10 +118,16 @@ const Transfer: React.FC = () => {
         try {
           await getRecipient();
           const message = formatError(error);
+          // iCKB: too little iCKB, or too little spare CKB for the iCKB cells (a partial send
+          // needs one for the change) and the fee, each in the iCKB page's words.
           setAmountError(
-            /insufficient|not enough capacity/i.test(message)
-              ? t("transferForm.insufficientBalanceWithFee")
-              : message,
+            unit === "iCKB" && error instanceof ccc.ErrorTransactionInsufficientCoin
+              ? t("ickbTxInfo.insufficientIckb")
+              : unit === "iCKB" && error instanceof ccc.ErrorTransactionInsufficientCapacity
+                ? t("ickbTxInfo.insufficientCapacity")
+                : /insufficient|not enough capacity/i.test(message)
+                  ? t("transferForm.insufficientBalanceWithFee")
+                  : message,
           );
         } catch {
           setAddressError(t("transferForm.invalidAddress"));
@@ -133,7 +139,7 @@ const Transfer: React.FC = () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [address, amount, buildTransaction, getRecipient, signer, t]);
+  }, [address, amount, buildTransaction, getRecipient, signer, t, unit]);
 
   const validateAddress = async () => {
     if (!address.trim()) {
