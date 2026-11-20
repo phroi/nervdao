@@ -106,6 +106,7 @@ const zh = {
     sendIckb: "发送 iCKB",
     availableCkb: "可用 CKB",
     availableIckb: "可用 iCKB",
+    cellSpace: "单元空间，随 iCKB 一同发送",
     recipientAddress: "接收地址",
     enterRecipientAddress: "输入 CKB 地址",
     amount: "转账金额",

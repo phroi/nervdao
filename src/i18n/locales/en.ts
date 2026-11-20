@@ -106,6 +106,7 @@ const en = {
     sendIckb: "Send iCKB",
     availableCkb: "Available CKB",
     availableIckb: "Available iCKB",
+    cellSpace: "Cell space, sent with the iCKB",
     recipientAddress: "Recipient Address",
     enterRecipientAddress: "Enter CKB address",
     amount: "Amount",

@@ -20,6 +20,7 @@ const Transfer: React.FC = () => {
   const [amount, setAmount] = useState("");
   const [balance, setBalance] = useState("-");
   const [transactionFee, setTransactionFee] = useState("-");
+  const [cellSpace, setCellSpace] = useState("-");
   const [addressError, setAddressError] = useState("");
   const [amountError, setAmountError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,6 +62,8 @@ const Transfer: React.FC = () => {
         throw new Error(t("ickbTxInfo.insufficientIckb"));
       }
       const tx = ccc.Transaction.default();
+      // No capacity given: CCC fills the cell's occupied size, CKB the recipient receives with
+      // the iCKB, shown as the cell space row.
       tx.addOutput({ lock: recipient.script, type: ickb.UDT }, ccc.numLeToBytes(value, 16));
       await tx.addCellDepsOfKnownScripts(signer.client, ccc.KnownScript.XUdt);
       await tx.completeInputsByUdt(signer, ickb.UDT);
@@ -93,12 +96,12 @@ const Transfer: React.FC = () => {
 
   // Debounce transaction building to validate the recipient/amount and estimate the fee before sending.
   useEffect(() => {
+    setTransactionFee("-");
+    setCellSpace("-");
     if (!signer || !address.trim() || !amount || amount === "0") {
-      setTransactionFee("-");
       return;
     }
 
-    setTransactionFee("-");
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {
@@ -109,6 +112,7 @@ const Transfer: React.FC = () => {
           (await tx.getInputsCapacity(signer.client)) - tx.getOutputsCapacity();
         if (!cancelled) {
           setTransactionFee(ccc.fixedPointToString(fee));
+          setCellSpace(ccc.fixedPointToString(tx.outputs[0].capacity));
           setAmountError("");
         }
       } catch (error) {
@@ -323,6 +327,12 @@ const Transfer: React.FC = () => {
           <span>{t("transferForm.transactionFee")}</span>
           <span>{transactionFee} CKB</span>
         </div>
+        {unit === "iCKB" && (
+          <div className="flex justify-between gap-4 mt-2 text-gray-400">
+            <span>{t("transferForm.cellSpace")}</span>
+            <span className="whitespace-nowrap">{cellSpace} CKB</span>
+          </div>
+        )}
 
         <button
           onClick={handleTransfer}
