@@ -31,8 +31,6 @@ const Transfer: React.FC = () => {
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
   const queryClient = useQueryClient();
   const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: unit === "iCKB" });
-  // The balance, not the state object: a refetch is a new object, which would rebuild the
-  // preview and blink Send disabled every minute.
   const ickbNative = ickbState?.ickbNative;
   const ickbAvailable = ickbNative !== undefined ? ccc.fixedPointToString(ickbNative) : "-";
 
@@ -61,9 +59,7 @@ const Transfer: React.FC = () => {
       throw new Error(t("transferForm.amountRequired"));
     }
     if (unit === "iCKB") {
-      if (ickbNative !== undefined && value > ickbNative) {
-        throw new Error(t("ickbTxInfo.insufficientIckb"));
-      }
+      // Short of iCKB, completeInputsByUdt throws ErrorTransactionInsufficientCoin, shown below.
       const tx = ccc.Transaction.default();
       // No capacity given: CCC fills the cell's occupied size, CKB the recipient receives with
       // the iCKB, shown as the cell space row.
@@ -95,7 +91,7 @@ const Transfer: React.FC = () => {
     await tx.completeInputsByCapacity(signer);
     await tx.completeFeeBy(signer);
     return tx;
-  }, [amount, getRecipient, ickbNative, signer, t, unit]);
+  }, [amount, getRecipient, signer, t, unit]);
 
   // Debounce transaction building to validate the recipient/amount and estimate the fee before sending.
   useEffect(() => {
