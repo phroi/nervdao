@@ -357,7 +357,8 @@ const AppLayout: React.FC = () => {
         {currentPage === "ickb" && ickbState && (
           <IckbStats state={ickbState} className="flex lg:hidden -mt-1 mb-4" />
         )}
-        {/* Keyed by signer: a pending hash belongs to the wallet that sent it. */}
+        {/* Keyed by signer: another wallet starts not busy, while the old wallet's send keeps
+            running to its outcome. */}
         <IckbTransactionProvider key={identityKey(signer)}>
           {renderContent()}
         </IckbTransactionProvider>
