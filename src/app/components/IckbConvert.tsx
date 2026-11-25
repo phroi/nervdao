@@ -17,14 +17,6 @@ import { IckbRateChart } from "./IckbRateChart";
 const PREVIEW_SETTLE_MS = 300;
 const ONE = ccc.fixedPointFrom(1);
 
-function amountOf(text: string): bigint {
-  try {
-    return ccc.fixedPointFrom(text === "" ? "0" : text);
-  } catch {
-    return BigInt(0);
-  }
-}
-
 /** The form behind both direction tabs: one amount, its unit and figures by direction. */
 const IckbConvert: React.FC<{
   state: ickb.State;
@@ -46,8 +38,8 @@ const IckbConvert: React.FC<{
     const handler = setTimeout(() => setSettledText(text), PREVIEW_SETTLE_MS);
     return () => clearTimeout(handler);
   }, [text]);
-  const amount = amountOf(text);
-  const settled = amountOf(settledText);
+  const amount = ccc.fixedPointFrom(text);
+  const settled = ccc.fixedPointFrom(settledText);
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
@@ -86,7 +78,7 @@ const IckbConvert: React.FC<{
   // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
   // (more than you have, or not enough spare CKB for the cells and the fee) reaches the button.
   const clamp = (value: string) =>
-    convertible > BigInt(0) && amountOf(value) > convertible ? ccc.fixedPointToString(convertible) : value;
+    convertible > BigInt(0) && ccc.fixedPointFrom(value) > convertible ? ccc.fixedPointToString(convertible) : value;
   // Adjusted during render, React's way to follow a prop without an effect.
   const [shownDirection, setShownDirection] = useState(direction);
   if (direction !== shownDirection) {
