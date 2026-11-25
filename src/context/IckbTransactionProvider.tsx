@@ -70,26 +70,6 @@ export function IckbTransactionProvider({
   // A mirror of isBusy, read synchronously so a double click cannot start two sends.
   const busy = useRef(false);
 
-  const run = async (action: (signer: ccc.Signer) => Promise<boolean>) => {
-    if (!signer || busy.current) {
-      return false;
-    }
-    busy.current = true;
-    setIsBusy(true);
-    try {
-      return await action(signer);
-    } catch (error) {
-      // A throw is a defect, a node that cannot answer or an answer that fails a check, not
-      // an outcome a user acts on. The SDK throws only before the broadcast.
-      console.error("iCKB transaction failed:", error);
-      showNotification("error", t("ickbTx.unexpectedError"));
-      return false;
-    } finally {
-      busy.current = false;
-      setIsBusy(false);
-    }
-  };
-
   // Runs the SDK's commit loop to its last step, or to the watch limit, one notification
   // per step. True when it committed or is still pending at the limit: sent either way.
   const commit = async (
@@ -156,8 +136,13 @@ export function IckbTransactionProvider({
     return wentThrough;
   };
 
-  const convert = (direction: ickb.ConversionDirection, amount: bigint) =>
-    run(async (signer) => {
+  const convert = async (direction: ickb.ConversionDirection, amount: bigint) => {
+    if (!signer || busy.current) {
+      return false;
+    }
+    busy.current = true;
+    setIsBusy(true);
+    try {
       // A fresh read: the previewed state can be a refetch interval old, its cells spent since.
       const state = await queryClient.fetchQuery(ickbStateOptions(signer));
       if (amount === BigInt(0) && !state.hasCollectable) {
@@ -187,8 +172,19 @@ export function IckbTransactionProvider({
         queryClient.setQueryData(previewKey(signer, shown, direction, amount), built);
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
-      return commit(signer, built);
-    });
+      // Awaited, so busy lasts until the outcome is shown.
+      return await commit(signer, built);
+    } catch (error) {
+      // A throw is a defect, a node that cannot answer or an answer that fails a check, not
+      // an outcome a user acts on. The SDK throws only before the broadcast.
+      console.error("iCKB transaction failed:", error);
+      showNotification("error", t("ickbTx.unexpectedError"));
+      return false;
+    } finally {
+      busy.current = false;
+      setIsBusy(false);
+    }
+  };
 
   return (
     <IckbTransactionContext.Provider value={{ isBusy, convert }}>
