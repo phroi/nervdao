@@ -24,14 +24,14 @@ const amountOf = (amount: bigint) => formatBalance(ccc.fixedPointToString(amount
  * second line starts: justify-between puts a line's only item at its start, so no width rule is
  * needed. Hanging alone at the right edge, its line looked broken.
  */
-export function ConversionTopLine({
+function ConversionTopLine({
   direction,
   status,
   title,
 }: {
   direction: ickb.ConversionDirection;
   status?: string;
-  title?: string;
+  title: string;
 }) {
   const { t } = useTranslation();
   const Icon = directionIcons[direction];

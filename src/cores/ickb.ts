@@ -71,11 +71,7 @@ export function readyIn(at: bigint, language: string): string {
  * day, then days, each rounded down.
  */
 export function ageOf(at: bigint, language: string): string {
-  return ageText(Math.max(0, Date.now() - Number(at)), language);
-}
-
-/** ageOf's words for an elapsed time in ms; pure, for a sample age rendered without a clock. */
-export function ageText(elapsed: number, language: string): string {
+  const elapsed = Math.max(0, Date.now() - Number(at));
   const format = new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { style: "narrow" });
   const minute = 60_000;
   const [size, unit]: [number, Intl.RelativeTimeFormatUnit] =

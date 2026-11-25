@@ -2,8 +2,9 @@ import React from "react";
 import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { ageText, readHistoryPage, identityKey } from "@/cores/ickb";
-import { ConversionTopLine, IckbCompletedCard } from "./IckbConversionCards";
+import { readHistoryPage, identityKey } from "@/cores/ickb";
+import { IckbCompletedCard } from "./IckbConversionCards";
+import SkeletonLoader from "./SkeletonLoader";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
@@ -21,7 +22,7 @@ const PAGE_SIZE = 5;
  */
 const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const signer = ccc.useSigner();
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
     const key = identityKey(signer);
     // Each ongoing conversion can take a place in the read, so it covers them and a page still fills.
@@ -40,39 +41,10 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         placeholderData: (previous, previousQuery) =>
             previousQuery?.queryKey[1] === key ? previous : undefined,
     });
-    // The first read is still loading: a skeleton of the loaded card, its head and five items,
-    // so the empty text below only shows for an account with no completed conversion. Each item
-    // is the card's own lines with sample text hidden, so it wraps where a card does, in each
-    // language and width, and keeps the loaded height. Each bar is a 1em ::after centred on its
-    // text, 14px and 16px as the Dashboard's skeleton bars, about 8px apart: the text's own box,
-    // its full line, stacked the bars into one block. Inert, so that text is neither read out as
-    // five conversions nor matched by find-in-page.
+    // The first read is still loading: the same skeleton the card shows while the state loads,
+    // so the empty text below only shows for an account with no completed conversion.
     if (data === undefined && !isError) {
-        return (
-            <div inert className="bg-gray-900 rounded-lg p-4 animate-pulse">
-                <div className="h-7 w-40 mb-4 bg-gray-700 rounded" />
-                <div className="grid gap-2">
-                    {Array.from({ length: PAGE_SIZE }, (_, i) => (
-                        <div
-                            key={i}
-                            className="bg-gray-800/50 rounded-lg px-3 py-2 [&_span]:relative [&_span]:text-transparent [&_span]:after:absolute [&_span]:after:inset-x-0 [&_span]:after:top-1/2 [&_span]:after:h-[1em] [&_span]:after:-translate-y-1/2 [&_span]:after:rounded [&_span]:after:bg-gray-700"
-                        >
-                            <ConversionTopLine
-                                direction="ckb-to-ickb"
-                                status={t("ickbHistoryOrders.requestedAgo", { age: ageText(11.5 * 3_600_000, i18n.language) })}
-                            />
-                            <div className="mt-0.5 font-play font-bold">
-                                <span>1500.00 CKB</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-                {/* Show more's line: its h-6 and mt-4, the bar centred in it. */}
-                <div className="mt-4 h-6 flex items-center">
-                    <div className="h-4 w-24 bg-gray-700 rounded" />
-                </div>
-            </div>
-        );
+        return <SkeletonLoader showHeader={false} itemCount={3} />;
     }
     const ongoingHashes = new Set(state.positions.map((position) => position.txHash));
     const completed = (data?.entries ?? []).filter((entry) => !ongoingHashes.has(entry.txHash));
