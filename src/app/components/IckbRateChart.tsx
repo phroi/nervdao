@@ -15,7 +15,7 @@ const MAX_SHANNONS = (BigInt(1) << BigInt(64)) - BigInt(1);
  * now: iCKB's worth in CKB rising, or, inverted for CKB to iCKB, what CKB buys falling. The
  * curve is the SDK's modelled issuance curve (`worthCurve`, within 0.04% on mainnet), scaled by the
  * amount as the iCKB DApp's rate chart is (stack interface/src/chart/model.ts at 4988b7e8): at
- * least 1, the title and marks compact, three significant digits (four in zh-CN), so the
+ * least 1, the title and marks compact, three significant digits (four in zh), so the
  * end value tells the magnitude "You'll receive" gives exactly. It is the header's APY shown
  * as a trend.
  */
@@ -33,7 +33,6 @@ export function IckbRateChart({
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
 
-  const locale = i18n.language === "zh" ? "zh-CN" : "en-US";
   // The amount the curve is scaled by: what is typed, at least 1 so an empty field shows 1, and
   // at most a cell's u64 of shannons, as the DApp's clampShannons, so an amount typed past a
   // zero MAX (which does not clamp) cannot print marks wider than their column.
@@ -50,11 +49,11 @@ export function IckbRateChart({
     const py = (y: number) => H - ((y - minY) / (maxY - minY)) * H;
     const line = samples.map((s) => `${px(s.x)},${py(s.y)}`).join(" ");
     // The marks share one number of decimals, so right-aligned they line up digit by digit.
-    // Three significant digits as the DApp; four in zh-CN, which groups by 万 and so prints
+    // Three significant digits as the DApp; four in zh, which groups by 万 and so prints
     // 1,000 to 9,999 without a suffix: three would show 2345 as a plain, silently rounded 2350.
-    const compact = new Intl.NumberFormat(locale, {
+    const compact = new Intl.NumberFormat(i18n.language, {
       notation: "compact",
-      maximumSignificantDigits: locale === "zh-CN" ? 4 : 3,
+      maximumSignificantDigits: i18n.language === "zh" ? 4 : 3,
       maximumFractionDigits: 2,
       roundingPriority: "lessPrecision",
     });
@@ -64,7 +63,7 @@ export function IckbRateChart({
         (r) => compact.formatToParts(r * scale).find(({ type }) => type === "fraction")?.value.length ?? 0,
       ),
     );
-    const tick = new Intl.NumberFormat(locale, {
+    const tick = new Intl.NumberFormat(i18n.language, {
       notation: "compact",
       minimumFractionDigits: places,
       maximumFractionDigits: places,
@@ -74,7 +73,7 @@ export function IckbRateChart({
     const years = [minX, (minX + maxX) / 2, maxX].map((x) => new Date(x).getUTCFullYear());
     const tip = samples[samples.length - 1];
     return { line, area: `0,${H} ${line} ${W},${H}`, marks, years, tipTop: py(tip.y) / H, amountText };
-  }, [chain, isCkb, scale, locale]);
+  }, [chain, isCkb, scale, i18n.language]);
 
   return (
     <figure>

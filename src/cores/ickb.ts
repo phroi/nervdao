@@ -56,14 +56,13 @@ function unitOf(ms: number): [number, Intl.RelativeTimeFormatUnit] {
  * carry the tip's time, as the DApp's query does. The state's refetch re-renders it every minute.
  */
 export function readyIn(at: bigint, language: string): string {
-  const locale = language === "zh" ? "zh-CN" : "en-US";
   const remaining = Number(at) - Date.now();
-  // "auto" only for the localized "now": for counts it names days, and zh-CN reads 2 days as
+  // "auto" only for the localized "now": for counts it names days, and zh reads 2 days as
   // 后天, the day after tomorrow, which the rounding up can make a day late.
   if (remaining <= 0) {
-    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "second");
+    return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(0, "second");
   }
-  const format = new Intl.RelativeTimeFormat(locale);
+  const format = new Intl.RelativeTimeFormat(language);
   const [size, unit] = unitOf(remaining);
   return format.format(Math.ceil(remaining / size), unit);
 }
@@ -74,7 +73,7 @@ export function readyIn(at: bigint, language: string): string {
  */
 export function ageOf(at: bigint, language: string): string {
   const elapsed = Math.max(0, Date.now() - Number(at));
-  const format = new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { style: "narrow" });
+  const format = new Intl.RelativeTimeFormat(language, { style: "narrow" });
   const [size, unit] = unitOf(elapsed);
   return format.format(-Math.floor(elapsed / size), unit);
 }

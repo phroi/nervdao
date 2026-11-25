@@ -50,9 +50,9 @@ function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?:
  * amount and what it counts); and APY, a protocol rate like TVL. One label and value pattern
  * for both.
  */
-function IckbStats({ state, lang, className }: { state: ickb.State; lang: SupportedLanguage; className: string }) {
-  const { t } = useTranslation();
-  const tvl = new Intl.NumberFormat(lang === "zh" ? "zh-CN" : "en-US", {
+function IckbStats({ state, className }: { state: ickb.State; className: string }) {
+  const { t, i18n } = useTranslation();
+  const tvl = new Intl.NumberFormat(i18n.language, {
     notation: "compact",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -187,7 +187,7 @@ const AppLayout: React.FC = () => {
           </a>
           </span>
           {ickbState && (
-            <IckbStats state={ickbState} lang={currentLang} className="hidden lg:flex border-l border-white/20 pl-4" />
+            <IckbStats state={ickbState} className="hidden lg:flex border-l border-white/20 pl-4" />
           )}
         </span>;
       default:
@@ -355,7 +355,7 @@ const AppLayout: React.FC = () => {
         {/* Below lg the title row has no room for both figures beside the wallet and language
             buttons. */}
         {currentPage === "ickb" && ickbState && (
-          <IckbStats state={ickbState} lang={currentLang} className="flex lg:hidden -mt-1 mb-4" />
+          <IckbStats state={ickbState} className="flex lg:hidden -mt-1 mb-4" />
         )}
         {/* Keyed by signer: a pending hash belongs to the wallet that sent it. */}
         <IckbTransactionProvider key={identityKey(signer)}>
