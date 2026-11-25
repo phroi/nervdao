@@ -7,7 +7,7 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, formatTime, previewKey as previewKeyOf, readyIn } from "@/cores/ickb";
+import { conversionFailureMessage, directionIcons, formatTime, previewKey as previewKeyOf, readyIn } from "@/cores/ickb";
 import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -17,11 +17,14 @@ import { IckbRateChart } from "./IckbRateChart";
 const PREVIEW_SETTLE_MS = 300;
 const ONE = ccc.fixedPointFrom(1);
 
-/** The form behind both direction tabs: one amount, its unit and figures by direction. */
-const IckbConvert: React.FC<{
-  state: ickb.State;
-  direction: ickb.ConversionDirection;
-}> = ({ state, direction }) => {
+const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
+
+/**
+ * The direction tabs and the form behind them, one for both directions as the iCKB DApp's:
+ * switching keeps the typed amount and changes only its unit.
+ */
+const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
+  const [direction, setDirection] = useState<ickb.ConversionDirection>("ckb-to-ickb");
   const isCkb = direction === "ckb-to-ickb";
   const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
   const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
@@ -77,14 +80,12 @@ const IckbConvert: React.FC<{
   // An amount past MAX clamps to it, typed or kept across a switch of direction. Not when MAX
   // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
   // (more than you have, or not enough spare CKB for the cells and the fee) reaches the button.
-  const clamp = (value: string) =>
-    convertible > BigInt(0) && ccc.fixedPointFrom(value) > convertible ? ccc.fixedPointToString(convertible) : value;
-  // Adjusted during render, React's way to follow a prop without an effect.
-  const [shownDirection, setShownDirection] = useState(direction);
-  if (direction !== shownDirection) {
-    setShownDirection(direction);
-    setText(clamp(text));
-  }
+  const clamp = (value: string, max = convertible) =>
+    max > BigInt(0) && ccc.fixedPointFrom(value) > max ? ccc.fixedPointToString(max) : value;
+  const select = (tab: ickb.ConversionDirection) => {
+    setDirection(tab);
+    setText(clamp(text, tab === "ckb-to-ickb" ? state.ckbConvertible : state.ickbConvertible));
+  };
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setText(clamp(sanitizeNumericInput(e.target.value)));
@@ -123,6 +124,33 @@ const IckbConvert: React.FC<{
 
   return (
     <>
+      {/* A segmented control: the selected tab is a raised primary button (NervDAO's
+          btn-gradient, with the cyan glow its header buttons show on hover) on a
+          darker inset track; the other tab answers hover as those header buttons do. */}
+      <div role="tablist" className="flex gap-1 p-1 mb-6 font-play bg-gray-900 border border-white/10 rounded-lg">
+        {directions.map((tab) => {
+          const Icon = directionIcons[tab];
+          const isSelected = tab === direction;
+          return (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              // Frozen while a conversion is in flight, as the iCKB DApp's switch:
+              // the amount and figures on screen stay the ones being sent.
+              disabled={isBusy}
+              className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
+                ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
+                : "text-gray-400 enabled:hover:text-white enabled:hover:bg-white/10 disabled:opacity-50"}`}
+              onClick={() => select(tab)}
+            >
+              <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+              {t(`ickbDirection.${tab}`)}
+            </button>
+          );
+        })}
+      </div>
       <div className="relative flex items-center mb-2">
         <input
           className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-24 sm:pr-28 placeholder:text-gray-300"

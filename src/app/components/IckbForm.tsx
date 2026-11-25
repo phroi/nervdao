@@ -1,20 +1,14 @@
-import React, { useState } from "react";
+import React from "react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
 import IckbActiveOrders from "./IckbActiveOrders";
 import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
-import { directionIcons } from "@/cores/ickb";
 import { IckbStep } from "./IckbStep";
-import { useIckbTransaction } from "@/context/IckbTransactionProvider";
 import IckbOrderInfo from "./IckbOrderInfo";
 
-const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
-
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
-    const [selected, setSelected] = useState<ickb.ConversionDirection>("ckb-to-ickb");
     const { t } = useTranslation();
-    const { isBusy } = useIckbTransaction();
     // What any request does, for the heading's info: the Via row's words with
     // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
@@ -40,36 +34,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {/* Phase 1, beside phase 2's card. From lg the -mt-2 puts this heading level with
                         that one, whose card has the smaller p-4 inset. */}
                     <IckbStep n={1} info={info} className="mb-4 lg:-mt-2" />
-                    {/* A segmented control: the selected tab is a raised primary button (NervDAO's
-                        btn-gradient, with the cyan glow its header buttons show on hover) on a
-                        darker inset track; the other tab answers hover as those header buttons do. */}
-                    <div role="tablist" className="flex gap-1 p-1 mb-6 font-play bg-gray-900 border border-white/10 rounded-lg">
-                        {directions.map((direction) => {
-                            const Icon = directionIcons[direction];
-                            const isSelected = selected === direction;
-                            return (
-                                <button
-                                    key={direction}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={isSelected}
-                                    // Frozen while a conversion is in flight, as the iCKB DApp's switch:
-                                    // the amount and figures on screen stay the ones being sent.
-                                    disabled={isBusy}
-                                    className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
-                                        ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
-                                        : "text-gray-400 enabled:hover:text-white enabled:hover:bg-white/10 disabled:opacity-50"}`}
-                                    onClick={() => setSelected(direction)}
-                                >
-                                    <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                                    {t(`ickbDirection.${direction}`)}
-                                </button>
-                            );
-                        })}
-                    </div>
-                    {/* One form for both directions, as the iCKB DApp: switching keeps the typed
-                        amount and changes only its unit. */}
-                    <IckbConvert state={state} direction={selected} />
+                    <IckbConvert state={state} />
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
