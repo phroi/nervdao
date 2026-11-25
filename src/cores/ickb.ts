@@ -5,14 +5,6 @@ import type { TFunction } from "i18next";
 import { Box, createLucideIcon, type LucideIcon } from "lucide-react";
 
 /**
- * A client cache sized for the SDK's reads: a pool and an order book span more blocks and
- * transactions than CCC's default cache holds.
- */
-export function newClientCache(): ccc.ClientCacheMemory {
-  return new ccc.ClientCacheMemory(...ickb.CACHE_SIZES);
-}
-
-/**
  * Each direction drawn as what it yields: iCKB as NervDAO's droplet, CKB as an outlined cube (a
  * hexagon split into three faces), the same stroke and size. The droplet carries a shine arc at
  * the cube's stroke, so it has inner detail as the cube has its edges. The tabs, Collect's cards
