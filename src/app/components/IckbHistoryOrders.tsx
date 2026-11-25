@@ -16,7 +16,7 @@ const PAGE_SIZE = 5;
 /**
  * "3 Completed": the account's conversions that are done, newest first. The history lists the
  * ongoing ones too, under the same txHash as their Collect card, so they are skipped at render
- * against `state`, the same object Collect draws from (sdk/docs/history.md): a filter applied
+ * against `state`, the same object Collect draws from, as the SDK's history docs advise: a filter applied
  * to the fetched page would show a conversion sent in between as completed until both reads
  * refresh.
  */
