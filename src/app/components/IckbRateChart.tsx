@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 const W = 400;
 const H = 120;
 
-const ONE = ccc.fixedPointFrom(1);
 const MAX_SHANNONS = (BigInt(1) << BigInt(64)) - BigInt(1);
 
 /**
@@ -36,7 +35,7 @@ export function IckbRateChart({
   // The amount the curve is scaled by: what is typed, at least 1 so an empty field shows 1, and
   // at most a cell's u64 of shannons, as the DApp's clampShannons, so an amount typed past a
   // zero MAX (which does not clamp) cannot print marks wider than their column.
-  const scale = Number(ccc.fixedPointToString(ccc.numMin(ccc.numMax(amount, ONE), MAX_SHANNONS)));
+  const scale = Number(ccc.fixedPointToString(ccc.numMin(ccc.numMax(amount, ccc.One), MAX_SHANNONS)));
 
   const view = useMemo(() => {
     const samples = ickb

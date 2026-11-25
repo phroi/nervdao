@@ -145,7 +145,7 @@ export function IckbTransactionProvider({
     try {
       // A fresh read: the previewed state can be a refetch interval old, its cells spent since.
       const state = await queryClient.fetchQuery(ickbStateOptions(signer));
-      if (amount === BigInt(0) && !state.hasCollectable) {
+      if (amount === ccc.Zero && !state.hasCollectable) {
         // The SDK throws on a collection with nothing to collect; the fresh read may have found none.
         showNotification("info", t("ickbTx.nothingToCollect"));
         return false;
@@ -163,7 +163,7 @@ export function IckbTransactionProvider({
         );
         return false;
       }
-      if (amount > BigInt(0)) {
+      if (amount > ccc.Zero) {
         // Show the build the wallet signs, not the older preview: between the two reads its
         // kind can flip, and with it Ready by days and the fee. The form keys its preview by
         // the state object the cache holds, then renders it; React Query delivers cache

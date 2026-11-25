@@ -15,7 +15,6 @@ import { IckbRateChart } from "./IckbRateChart";
 
 // The preview completes a real transaction, so it follows the amount only once typing settles.
 const PREVIEW_SETTLE_MS = 300;
-const ONE = ccc.fixedPointFrom(1);
 
 const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 
@@ -44,14 +43,14 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
   const amount = ccc.fixedPointFrom(text);
   const settled = ccc.fixedPointFrom(settledText);
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
-  const rate = ickb.quoteConversion(state.exchangeRatio, direction, ONE);
+  const rate = ickb.quoteConversion(state.exchangeRatio, direction, ccc.One);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
 
   const previewKey = previewKeyOf(signer, state, direction, settled);
   const preview = useQuery({
     queryKey: previewKey,
     queryFn:
-      signer && settled > BigInt(0)
+      signer && settled > ccc.Zero
         ? () =>
             ickb.buildConversionTransaction(signer, state, direction, settled)
         : skipToken,
@@ -69,7 +68,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
         : undefined,
   });
   // A build for an amount still being typed describes another conversion.
-  const isCurrent = amount > BigInt(0) && settled === amount;
+  const isCurrent = amount > ccc.Zero && settled === amount;
   const built = isCurrent ? preview.data : undefined;
   const previewFailed = isCurrent && preview.isError;
   // A build held only by another send's inputs keeps the button: a click runs the request, whose
@@ -81,7 +80,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
   // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
   // (more than you have, or not enough spare CKB for the cells and the fee) reaches the button.
   const clamp = (value: string, max = convertible) =>
-    max > BigInt(0) && ccc.fixedPointFrom(value) > max ? ccc.fixedPointToString(max) : value;
+    max > ccc.Zero && ccc.fixedPointFrom(value) > max ? ccc.fixedPointToString(max) : value;
   const select = (tab: ickb.ConversionDirection) => {
     setDirection(tab);
     setText(clamp(text, tab === "ckb-to-ickb" ? state.ckbConvertible : state.ickbConvertible));
@@ -106,7 +105,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
       );
     }
     // Tested on the amount the button is disabled by, so "0", "0." or a MAX of nothing say it too.
-    if (amount === BigInt(0)) {
+    if (amount === ccc.Zero) {
       return t("ickbRequest.enterAmount");
     }
     // A build that cannot go ahead says why on the button it disables, so no line is reserved:
@@ -171,7 +170,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
           <span className="text-sm sm:text-base text-gray-300">{inUnit}</span>
           {/* Gray and inert while a conversion is in flight, when it does nothing; gone when MAX
               is zero, as the iCKB DApp's, since it would only fill "0". */}
-          {convertible > BigInt(0) && (
+          {convertible > ccc.Zero && (
             <span
               className={isBusy ? "text-gray-300" : "text-teal-400 cursor-pointer"}
               onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
@@ -210,7 +209,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
         <div className="flex justify-between">
           <span>{t("ickbRequest.receive")}</span>
           <Amount
-            value={`≈${formatBalance(ccc.fixedPointToString(quote.ok ? quote.convertedAmount : BigInt(0)))}`}
+            value={`≈${formatBalance(ccc.fixedPointToString(quote.ok ? quote.convertedAmount : ccc.Zero))}`}
             unit={outUnit}
           />
         </div>
@@ -250,7 +249,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
               </span>
               <span className="hidden sm:block" />
               {/* Not part of the fee: CKB the order's cell holds, back when collected. */}
-              {built?.ok && built.orderOccupiedCapacity > BigInt(0) && (
+              {built?.ok && built.orderOccupiedCapacity > ccc.Zero && (
                 <>
                   <span>{t("ickbTxInfo.cellSpace")}</span>
                   <span className="text-right">
@@ -294,7 +293,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Converting zero would only collect; the Collect button owns that.
-        disabled={isBusy || amount === BigInt(0) || (built?.ok === false && !waitsOnPending) || previewFailed}
+        disabled={isBusy || amount === ccc.Zero || (built?.ok === false && !waitsOnPending) || previewFailed}
       >
         {buttonText}
       </button>

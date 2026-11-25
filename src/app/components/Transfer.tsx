@@ -55,7 +55,7 @@ const Transfer: React.FC = () => {
     const recipient = await getRecipient();
     const value = ccc.fixedPointFrom(amount);
     // "0." or "0.0" pass the text guards; a zero iCKB send would still move a cell's CKB.
-    if (value === BigInt(0)) {
+    if (value === ccc.Zero) {
       throw new Error(t("transferForm.amountRequired"));
     }
     if (unit === "iCKB") {
@@ -68,7 +68,7 @@ const Transfer: React.FC = () => {
       await tx.completeInputsByUdt(signer, ickb.UDT);
       // The iCKB the inputs hold beyond the amount goes back to the sender; none after MAX.
       const change = (await tx.getInputsUdtBalance(signer.client, ickb.UDT)) - tx.getOutputsUdtBalance(ickb.UDT);
-      if (change > BigInt(0)) {
+      if (change > ccc.Zero) {
         const { script: lock } = await signer.getRecommendedAddressObj();
         tx.addOutput({ lock, type: ickb.UDT }, ccc.numLeToBytes(change, 16));
       }
