@@ -34,7 +34,7 @@ export const directionIcons: Record<ickb.ConversionDirection, LucideIcon> = {
  * A conversion's date and time to the minute, in the browser's locale. Ready is an estimate and
  * the other times only date a conversion, so seconds would claim precision or add noise.
  */
-export function formatTime(ms: bigint | number): string {
+export function formatTime(ms: bigint): string {
   return new Date(Number(ms)).toLocaleString(undefined, {
     year: "numeric",
     month: "numeric",
@@ -44,11 +44,16 @@ export function formatTime(ms: bigint | number): string {
   });
 }
 
+/** The unit a span of time is told in: minutes up to 90, hours up to a day, then days. */
+function unitOf(ms: number): [number, Intl.RelativeTimeFormatUnit] {
+  const minute = 60_000;
+  return ms <= 90 * minute ? [minute, "minute"] : ms <= 24 * 60 * minute ? [60 * minute, "hour"] : [24 * 60 * minute, "day"];
+}
+
 /**
  * How long until a conversion's Ready time, for "Ready: now" or "Ready: in 3 days", as the iCKB
- * DApp's timeUntilMaturity: minutes up to 90, hours up to a day, then days, each rounded up.
- * Measured from the clock: the SDK's public state does not carry the tip's time, as the DApp's
- * query does. The state's refetch re-renders it every minute.
+ * DApp's timeUntilMaturity, rounded up. Measured from the clock: the SDK's public state does not
+ * carry the tip's time, as the DApp's query does. The state's refetch re-renders it every minute.
  */
 export function readyIn(at: bigint, language: string): string {
   const locale = language === "zh" ? "zh-CN" : "en-US";
@@ -59,23 +64,18 @@ export function readyIn(at: bigint, language: string): string {
     return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "second");
   }
   const format = new Intl.RelativeTimeFormat(locale);
-  const minute = 60_000;
-  const [size, unit]: [number, Intl.RelativeTimeFormatUnit] =
-    remaining <= 90 * minute ? [minute, "minute"] : remaining <= 24 * 60 * minute ? [60 * minute, "hour"] : [24 * 60 * minute, "day"];
+  const [size, unit] = unitOf(remaining);
   return format.format(Math.ceil(remaining / size), unit);
 }
 
 /**
- * How long ago a conversion was requested, as T3 Code dates its settled threads: "2d ago", zh
- * "2天前", in the narrow style so a list's right edge stays short. Minutes up to 90, hours up to a
- * day, then days, each rounded down.
+ * How long ago a conversion was requested: "2d ago", zh "2天前", in the narrow style so a list's
+ * right edge stays short; rounded down.
  */
 export function ageOf(at: bigint, language: string): string {
   const elapsed = Math.max(0, Date.now() - Number(at));
   const format = new Intl.RelativeTimeFormat(language === "zh" ? "zh-CN" : "en-US", { style: "narrow" });
-  const minute = 60_000;
-  const [size, unit]: [number, Intl.RelativeTimeFormatUnit] =
-    elapsed <= 90 * minute ? [minute, "minute"] : elapsed <= 24 * 60 * minute ? [60 * minute, "hour"] : [24 * 60 * minute, "day"];
+  const [size, unit] = unitOf(elapsed);
   return format.format(-Math.floor(elapsed / size), unit);
 }
 
