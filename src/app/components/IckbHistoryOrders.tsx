@@ -56,46 +56,44 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const isGrowing = isPlaceholderData && data !== undefined && data.limit < limit;
 
     return (
-        <>
-            <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-                {/* Its info says what the name leaves open: done means fully collected, the line
-                    between this list and Collect's, and a card opens its transaction. */}
-                <IckbStep
-                    n={3}
-                    info={IckbOrderInfo({
-                        whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"),
-                        desc: t("ickbHistoryOrders.info"),
-                    })}
-                    className="mb-4"
-                />
-                {entries.length > 0 ? <>
-                    {/* Spaced as Collect's cards, whose quieter form these are. */}
-                    <div className="grid gap-2">
-                        {entries.map((entry) => <IckbCompletedCard key={entry.txHash} entry={entry} />)}
-                    </div>
-                    {hasMore ? (
-                        // While the longer page loads (the shorter one still shown as placeholder;
-                        // the 60 s refetch of the same page is not a placeholder), the link shows
-                        // the "Confirming..." buttons' spinner and takes no second click. Its fixed
-                        // height and self-start keep the card's layout still as the spinner appears.
-                        <button
-                            className="self-start h-6 mt-4 text-cyan-400 enabled:hover:underline"
-                            onClick={() => setLimit(limit + PAGE_SIZE)}
-                            disabled={isGrowing}
-                            aria-busy={isGrowing}
-                        >
-                            {isGrowing ? (
-                                <ButtonLoadingContent>{t("ickbHistoryOrders.viewAllHistory")}</ButtonLoadingContent>
-                            ) : (
-                                t("ickbHistoryOrders.viewAllHistory")
-                            )}
-                        </button>
-                    ) : undefined}</>
-                    : <div className={`flex flex-grow items-center justify-center bg-gray-800 rounded-lg p-4`}>
-                        <p className="text-gray-400">{t(isError ? "ickbForm.stateError" : "ickbHistoryOrders.none")}</p>
-                    </div>}
-            </div>
-        </>
+        <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
+            {/* Its info says what the name leaves open: done means fully collected, the line
+                between this list and Collect's, and a card opens its transaction. */}
+            <IckbStep
+                n={3}
+                info={IckbOrderInfo({
+                    whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"),
+                    desc: t("ickbHistoryOrders.info"),
+                })}
+                className="mb-4"
+            />
+            {entries.length > 0 ? <>
+                {/* Spaced as Collect's cards, whose quieter form these are. */}
+                <div className="grid gap-2">
+                    {entries.map((entry) => <IckbCompletedCard key={entry.txHash} entry={entry} />)}
+                </div>
+                {hasMore ? (
+                    // While the longer page loads (the shorter one still shown as placeholder;
+                    // the 60 s refetch of the same page is not a placeholder), the link shows
+                    // the "Confirming..." buttons' spinner and takes no second click. Its fixed
+                    // height and self-start keep the card's layout still as the spinner appears.
+                    <button
+                        className="self-start h-6 mt-4 text-cyan-400 enabled:hover:underline"
+                        onClick={() => setLimit(limit + PAGE_SIZE)}
+                        disabled={isGrowing}
+                        aria-busy={isGrowing}
+                    >
+                        {isGrowing ? (
+                            <ButtonLoadingContent>{t("ickbHistoryOrders.viewAllHistory")}</ButtonLoadingContent>
+                        ) : (
+                            t("ickbHistoryOrders.viewAllHistory")
+                        )}
+                    </button>
+                ) : undefined}</>
+                : <div className="flex flex-grow items-center justify-center bg-gray-800 rounded-lg p-4">
+                    <p className="text-gray-400">{t(isError ? "ickbForm.stateError" : "ickbHistoryOrders.none")}</p>
+                </div>}
+        </div>
     )
 }
 export default IckbHistoryOrders;
