@@ -1,12 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useRef, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { conversionFailureMessage, ickbStateOptions, previewKey } from "@/cores/ickb";
+import { identityKey } from "@/cores/ickb";
 import { formatError } from "@/utils/errorUtils";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 
@@ -14,19 +14,20 @@ import { useGetExplorerLink } from "@/hooks/Explorer";
 // SDK keeps no timeout of its own: breaking its loop is the cancel.
 const WATCH_LIMIT_MS = 10 * 60 * 1000;
 
+type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
+
 interface IckbTransaction {
   /** From the click to the last step: no other conversion may start. */
   isBusy: boolean;
+  /** Counts the sends that ended with something sent, so no preview is held across one. */
+  sends: number;
   /**
-   * Builds from a fresh state read, then signs, sends and watches one conversion; zero collects.
+   * Signs, sends and watches the build on screen, so the wallet signs what the page shows.
    * True once it went through: committed, or sent and still pending at the watch limit. A
-   * declined signature, an expiry, a rejection or a build that cannot go ahead is false, so the
-   * form keeps its amount for another try.
+   * declined signature, an expiry or a rejection is false, so the form keeps its amount for
+   * another try.
    */
-  convert: (
-    direction: ickb.ConversionDirection,
-    amount: bigint,
-  ) => Promise<boolean>;
+  convert: (built: Built) => Promise<boolean>;
 }
 
 const IckbTransactionContext = createContext<IckbTransaction | undefined>(
@@ -67,14 +68,13 @@ export function IckbTransactionProvider({
     />
   );
   const [isBusy, setIsBusy] = useState(false);
-  // A mirror of isBusy, read synchronously so a double click cannot start two sends.
-  const busy = useRef(false);
+  const [sends, setSends] = useState(0);
 
   // Runs the SDK's commit loop to its last step, or to the watch limit, one notification
   // per step. True when it committed or is still pending at the limit: sent either way.
   const commit = async (
     signer: ccc.Signer,
-    built: Extract<ickb.ConversionTransactionResult, { ok: true }>,
+    built: Built,
   ) => {
     let progressId: string | undefined;
     let shown: string | undefined;
@@ -87,9 +87,11 @@ export function IckbTransactionProvider({
     };
     let sentAt: number | undefined;
     let wentThrough = false;
+    let signed = false;
     try {
       for await (const step of ickb.commitTransaction(signer, built)) {
         const hash = step.txHash;
+        signed = step.ok || step.reason !== "not-signed";
         if (step.ok && step.status === "committed") {
           wentThrough = true;
           showNotification("success", withTx("ickbTx.confirmed", hash));
@@ -129,49 +131,23 @@ export function IckbTransactionProvider({
     } finally {
       if (progressId) removeNotification(progressId);
     }
-    // Not awaited: the busy state ends with the outcome the user was shown, not seconds later
-    // when the full state read returns. The next send reads fresh state before it builds.
-    // History follows the new state on its own: its query is keyed by the state read.
-    void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+    // Signed, its build is spent or dead: busy lasts until the fresh state is in, so no button
+    // offers that build again, and no preview is held across the send. A declined signature
+    // changed nothing: its build stays on screen to sign again. History follows the new state
+    // on its own: its query is keyed by the state read.
+    if (signed) {
+      await queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+      setSends((n) => n + 1);
+    }
     return wentThrough;
   };
 
-  const convert = async (direction: ickb.ConversionDirection, amount: bigint) => {
-    if (!signer || busy.current) {
+  const convert = async (built: Built) => {
+    if (!signer || isBusy) {
       return false;
     }
-    busy.current = true;
     setIsBusy(true);
     try {
-      // A fresh read: the previewed state can be a refetch interval old, its cells spent since.
-      const state = await queryClient.fetchQuery(ickbStateOptions(signer));
-      if (amount === ccc.Zero && !state.hasCollectable) {
-        // The SDK throws on a collection with nothing to collect; the fresh read may have found none.
-        showNotification("info", t("ickbTx.nothingToCollect"));
-        return false;
-      }
-      const built = await ickb.buildConversionTransaction(
-        signer,
-        state,
-        direction,
-        amount,
-      );
-      if (!built.ok) {
-        showNotification(
-          "error",
-          conversionFailureMessage(t, built, direction),
-        );
-        return false;
-      }
-      if (amount > ccc.Zero) {
-        // Show the build the wallet signs, not the older preview: between the two reads its
-        // kind can flip, and with it Ready by days and the fee. The form keys its preview by
-        // the state object the cache holds, then renders it; React Query delivers cache
-        // updates on a timeout, so yielding one task lets that render land first.
-        const shown = queryClient.getQueryData(ickbStateOptions(signer).queryKey) ?? state;
-        queryClient.setQueryData(previewKey(signer, shown, direction, amount), built);
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
       // Awaited, so busy lasts until the outcome is shown.
       return await commit(signer, built);
     } catch (error) {
@@ -181,13 +157,12 @@ export function IckbTransactionProvider({
       showNotification("error", t("ickbTx.unexpectedError"));
       return false;
     } finally {
-      busy.current = false;
       setIsBusy(false);
     }
   };
 
   return (
-    <IckbTransactionContext.Provider value={{ isBusy, convert }}>
+    <IckbTransactionContext.Provider value={{ isBusy, sends, convert }}>
       {children}
     </IckbTransactionContext.Provider>
   );
@@ -201,4 +176,32 @@ export function useIckbTransaction(): IckbTransaction {
     );
   }
   return context;
+}
+
+/**
+ * The build a Request or Collect button signs, with the state it came from. While the state
+ * refreshes, the previous pair stays on screen and signable until the new build settles, so a
+ * refresh never dims the button; it is held only for the same signer, direction, amount and
+ * send count, never across one of the app's own sends. Frozen while a send is in flight.
+ */
+export function useConversionPreview(
+  state: ickb.State,
+  direction: ickb.ConversionDirection,
+  amount: bigint,
+) {
+  const signer = ccc.useSigner();
+  const { isBusy, sends } = useIckbTransaction();
+  const key = ["ickbPreview", identityKey(signer), identityKey(state), direction, String(amount), sends];
+  return useQuery({
+    queryKey: key,
+    // Zero collects, and the SDK throws on a collection with nothing to collect.
+    queryFn:
+      signer && (amount > ccc.Zero || state.hasCollectable)
+        ? async () => ({ state, built: await ickb.buildConversionTransaction(signer, state, direction, amount) })
+        : skipToken,
+    enabled: !isBusy,
+    retry: false,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey.every((part, i) => i === 2 || part === key[i]) ? previous : undefined,
+  });
 }

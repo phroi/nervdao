@@ -1,7 +1,10 @@
 import React from "react";
+import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { IckbOngoingCard } from "./IckbConversionCards";
-import { useIckbTransaction } from "@/context/IckbTransactionProvider";
+import { useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
+import { conversionFailureMessage } from "@/cores/ickb";
+import { Amount } from "./Amount";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
@@ -12,7 +15,28 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { isBusy, convert } = useIckbTransaction();
     // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
-    const collect = () => convert("ckb-to-ickb", BigInt(0));
+    // Built ahead like Request's, so the button signs what its rows show.
+    const preview = useConversionPreview(state, "ckb-to-ickb", ccc.Zero);
+    const shown = state.hasCollectable ? preview.data : undefined;
+    const built = shown?.built;
+    const collect = () => built?.ok && convert(built);
+    const buttonText = isBusy ? (
+        // Busy as the Request button reads, so an action started here says so here too,
+        // where a phone's screen is.
+        <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
+    ) : !state.hasCollectable ? (
+        t("ickbActiveOrders.nothingToCollect")
+    ) : built?.ok === false && built.reason === "inputs-pending" ? (
+        <ButtonLoadingContent>{t("ickbTxInfo.inputsPending")}</ButtonLoadingContent>
+    ) : built?.ok === false ? (
+        conversionFailureMessage(t, built, "ckb-to-ickb")
+    ) : preview.isError ? (
+        t("ickbTxInfo.previewUnavailable")
+    ) : !built ? (
+        <ButtonLoadingContent>{t("ickbTxInfo.previewLoading")}</ButtonLoadingContent>
+    ) : (
+        t("ickbActiveOrders.extract")
+    );
     // What the cards list, for the heading's info: each badge state under its
     // badge's own label, so the two never read differently.
     const info = IckbOrderInfo({
@@ -43,20 +67,30 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     there, disabled and saying why while nothing is collectable, as Request's "Enter
                     an amount": appearing only when something was, it made the card jump. Also with
                     no conversions at all, so the first one does not move it either. */}
+                {/* What the signed collection returns beyond the cards' amounts and what it costs,
+                    as NervDAO shows every transaction's fee before signing. */}
+                <div className="mt-4 space-y-1">
+                    <div className="flex justify-between">
+                        <span className="text-gray-400">{t("ickbTxInfo.cellSpaceBack")}</span>
+                        <Amount
+                            value={shown ? ccc.fixedPointToString(shown.state.cellSpaceCollectable) : "..."}
+                            unit={shown ? "CKB" : ""}
+                        />
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-gray-400">{t("ickbTxInfo.fee")}</span>
+                        <Amount
+                            value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : "..."}
+                            unit={built?.ok ? "CKB" : ""}
+                        />
+                    </div>
+                </div>
                 <button
                     className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
                     onClick={collect}
-                    disabled={isBusy || !state.hasCollectable}
+                    disabled={isBusy || !built?.ok}
                 >
-                    {/* Busy as the Request button reads, so an action started here
-                        says so here too, where a phone's screen is. */}
-                    {isBusy ? (
-                        <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
-                    ) : state.hasCollectable ? (
-                        t("ickbActiveOrders.extract")
-                    ) : (
-                        t("ickbActiveOrders.nothingToCollect")
-                    )}
+                    {buttonText}
                 </button>
             </div>
     )

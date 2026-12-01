@@ -225,7 +225,9 @@ const zh = {
     insufficientCkb: "超出您持有的 CKB",
     insufficientIckb: "超出您持有的 iCKB",
     insufficientCapacity: "剩余 CKB 不足以支付单元空间和网络手续费",
-    inputsPending: "另一笔交易正在确认中，请稍后重试",
+    inputsPending: "您的待处理交易正在确认中",
+    previewLoading: "正在生成预览……",
+    cellSpaceBack: "单元空间，现在退回",
   },
   ickbTx: {
     retrying: "正在重试 <tx>{{hash}}</tx>：{{error}}",
@@ -235,7 +237,6 @@ const zh = {
     expired: "签名期间兑换已过截止时间，交易未发送。请查看刷新后的预览并重新签名。",
     rejected: "交易 <tx>{{hash}}</tx> 被拒绝：{{detail}}",
     noDetail: "节点未给出原因",
-    nothingToCollect: "没有可领取的资产",
     unexpectedError: "出现错误，请稍后重试。",
     stillPending: "交易 <tx>{{hash}}</tx> 仍在等待，请在浏览器中查看。",
   },

@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { skipToken, useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, directionIcons, formatTime, previewKey as previewKeyOf, readyIn } from "@/cores/ickb";
-import { useIckbTransaction } from "@/context/IckbTransactionProvider";
+import { conversionFailureMessage, directionIcons, formatTime, readyIn } from "@/cores/ickb";
+import { useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
 import { IckbRateChart } from "./IckbRateChart";
@@ -22,17 +21,9 @@ const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
  * The direction tabs and the form behind them, one for both directions as the iCKB DApp's:
  * switching keeps the typed amount and changes only its unit.
  */
-const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
+const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const [direction, setDirection] = useState<ickb.ConversionDirection>("ckb-to-ickb");
-  const isCkb = direction === "ckb-to-ickb";
-  const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
-  const convertible = isCkb ? state.ckbConvertible : state.ickbConvertible;
-  const [native, collectable] = isCkb
-    ? [state.ckbNative, state.ckbCollectable]
-    : [state.ickbNative, state.ickbCollectable];
-
   const { t, i18n } = useTranslation();
-  const signer = ccc.useSigner();
   const { isBusy, convert } = useIckbTransaction();
   const [text, setText] = useState("");
   const [settledText, setSettledText] = useState("");
@@ -42,39 +33,26 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
   }, [text]);
   const amount = ccc.fixedPointFrom(text);
   const settled = ccc.fixedPointFrom(settledText);
+  const preview = useConversionPreview(live, direction, settled);
+  // A build for an amount still being typed describes another conversion.
+  const isCurrent = amount > ccc.Zero && settled === amount;
+  const shown = isCurrent ? preview.data : undefined;
+  // Every figure on the card comes from the state its build came from, so they all describe
+  // what Request signs; without a build, from the newest state.
+  const state = shown?.state ?? live;
+  const built = shown?.built;
+  const previewFailed = isCurrent && preview.isError;
+
+  const isCkb = direction === "ckb-to-ickb";
+  const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
+  const [native, collectable] = isCkb
+    ? [state.ckbNative, state.ckbCollectable]
+    : [state.ickbNative, state.ickbCollectable];
+  // MAX and its clamp follow the newest state: a new amount gets a new build anyway.
+  const convertible = isCkb ? live.ckbConvertible : live.ickbConvertible;
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ccc.One);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
-
-  const previewKey = previewKeyOf(signer, state, direction, settled);
-  const preview = useQuery({
-    queryKey: previewKey,
-    queryFn:
-      signer && settled > ccc.Zero
-        ? () =>
-            ickb.buildConversionTransaction(signer, state, direction, settled)
-        : skipToken,
-    // A send builds again from a fresh read and puts that build here under the fresh read's
-    // key, so during the wallet prompt the preview shows what is signed.
-    enabled: !isBusy,
-    retry: false,
-    // Each state refetch is a new key: keep the last build on screen while it rebuilds,
-    // but only for the same signer, direction and amount.
-    placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey.every(
-        (part, i) => i === 2 || part === previewKey[i],
-      )
-        ? previous
-        : undefined,
-  });
-  // A build for an amount still being typed describes another conversion.
-  const isCurrent = amount > ccc.Zero && settled === amount;
-  const built = isCurrent ? preview.data : undefined;
-  const previewFailed = isCurrent && preview.isError;
-  // A build held only by another send's inputs keeps the button: a click runs the request, whose
-  // fresh read either goes ahead, that send confirmed, or ends in this same reason as a
-  // notification, sending nothing. Nothing polls; the minute's refresh stays the fallback.
-  const waitsOnPending = built?.ok === false && built.reason === "inputs-pending";
 
   // An amount past MAX clamps to it, typed or kept across a switch of direction. Not when MAX
   // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
@@ -83,7 +61,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
     max > ccc.Zero && ccc.fixedPointFrom(value) > max ? ccc.fixedPointToString(max) : value;
   const select = (tab: ickb.ConversionDirection) => {
     setDirection(tab);
-    setText(clamp(text, tab === "ckb-to-ickb" ? state.ckbConvertible : state.ickbConvertible));
+    setText(clamp(text, tab === "ckb-to-ickb" ? live.ckbConvertible : live.ickbConvertible));
   };
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,7 +71,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
   // The amount clears only once the conversion went through: after a declined signature or an
   // expiry it stays, with its preview, for another try.
   const handleSubmit = async () => {
-    if (await convert(direction, amount)) {
+    if (built?.ok && (await convert(built))) {
       setText("");
     }
   };
@@ -108,13 +86,21 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
     if (amount === ccc.Zero) {
       return t("ickbRequest.enterAmount");
     }
+    // Another send holds the inputs: it ends by itself, so it reads as waiting, not as a fault.
+    if (built?.ok === false && built.reason === "inputs-pending") {
+      return <ButtonLoadingContent>{t("ickbTxInfo.inputsPending")}</ButtonLoadingContent>;
+    }
     // A build that cannot go ahead says why on the button it disables, so no line is reserved:
     // a planning outcome, or a preview that threw (the next state read rebuilds it).
-    if (built?.ok === false && !waitsOnPending) {
+    if (built?.ok === false) {
       return conversionFailureMessage(t, built, direction);
     }
     if (previewFailed) {
       return t("ickbTxInfo.previewUnavailable");
+    }
+    // Only a build on screen is signed, so the button waits for it.
+    if (!built) {
+      return <ButtonLoadingContent>{t("ickbTxInfo.previewLoading")}</ButtonLoadingContent>;
     }
     const request = t("ickbRequest.request");
     // Every request also collects what is ready; the button says so in the two phases' words.
@@ -273,7 +259,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
           <span>{t("ickbTxInfo.via")}</span>
           {/* How this request converts, which Ready depends on, in one or three words; Request's
               info gives the full phrases. */}
-          {built?.ok && built.conversionKind !== "collect-only" ? (
+          {built?.ok ? (
             <span>{t(`ickbTxInfo.via-${built.conversionKind}`)}</span>
           ) : (
             <Amount value="..." unit="" />
@@ -292,15 +278,12 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state }) => {
       <button
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
-        // Converting zero would only collect; the Collect button owns that.
-        disabled={isBusy || amount === ccc.Zero || (built?.ok === false && !waitsOnPending) || previewFailed}
+        // Only a build on screen is signed. No amount has none: converting zero would only
+        // collect, which the Collect button owns.
+        disabled={isBusy || !built?.ok}
       >
         {buttonText}
       </button>
-      {/* The button keeps its request label, so the reason goes under it, while it lasts. */}
-      {waitsOnPending && !isBusy && (
-        <p className="mt-2 text-center text-sm text-gray-400">{t("ickbTxInfo.inputsPending")}</p>
-      )}
       {/* What the typed amount was worth over time, why iCKB is worth holding. It ends phase 1,
           after the button as in the iCKB DApp: between the preview and the button it would push
           the action below the fold. Inside the card rather than a card of its own, so on a phone

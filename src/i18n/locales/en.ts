@@ -225,7 +225,9 @@ const en = {
     insufficientCkb: "More CKB than you have",
     insufficientIckb: "More iCKB than you have",
     insufficientCapacity: "Not enough spare CKB for the cells and the network fee",
-    inputsPending: "Another transaction is confirming; try again shortly",
+    inputsPending: "Your pending transaction is confirming",
+    previewLoading: "Preparing preview...",
+    cellSpaceBack: "Cell space, back now",
   },
   ickbTx: {
     retrying: "Retrying <tx>{{hash}}</tx>: {{error}}",
@@ -235,7 +237,6 @@ const en = {
     expired: "The conversion's deadline passed while you were signing. Nothing was sent. Review the refreshed preview and sign again.",
     rejected: "Transaction <tx>{{hash}}</tx> rejected: {{detail}}",
     noDetail: "the node gave no reason",
-    nothingToCollect: "Nothing to collect",
     unexpectedError: "Something went wrong. Please try again later.",
     stillPending: "Transaction <tx>{{hash}}</tx> still pending. Check it on the explorer.",
   },
