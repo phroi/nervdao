@@ -160,6 +160,7 @@ export function DaoWithdrawDetailModal({
     dao,
     showNotification,
     removeNotification,
+    queryClient,
     t,
   ]);
 
