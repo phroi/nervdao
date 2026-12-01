@@ -68,17 +68,19 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     an amount": appearing only when something was, it made the card jump. Also with
                     no conversions at all, so the first one does not move it either. */}
                 {/* What the signed collection returns beyond the cards' amounts and what it costs,
-                    as NervDAO shows every transaction's fee before signing. */}
-                <div className="mt-4 space-y-1">
+                    as NervDAO shows every transaction's fee before signing. Styled as Request's
+                    preview rows (white labels, space-y-2), the kind they are, not as its gray
+                    In wallet / Collectable balance rows. */}
+                <div className="mt-4 space-y-2">
                     <div className="flex justify-between">
-                        <span className="text-gray-400">{t("ickbTxInfo.cellSpaceBack")}</span>
+                        <span>{t("ickbTxInfo.cellSpaceBack")}</span>
                         <Amount
                             value={shown ? ccc.fixedPointToString(shown.state.cellSpaceCollectable) : "..."}
                             unit={shown ? "CKB" : ""}
                         />
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-gray-400">{t("ickbTxInfo.fee")}</span>
+                        <span>{t("ickbTxInfo.fee")}</span>
                         <Amount
                             value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : "..."}
                             unit={built?.ok ? "CKB" : ""}
