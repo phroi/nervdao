@@ -2,6 +2,7 @@ import React, { useEffect, useState  } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { useNotification } from "@/context/NotificationProvider";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -16,6 +17,7 @@ const DepositForm: React.FC = () => {
   const signer = ccc.useSigner();
   const { showNotification, removeNotification } = useNotification();
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!signer) return;
@@ -103,6 +105,8 @@ const DepositForm: React.FC = () => {
       );
       setDepositPending(true);
       await signer.client.waitTransaction(txHash);
+      // Committed: the iCKB state reads again, so an iCKB build that waited on its inputs goes ahead.
+      void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
       showNotification("success", t("notifications.committed"));
     } catch (error) {
       showNotification(

@@ -6,6 +6,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import React, { useEffect, useState } from "react";
 import CircularProgress from "./CircularProgress";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 interface DaoDetailModalProps {
@@ -46,6 +47,7 @@ export function DaoDepositDetailModal({
 
   const { index } = useGetExplorerLink();
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
 
   const signer = ccc.useSigner();
   const { showNotification, removeNotification } = useNotification();
@@ -86,6 +88,8 @@ export function DaoDepositDetailModal({
       );
       setIsPending(true);
       await signer.client.waitTransaction(result);
+      // Committed: the iCKB state reads again, so an iCKB build that waited on its inputs goes ahead.
+      void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
       showNotification("success", t("notifications.redeemSuccess", { hash: result }));
     } catch (error) {
       showNotification(
