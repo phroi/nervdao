@@ -5,5 +5,7 @@ packages:
 minimumReleaseAge: 1440
 
 patchedDependencies:
-  # JoyID 1.1.4 imports cross-fetch; the patch calls globalThis.fetch until JoyID ships the fix.
+  # JoyID 1.1.4 imports cross-fetch, which loads node-fetch@2 and Node's deprecated punycode;
+  # the patch calls globalThis.fetch until JoyID ships the fix. The lockfile still lists
+  # cross-fetch, unused at runtime.
   "@joyid/ckb@1.1.4": patches/@joyid__ckb@1.1.4.patch
