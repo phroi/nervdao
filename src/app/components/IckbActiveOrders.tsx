@@ -68,7 +68,10 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                 {/* What the signed collection returns beyond the cards' amounts and what it costs,
                     as NervDAO shows every transaction's fee before signing. Styled as Request's
                     preview rows (white labels, space-y-2), the kind they are, not as its gray
-                    In wallet / Collectable balance rows. */}
+                    In wallet / Collectable balance rows. Only while something is collectable:
+                    otherwise there is no collection to price, and a standing "..." read as
+                    loading; the button's "Nothing to collect yet" says it alone. */}
+                {state.hasCollectable && (
                 <div className="mt-4 space-y-2">
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.cellSpaceBack")}</span>
@@ -85,6 +88,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                         />
                     </div>
                 </div>
+                )}
                 <button
                     className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
                     onClick={collect}
