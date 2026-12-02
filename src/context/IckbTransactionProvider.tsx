@@ -19,7 +19,7 @@ const WATCH_LIMIT_MS = 10 * 60 * 1000;
 type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 
 interface IckbTransaction {
-  /** From the click to the last step: no other conversion may start. */
+  /** From the click until the fresh state is in: no other conversion may start. */
   isBusy: boolean;
   /** Counts the finished sends, so no preview is held across one. */
   sends: number;
@@ -205,6 +205,9 @@ export function useConversionPreview(
         : skipToken,
     enabled: !isBusy,
     retry: false,
+    // Dropped once no card shows it: back on the page after a send made elsewhere, a cached
+    // build from before that send must not come back signable.
+    gcTime: 0,
   });
   const [held, setHeld] = useState<{ id: string; preview: Preview }>();
   const next = data ? { id, preview: data } : isError || !canBuild ? undefined : held;
