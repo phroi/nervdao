@@ -6,7 +6,9 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { identityKey } from "@/cores/ickb";
+import { conversionFailureMessage, identityKey } from "@/cores/ickb";
+import type { TFunction } from "i18next";
+import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 
@@ -19,7 +21,7 @@ type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 interface IckbTransaction {
   /** From the click to the last step: no other conversion may start. */
   isBusy: boolean;
-  /** Counts the sends that ended with something sent, so no preview is held across one. */
+  /** Counts the finished sends, so no preview is held across one. */
   sends: number;
   /**
    * Signs, sends and watches the build on screen, so the wallet signs what the page shows.
@@ -87,11 +89,9 @@ export function IckbTransactionProvider({
     };
     let sentAt: number | undefined;
     let wentThrough = false;
-    let signed = false;
     try {
       for await (const step of ickb.commitTransaction(signer, built)) {
         const hash = step.txHash;
-        signed = step.ok || step.reason !== "not-signed";
         if (step.ok && step.status === "committed") {
           wentThrough = true;
           showNotification("success", withTx("ickbTx.confirmed", hash));
@@ -131,14 +131,6 @@ export function IckbTransactionProvider({
     } finally {
       if (progressId) removeNotification(progressId);
     }
-    // Signed, its build is spent or dead: busy lasts until the fresh state is in, so no button
-    // offers that build again, and no preview is held across the send. A declined signature
-    // changed nothing: its build stays on screen to sign again. History follows the new state
-    // on its own: its query is keyed by the state read.
-    if (signed) {
-      await queryClient.invalidateQueries({ queryKey: ["ickbState"] });
-      setSends((n) => n + 1);
-    }
     return wentThrough;
   };
 
@@ -157,6 +149,11 @@ export function IckbTransactionProvider({
       showNotification("error", t("ickbTx.unexpectedError"));
       return false;
     } finally {
+      // Whatever the outcome, busy lasts until the fresh state is in: a build that went out is
+      // spent or dead, so no button may offer it again, and no preview is held across a send.
+      // History follows the new state on its own: its query is keyed by the state read.
+      await queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+      setSends((n) => n + 1);
       setIsBusy(false);
     }
   };
@@ -178,11 +175,15 @@ export function useIckbTransaction(): IckbTransaction {
   return context;
 }
 
+type Preview = { state: ickb.State; built: ickb.ConversionTransactionResult };
+
 /**
- * The build a Request or Collect button signs, with the state it came from. While the state
- * refreshes, the previous pair stays on screen and signable until the new build settles, so a
- * refresh never dims the button; it is held only for the same signer, direction, amount and
- * send count, never across one of the app's own sends. Frozen while a send is in flight.
+ * The build a Request or Collect button signs, with the state it came from. It is kept in
+ * component state rather than read from the query, so it changes only when a build settles:
+ * a state refresh keeps the previous pair on screen and signable until the new build is in,
+ * so the button never dims; a failure, or nothing to build, clears it; a send in flight
+ * freezes it, even against a build already running. Tied to the signer, direction, amount and
+ * send count, so it never outlives any of them, nor one of the app's own sends.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -191,17 +192,37 @@ export function useConversionPreview(
 ) {
   const signer = ccc.useSigner();
   const { isBusy, sends } = useIckbTransaction();
-  const key = ["ickbPreview", identityKey(signer), identityKey(state), direction, String(amount), sends];
-  return useQuery({
-    queryKey: key,
-    // Zero collects, and the SDK throws on a collection with nothing to collect.
+  // Zero collects, the same transaction from either tab: one build serves both cards.
+  const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
+  // The SDK throws on a collection with nothing to collect.
+  const canBuild = amount > ccc.Zero || state.hasCollectable;
+  const id = `${identityKey(signer)}/${way}/${amount}/${sends}`;
+  const { data, isError } = useQuery({
+    queryKey: ["ickbPreview", id, identityKey(state)],
     queryFn:
-      signer && (amount > ccc.Zero || state.hasCollectable)
-        ? async () => ({ state, built: await ickb.buildConversionTransaction(signer, state, direction, amount) })
+      signer && canBuild
+        ? async () => ({ state, built: await ickb.buildConversionTransaction(signer, state, way, amount) })
         : skipToken,
     enabled: !isBusy,
     retry: false,
-    placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey.every((part, i) => i === 2 || part === key[i]) ? previous : undefined,
   });
+  const [held, setHeld] = useState<{ id: string; preview: Preview }>();
+  const next = data ? { id, preview: data } : isError || !canBuild ? undefined : held;
+  if (!isBusy && next?.preview !== held?.preview) {
+    setHeld(next);
+  }
+  return { shown: held?.id === id ? held.preview : undefined, isError };
+}
+
+/**
+ * A failed build's reason, as the button it disables says it. Another send holding the inputs
+ * ends by itself, so that one reads as waiting, with the spinner, not as a fault.
+ */
+export function failureLabel(
+  t: TFunction,
+  failure: Extract<ickb.ConversionTransactionResult, { ok: false }>,
+  direction: ickb.ConversionDirection,
+) {
+  const reason = conversionFailureMessage(t, failure, direction);
+  return failure.reason === "inputs-pending" ? <ButtonLoadingContent>{reason}</ButtonLoadingContent> : reason;
 }

@@ -6,8 +6,8 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { conversionFailureMessage, directionIcons, formatTime, readyIn } from "@/cores/ickb";
-import { useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
+import { directionIcons, formatTime, readyIn } from "@/cores/ickb";
+import { failureLabel, useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
 import { IckbRateChart } from "./IckbRateChart";
@@ -36,7 +36,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const preview = useConversionPreview(live, direction, settled);
   // A build for an amount still being typed describes another conversion.
   const isCurrent = amount > ccc.Zero && settled === amount;
-  const shown = isCurrent ? preview.data : undefined;
+  const shown = isCurrent ? preview.shown : undefined;
   // Every figure on the card comes from the state its build came from, so they all describe
   // what Request signs; without a build, from the newest state.
   const state = shown?.state ?? live;
@@ -86,14 +86,10 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     if (amount === ccc.Zero) {
       return t("ickbRequest.enterAmount");
     }
-    // Another send holds the inputs: it ends by itself, so it reads as waiting, not as a fault.
-    if (built?.ok === false && built.reason === "inputs-pending") {
-      return <ButtonLoadingContent>{t("ickbTxInfo.inputsPending")}</ButtonLoadingContent>;
-    }
     // A build that cannot go ahead says why on the button it disables, so no line is reserved:
     // a planning outcome, or a preview that threw (the next state read rebuilds it).
     if (built?.ok === false) {
-      return conversionFailureMessage(t, built, direction);
+      return failureLabel(t, built, direction);
     }
     if (previewFailed) {
       return t("ickbTxInfo.previewUnavailable");

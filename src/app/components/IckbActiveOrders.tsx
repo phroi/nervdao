@@ -2,22 +2,22 @@ import React from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { IckbOngoingCard } from "./IckbConversionCards";
-import { useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
-import { conversionFailureMessage } from "@/cores/ickb";
+import { failureLabel, useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
 import { Amount } from "./Amount";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
-const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
+const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     const { t } = useTranslation();
     const { isBusy, convert } = useIckbTransaction();
     // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
-    // Built ahead like Request's, so the button signs what its rows show.
-    const preview = useConversionPreview(state, "ckb-to-ickb", ccc.Zero);
-    const shown = state.hasCollectable ? preview.data : undefined;
+    // Built ahead like Request's, and the card drawn from the state of that build, so the
+    // button signs what the card shows.
+    const { shown, isError } = useConversionPreview(live, "ckb-to-ickb", ccc.Zero);
+    const state = shown?.state ?? live;
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
     const buttonText = isBusy ? (
@@ -26,11 +26,9 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
     ) : !state.hasCollectable ? (
         t("ickbActiveOrders.nothingToCollect")
-    ) : built?.ok === false && built.reason === "inputs-pending" ? (
-        <ButtonLoadingContent>{t("ickbTxInfo.inputsPending")}</ButtonLoadingContent>
     ) : built?.ok === false ? (
-        conversionFailureMessage(t, built, "ckb-to-ickb")
-    ) : preview.isError ? (
+        failureLabel(t, built, "ckb-to-ickb")
+    ) : isError ? (
         t("ickbTxInfo.previewUnavailable")
     ) : !built ? (
         <ButtonLoadingContent>{t("ickbTxInfo.previewLoading")}</ButtonLoadingContent>
