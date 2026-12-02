@@ -69,7 +69,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   };
 
   // The amount clears only once the conversion went through: after a declined signature or an
-  // expiry it stays, with its preview, for another try.
+  // expiry it stays for another try, rebuilt from the fresh state.
   const handleSubmit = async () => {
     if (built?.ok && (await convert(built))) {
       setText("");
@@ -201,8 +201,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             says when it also collects; Request's info explains both.
             Fee is the conversion fee plus the network fee, exact: the network part is a fraction
             of a cent that two decimals would hide. Its info icon splits the two, as the page's
-            other info icons explain their titles. The capacity the order's cell holds is not
-            shown as a row, since it comes back when collected: the Fee tooltip lists it. */}
+            other info icons explain their titles. The cell space, the CKB the conversion's cells hold
+            beyond the amount, is not shown as a row, since it comes back when collected: the Fee
+            tooltip lists it. */}
         <div className="flex justify-between">
           <span className="flex items-center">
             {t("ickbTxInfo.fee")}
@@ -230,7 +231,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                 {built?.ok ? `${ccc.fixedPointToString(built.conversionFee)} CKB` : "..."}
               </span>
               <span className="hidden sm:block" />
-              {/* Not part of the fee: CKB the order's cell holds, back when collected. */}
+              {/* Not part of the fee: CKB the conversion's cells hold, back when collected. */}
               {built?.ok && built.cellSpace > ccc.Zero && (
                 <>
                   <span>{t("ickbTxInfo.cellSpace")}</span>

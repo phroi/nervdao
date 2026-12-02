@@ -6,7 +6,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { conversionFailureMessage, identityKey } from "@/cores/ickb";
+import { conversionFailureMessage, identityKey, type ConversionFailure } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -192,11 +192,12 @@ export function useConversionPreview(
 ) {
   const signer = ccc.useSigner();
   const { isBusy, sends } = useIckbTransaction();
-  // Zero collects, the same transaction from either tab: one build serves both cards.
+  // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The SDK throws on a collection with nothing to collect.
   const canBuild = amount > ccc.Zero || state.hasCollectable;
-  const id = `${identityKey(signer)}/${way}/${amount}/${sends}`;
+  // The provider is keyed by signer, and a state read belongs to one signer.
+  const id = `${way}/${amount}/${sends}`;
   const { data, isError } = useQuery({
     queryKey: ["ickbPreview", id, identityKey(state)],
     queryFn:
@@ -205,6 +206,9 @@ export function useConversionPreview(
         : skipToken,
     enabled: !isBusy,
     retry: false,
+    // A build is a function of its key, whose state read is new at every refresh: rebuilding the
+    // same key on focus could fail beside the build still shown.
+    staleTime: Infinity,
     // Dropped once no card shows it: back on the page after a send made elsewhere, a cached
     // build from before that send must not come back signable.
     gcTime: 0,
@@ -223,7 +227,7 @@ export function useConversionPreview(
  */
 export function failureLabel(
   t: TFunction,
-  failure: Extract<ickb.ConversionTransactionResult, { ok: false }>,
+  failure: ConversionFailure,
   direction: ickb.ConversionDirection,
 ) {
   const reason = conversionFailureMessage(t, failure, direction);
