@@ -153,6 +153,9 @@ export function IckbTransactionProvider({
       // spent or dead, so no button may offer it again, and no preview is held across a send.
       // History follows the new state on its own: its query is keyed by the state read.
       await queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+      // React Query hands the new state to the cards on a timeout of its own: yielding one
+      // task lets that render land first, so busy never ends on the pre-send state.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       setSends((n) => n + 1);
       setIsBusy(false);
     }
@@ -182,8 +185,9 @@ type Preview = { state: ickb.State; built: ickb.ConversionTransactionResult };
  * component state rather than read from the query, so it changes only when a build settles:
  * a state refresh keeps the previous pair on screen and signable until the new build is in,
  * so the button never dims; a failure, or nothing to build, clears it; a send in flight
- * freezes it, even against a build already running. Tied to the signer, direction, amount and
- * send count, so it never outlives any of them, nor one of the app's own sends.
+ * freezes it, even against a build already running. Tied to the direction, amount and send
+ * count (the provider is keyed by signer), so it never outlives any of them, nor one of the
+ * app's own sends.
  */
 export function useConversionPreview(
   state: ickb.State,
