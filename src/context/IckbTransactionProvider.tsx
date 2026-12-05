@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -225,6 +225,10 @@ export function useConversionPreview(
   if (!frozen && next?.preview !== held?.preview) {
     setHeld(next);
   }
+  // The send this card confirmed is behind it once it shows a fresh read.
+  useEffect(() => {
+    if (!frozen && send.sent && !send.busy) setSend({ sent: false });
+  }, [frozen, send.sent, send.busy]);
   const shown = held?.id === id ? held.preview : undefined;
   return { shown, isError, frozen, frozenLabel };
 }

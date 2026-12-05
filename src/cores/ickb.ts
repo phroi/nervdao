@@ -132,7 +132,10 @@ const idle = {
   busy: false,
   /** The moment the app's last send ended, 0 before any. */
   at: 0,
-  /** Whether the running or last send put a transaction on the network, or may have. */
+  /**
+   * Whether the running or last iCKB conversion put a transaction on the network, or may have;
+   * cleared once a card shows a fresh read, so no other account's card reads it later.
+   */
   sent: false,
 };
 let send = idle;
