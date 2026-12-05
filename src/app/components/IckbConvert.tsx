@@ -232,16 +232,14 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               </span>
               <span className="hidden sm:block" />
               {/* Not part of the fee: CKB the conversion's cells hold, back when collected. */}
-              {built?.ok && built.cellSpace > ccc.Zero && (
-                <>
-                  <span>{t("ickbTxInfo.cellSpace")}</span>
-                  <span className="text-right">
-                    {ccc.fixedPointToString(built.cellSpace)} CKB
-                  </span>
-                  <span className="col-start-2 sm:col-start-auto -mt-1 sm:mt-0 text-right sm:text-left text-gray-400 whitespace-normal sm:whitespace-nowrap">
-                    {t("ickbTxInfo.cellSpaceNote")}
-                  </span>
-                </>
+              <span>{t("ickbTxInfo.cellSpace")}</span>
+              <span className="text-right">
+                {built?.ok ? `${ccc.fixedPointToString(built.cellSpace)} CKB` : "..."}
+              </span>
+              {built?.ok && (
+                <span className="col-start-2 sm:col-start-auto -mt-1 sm:mt-0 text-right sm:text-left text-gray-400 whitespace-normal sm:whitespace-nowrap">
+                  {t("ickbTxInfo.cellSpaceNote")}
+                </span>
               )}
             </div>
           </Tooltip>
