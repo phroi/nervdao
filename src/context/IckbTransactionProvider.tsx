@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -143,13 +143,12 @@ export function IckbTransactionProvider({
       if (progressId) removeNotification(progressId);
       // A declined signature changes nothing: the build on screen stays, ready to sign again.
       // Any other end leaves that build dead or spent, so it marks a send, freezing the cards
-      // until a fresh read (useConversionPreview), still `sent` if a `sent` step arrived, which
-      // every rejection or abandonment follows; an expiry or a throw, both before the broadcast,
-      // leave it unset. Busy ends with the outcome, not with the refresh.
+      // until a fresh read (useConversionPreview). Busy and sent end with the outcome, not with
+      // the refresh: whatever it was, the frozen cards then wait for a preview.
       if (!declined) {
         markSent(queryClient);
       }
-      setSend({ busy: false });
+      setSend({ busy: false, sent: false });
     }
   };
 
@@ -194,8 +193,8 @@ export function useConversionPreview(
   const signer = ccc.useSigner();
   const send = useSend();
   const frozen = send.busy || readMoment(state) < send.at;
-  // What a frozen card's button reads: the wallet until it signs, then the network; after a send
-  // that sent nothing, the wait is for a new preview, not for a confirmation.
+  // What a frozen card's button reads: the wallet until it signs, then the network while the send
+  // runs; once it ends, whatever its outcome, the wait is for a fresh preview.
   const frozenLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
@@ -225,10 +224,6 @@ export function useConversionPreview(
   if (!frozen && next?.preview !== held?.preview) {
     setHeld(next);
   }
-  // The send this card confirmed is behind it once it shows a fresh read.
-  useEffect(() => {
-    if (!frozen && send.sent && !send.busy) setSend({ sent: false });
-  }, [frozen, send.sent, send.busy]);
   const shown = held?.id === id ? held.preview : undefined;
   return { shown, isError, frozen, frozenLabel };
 }

@@ -132,10 +132,7 @@ const idle = {
   busy: false,
   /** The moment the app's last send ended, 0 before any. */
   at: 0,
-  /**
-   * Whether the running or last iCKB conversion put a transaction on the network, or may have;
-   * cleared once a card shows a fresh read, so no other account's card reads it later.
-   */
+  /** Whether the running iCKB conversion put a transaction on the network, or may have. */
   sent: false,
 };
 let send = idle;
@@ -150,11 +147,10 @@ export function setSend(change: Partial<typeof idle>) {
  * Ends any of the app's sends, iCKB or not and whatever its outcome: what it spent or created
  * changes the cells an iCKB conversion builds on, so no preview may use a state read before now,
  * and the refresh brings one read after. History follows on its own: its query is keyed by the
- * state read. `sent` is the iCKB conversion's own: it stands while one runs, and another send's
- * end outside one leaves the cards nothing to confirm, only a preview to prepare.
+ * state read.
  */
 export function markSent(queryClient: QueryClient) {
-  setSend(send.busy ? { at: nextMoment() } : { at: nextMoment(), sent: false });
+  setSend({ at: nextMoment() });
   // Cancelled first: every read in flight began before the send, and invalidating alone lets a
   // first read, one without data yet, run on, leaving the cards to wait for the interval.
   void queryClient.cancelQueries({ queryKey: ["ickbState"] });
