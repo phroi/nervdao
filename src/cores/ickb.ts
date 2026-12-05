@@ -2,7 +2,6 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { queryOptions, skipToken, useQuery, type QueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import type { TFunction } from "i18next";
 import { Box, createLucideIcon, type LucideIcon } from "lucide-react";
 
 /**
@@ -193,32 +192,4 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
 
 export function useIckbState() {
   return useQuery(ickbStateOptions(ccc.useSigner()));
-}
-
-export type ConversionFailure = Extract<
-  ickb.ConversionTransactionResult,
-  { ok: false }
->;
-
-/** What a build that returned a failure value tells the user. */
-export function conversionFailureMessage(
-  t: TFunction,
-  failure: ConversionFailure,
-  direction: ickb.ConversionDirection,
-): string {
-  switch (failure.reason) {
-    case "amount-too-small":
-      return t("ickbTxInfo.amountTooSmall", {
-        minimum: ccc.fixedPointToString(failure.minimum),
-        unit: direction === "ckb-to-ickb" ? "CKB" : "iCKB",
-      });
-    case "insufficient-ckb":
-      return t("ickbTxInfo.insufficientCkb");
-    case "insufficient-ickb":
-      return t("ickbTxInfo.insufficientIckb");
-    case "insufficient-capacity":
-      return t("ickbTxInfo.insufficientCapacity");
-    case "inputs-pending":
-      return t("ickbTxInfo.inputsPending");
-  }
 }

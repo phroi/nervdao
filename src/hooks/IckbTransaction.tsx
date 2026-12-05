@@ -6,7 +6,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { conversionFailureMessage, identityKey, markSent, readMoment, setSend, useSend, type ConversionFailure } from "@/cores/ickb";
+import { identityKey, markSent, readMoment, setSend, useSend } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -203,9 +203,22 @@ export function useConversionPreview(
  */
 export function failureLabel(
   t: TFunction,
-  failure: ConversionFailure,
+  failure: Extract<ickb.ConversionTransactionResult, { ok: false }>,
   direction: ickb.ConversionDirection,
 ) {
-  const reason = conversionFailureMessage(t, failure, direction);
-  return failure.reason === "inputs-pending" ? <ButtonLoadingContent>{reason}</ButtonLoadingContent> : reason;
+  switch (failure.reason) {
+    case "amount-too-small":
+      return t("ickbTxInfo.amountTooSmall", {
+        minimum: ccc.fixedPointToString(failure.minimum),
+        unit: direction === "ckb-to-ickb" ? "CKB" : "iCKB",
+      });
+    case "insufficient-ckb":
+      return t("ickbTxInfo.insufficientCkb");
+    case "insufficient-ickb":
+      return t("ickbTxInfo.insufficientIckb");
+    case "insufficient-capacity":
+      return t("ickbTxInfo.insufficientCapacity");
+    case "inputs-pending":
+      return <ButtonLoadingContent>{t("ickbTxInfo.inputsPending")}</ButtonLoadingContent>;
+  }
 }
