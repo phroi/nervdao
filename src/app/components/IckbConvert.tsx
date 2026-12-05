@@ -70,9 +70,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     setText(clamp(sanitizeNumericInput(e.target.value)));
   };
 
-  // The amount clears only once the conversion went through: after a declined signature or an
-  // expiry it stays for another try, rebuilt from the fresh state. It clears as the card
-  // unfreezes, so until then the card still shows the conversion that was sent.
+  // The amount clears only once the conversion went through: it stays for another try, with the
+  // same build after a declined signature and rebuilt from the fresh state after an expiry. It
+  // clears as the card unfreezes, so until then the card still shows the conversion that was sent.
   const handleSubmit = async () => {
     if (built?.ok && (await convert(built))) {
       setClearing(true);
