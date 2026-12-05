@@ -257,7 +257,6 @@ const Transfer: React.FC = () => {
                 setUnit(u);
                 setAmount("");
                 setAmountError("");
-                setTransactionFee("-");
                 setShowMaxBalanceHint(false);
               }}
             >
