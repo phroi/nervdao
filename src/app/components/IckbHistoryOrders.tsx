@@ -73,10 +73,8 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {entries.map((entry) => <IckbCompletedCard key={entry.txHash} entry={entry} />)}
                 </div>
                 {hasMore ? (
-                    // While the longer page loads (the shorter one still shown as placeholder;
-                    // the 60 s refetch of the same page is not a placeholder), the link shows
-                    // the "Confirming..." buttons' spinner and takes no second click. Its fixed
-                    // height and self-start keep the card's layout still as the spinner appears.
+                    // While a longer page loads, the link shows the buttons' spinner and takes no
+                    // second click. Its fixed height and self-start keep the card still meanwhile.
                     <button
                         className="self-start h-6 mt-4 text-cyan-400 enabled:hover:underline"
                         onClick={() => setLimit(limit + PAGE_SIZE)}

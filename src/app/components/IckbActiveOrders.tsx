@@ -51,7 +51,6 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
 
     return (
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-                {/* Phase 2 heads the card; its info tells what the cards below are. */}
                 <IckbStep n={2} info={info} className="mb-4" />
                 {state.positions.length > 0 ?
                     <div className="grid gap-2">
@@ -63,20 +62,13 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
                     </div>
                 }
-                {/* The phase ends with its action, as the form ends with Request conversion. Always
-                    there, disabled and saying why while nothing is collectable, as Request's "Enter
-                    an amount": appearing only when something was, it made the card jump. Also with
-                    no conversions at all, so the first one does not move it either. */}
                 {/* What the signed collection returns beyond the cards' amounts and what it costs,
-                    as NervDAO shows every transaction's fee before signing. Styled as Request's
-                    preview rows (white labels, space-y-2), the kind they are, not as its gray
-                    In wallet / Collectable balance rows. Always there, so the card does not jump
-                    when something becomes collectable. */}
-                {/* From sm the Request card's p-6 insets its rows 8px more than this p-4 card; sm:px-2
-                    puts these rows in the same label, number and unit columns, which line up where
-                    the two cards stack. The fee is the network fee alone, as a collection pays no
-                    conversion fee: named so, rather than as Request's "Fee", which adds the
-                    conversion fee and splits the two in its tooltip. */}
+                    as NervDAO shows every transaction's fee before signing. These rows and the
+                    button are always there, a "-" or a reason standing in, so the card never jumps
+                    as something becomes collectable. From sm the Request card's p-6 insets its rows
+                    8px more than this p-4 card; sm:px-2 puts these in the same label, number and
+                    unit columns, which line up where the two cards stack. A collection pays no
+                    conversion fee, so its row is the network fee, not Request's "Fee". */}
                 <div className="mt-4 space-y-2 sm:px-2">
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.cellSpaceBack")}</span>

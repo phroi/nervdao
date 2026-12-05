@@ -16,7 +16,6 @@ const DashboardProfile: React.FC<{
   const { t } = useTranslation();
   const [balance, setBalance] = useState<string>("");
   const [address, setAddress] = useState<string>("");
-  // The shared iCKB state read also carries the DAO rate, so the dashboard samples no headers itself.
   const { data: ickbState } = useIckbState();
   const apy = ickbState ? `~${ickbState.apyPercent.toFixed(2)}%` : "-";
   const [isLoadingBalance, setIsLoadingBalance] = useState(true);

@@ -17,12 +17,9 @@ const unitOf = (direction: ickb.ConversionDirection) => (direction === "ckb-to-i
 const amountOf = (amount: bigint) => formatBalance(ccc.fixedPointToString(amount));
 
 /**
- * Both cards' top line, one component so the two cannot drift: the direction at the left, a
- * status at the right (Collect's "Ready: in 5 hours", Completed's "Requested: 11h ago"), its
- * date on hover. Where both do not fit, as "Ready: in 90 minutes" or "Requested: 11h ago" beside
- * the direction at 320px in en, the status drops under the direction at the left edge, where a
- * second line starts: justify-between puts a line's only item at its start, so no width rule is
- * needed. Hanging alone at the right edge, its line looked broken.
+ * Both cards' top line: the direction at the left, a status at the right, its date on hover.
+ * Where both do not fit, the status wraps under the direction to the left edge, since
+ * justify-between puts a line's only item at its start.
  */
 function ConversionTopLine({
   direction,
@@ -99,13 +96,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   );
 }
 
-/**
- * A completed conversion: a Collect card with less on it, quieter and smaller, so Completed reads
- * as its settled form. The same top line, "Requested: 11h ago" in Ready's place, the request date
- * on hover; then its amount, a step smaller and gray-300 rather than white. No badge and no bar,
- * nothing being left to do with it; a fainter fill and a tighter inset than the card's keep the
- * family shape a step back.
- */
+/** A completed conversion: no badge and no bar, nothing being left to do with it. */
 export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();

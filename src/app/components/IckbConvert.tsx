@@ -129,8 +129,6 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               type="button"
               role="tab"
               aria-selected={isSelected}
-              // Frozen while a conversion is in flight, as the iCKB DApp's switch, and until
-              // the state after it is in: the amount and figures on screen stay the ones sent.
               disabled={frozen}
               className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
                 ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
@@ -150,7 +148,6 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           inputMode="decimal"
           value={text}
           onChange={handleAmountChange}
-          // Read-only while frozen, so the amount on screen is the one sent.
           readOnly={frozen}
           // "0", as the iCKB DApp's: the empty button already says "Enter an amount".
           placeholder="0"
@@ -161,8 +158,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             NervDAO's, which fell under AA on the field's tint (MAX under its hover tint). */}
         <span className="absolute right-0 p-3 flex items-baseline gap-2 sm:gap-3">
           <span className="text-sm sm:text-base text-gray-300">{inUnit}</span>
-          {/* Gray and inert while frozen, when it does nothing; gone when MAX
-              is zero, as the iCKB DApp's, since it would only fill "0". */}
+          {/* Gone when MAX is zero, as the iCKB DApp's, since it would only fill "0". */}
           {convertible > ccc.Zero && (
             <span
               className={frozen ? "text-gray-300" : "text-teal-400 cursor-pointer"}
@@ -173,13 +169,10 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           )}
         </span>
       </div>
-      {/* What this tab spends, right under the field and its MAX: the wallet balance and what the
-          request also collects, which is why MAX can exceed the wallet. MAX also keeps back the
-          order's cell and fee, so it is not their exact sum. Both rows always show, 0.00 when
-          nothing is ready, so the form keeps one shape and nothing moves when a conversion
-          becomes ready. Rows at the preview's size and in its number and unit columns, both
-          gray: this is the spent asset's part, not the Collect card's figure, and the badges,
-          the Collect button, the nav dot and "+ Collect" already say when some is ready. */}
+      {/* What this tab spends: the wallet balance and what the request also collects, which is
+          why MAX can exceed the wallet (MAX also keeps back the order's cell and fee). Both rows
+          always show, so nothing moves when a conversion becomes ready; gray, as the spent
+          asset's part, since the badges, the nav dot and "+ Collect" already say when some is. */}
       <div className="mb-4 space-y-1">
         <div className="flex justify-between">
           <span className="text-gray-400">{t("ickbForm.inWallet")}</span>
@@ -206,15 +199,11 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             unit={outUnit}
           />
         </div>
-        {/* The preview continues the Rate rows, as the iCKB DApp lists its Fee and Ready: every
-            row always there, with "..." until a build for this amount exists, so the button never
-            moves. Via says how this request converts, in a word or three, and the button
-            says when it also collects; Request's info explains both.
-            Fee is the conversion fee plus the network fee, exact: the network part is a fraction
-            of a cent that two decimals would hide. Its info icon splits the two, as the page's
-            other info icons explain their titles. The cell space, the CKB the conversion's cells hold
-            beyond the amount, is not shown as a row, since it comes back when collected: the Fee
-            tooltip lists it. */}
+        {/* Every preview row is always there, with "..." in the number column until a build for
+            this amount exists, so the button never moves. Fee is the conversion fee plus the
+            network fee, exact: the network part is a fraction of a cent that two decimals would
+            hide. Its tooltip splits the two and lists the cell space, which is no row since it
+            comes back when collected. */}
         <div className="flex justify-between">
           <span className="flex items-center">
             {t("ickbTxInfo.fee")}
@@ -256,8 +245,6 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               )}
             </div>
           </Tooltip>
-          {/* Until a build exists Fee shows a bare "..." as Ready does, its unit appearing with
-              the figure. */}
           <Amount
             value={built?.ok ? ccc.fixedPointToString(built.conversionFee + built.plannedFee) : "..."}
             unit={built?.ok ? "CKB" : ""}
@@ -265,8 +252,6 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         </div>
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.via")}</span>
-          {/* How this request converts, which Ready depends on, in one or three words; Request's
-              info gives the full phrases. */}
           {built?.ok ? (
             <span>{t(`ickbTxInfo.via-${built.conversionKind}`)}</span>
           ) : (
@@ -275,7 +260,6 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         </div>
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.ready")}</span>
-          {/* Its "..." stands where the other rows' "..." do, in the number column. */}
           {built?.ok ? (
             <span title={formatTime(built.estimatedMaturity)}>{readyIn(built.estimatedMaturity, i18n.language)}</span>
           ) : (
@@ -292,10 +276,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
       >
         {buttonText}
       </button>
-      {/* What the typed amount was worth over time, why iCKB is worth holding. It ends phase 1,
-          after the button as in the iCKB DApp: between the preview and the button it would push
-          the action below the fold. Inside the card rather than a card of its own, so on a phone
-          nothing unnumbered sits between "1 Request" and "2 Collect". */}
+      {/* After the button, as in the iCKB DApp, so it never pushes the action below the fold;
+          inside the card, so on a phone nothing unnumbered sits between "1 Request" and
+          "2 Collect". */}
       <div className="mt-6 border-t border-white/20 pt-4">
         <IckbRateChart direction={direction} amount={amount} />
       </div>
