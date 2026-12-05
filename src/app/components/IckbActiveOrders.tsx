@@ -72,7 +72,12 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                     preview rows (white labels, space-y-2), the kind they are, not as its gray
                     In wallet / Collectable balance rows. Always there, so the card does not jump
                     when something becomes collectable. */}
-                <div className="mt-4 space-y-2">
+                {/* From sm the Request card's p-6 insets its rows 8px more than this p-4 card; sm:px-2
+                    puts these rows in the same label, number and unit columns, which line up where
+                    the two cards stack. The fee is the network fee alone, as a collection pays no
+                    conversion fee: named so, rather than as Request's "Fee", which adds the
+                    conversion fee and splits the two in its tooltip. */}
+                <div className="mt-4 space-y-2 sm:px-2">
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.cellSpaceBack")}</span>
                         <Amount
@@ -81,7 +86,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                         />
                     </div>
                     <div className="flex justify-between">
-                        <span>{t("ickbTxInfo.fee")}</span>
+                        <span>{t("ickbTxInfo.networkFee")}</span>
                         <Amount
                             value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : noFigure}
                             unit={built?.ok ? "CKB" : ""}
