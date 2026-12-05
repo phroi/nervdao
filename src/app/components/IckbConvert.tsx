@@ -35,7 +35,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const amount = ccc.fixedPointFrom(text);
   const settled = ccc.fixedPointFrom(settledText);
   const preview = useConversionPreview(live, direction, settled);
-  const { frozen } = preview;
+  const { frozen, frozenLabel } = preview;
   // A build for an amount still being typed describes another conversion.
   const isCurrent = amount > ccc.Zero && settled === amount;
   const shown = isCurrent ? preview.shown : undefined;
@@ -86,7 +86,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const buttonText = (() => {
     if (frozen) {
       return (
-        <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
+        <ButtonLoadingContent>{t(frozenLabel)}</ButtonLoadingContent>
       );
     }
     // Tested on the amount the button is disabled by, so "0", "0." or a MAX of nothing say it too.

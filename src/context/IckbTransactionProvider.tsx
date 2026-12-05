@@ -67,12 +67,13 @@ export function IckbTransactionProvider({
   );
   const { busy } = useSend();
 
-  // Runs the SDK's commit loop to its last step, or to the watch limit, one notification
-  // per step. True when it committed or is still pending at the limit: sent either way.
-  const commit = async (
-    signer: ccc.Signer,
-    built: Built,
-  ) => {
+  // Runs the SDK's commit loop to its last step, or to the watch limit, one notification per
+  // step.
+  const convert = async (built: Built) => {
+    if (!signer || busy) {
+      return false;
+    }
+    setSend({ busy: true });
     let progressId: string | undefined;
     let shown: string | undefined;
     // Replaced only when its text changes, so a step every 10 s doesn't flicker it.
@@ -84,6 +85,7 @@ export function IckbTransactionProvider({
     };
     let sentAt: number | undefined;
     let wentThrough = false;
+    let declined = false;
     try {
       for await (const step of ickb.commitTransaction(signer, built)) {
         const hash = step.txHash;
@@ -108,6 +110,7 @@ export function IckbTransactionProvider({
             break;
           }
         } else if (step.reason === "not-signed") {
+          declined = true;
           showNotification(
             "info",
             t("ickbTx.notSigned", { error: formatError(step.cause) }),
@@ -125,20 +128,7 @@ export function IckbTransactionProvider({
           );
         }
       }
-    } finally {
-      if (progressId) removeNotification(progressId);
-    }
-    return wentThrough;
-  };
-
-  const convert = async (built: Built) => {
-    if (!signer || busy) {
-      return false;
-    }
-    setSend({ busy: true });
-    try {
-      // Awaited, so busy lasts until the outcome is shown.
-      return await commit(signer, built);
+      return wentThrough;
     } catch (error) {
       // A throw is a defect, a node that cannot answer or an answer that fails a check, not
       // an outcome a user acts on. The SDK throws only before the broadcast.
@@ -146,9 +136,15 @@ export function IckbTransactionProvider({
       showNotification("error", t("ickbTx.unexpectedError"));
       return false;
     } finally {
-      // Busy ends with the outcome, not with the refresh markSent starts: the cards stay frozen
-      // until a fresh read arrives (useConversionPreview).
-      markSent(queryClient);
+      if (progressId) removeNotification(progressId);
+      // A declined signature changes nothing: the build on screen stays, ready to sign again.
+      // Any other end leaves that build dead or spent, so it marks a send, freezing the cards
+      // until a fresh read (useConversionPreview): sent once a `sent` step arrived, which every
+      // rejection or abandonment follows; not after an expiry or a throw, both before the
+      // broadcast. Busy ends with the outcome, not with the refresh.
+      if (!declined) {
+        markSent(queryClient, sentAt !== undefined);
+      }
       setSend({ busy: false });
     }
   };
@@ -183,7 +179,8 @@ type Preview = { state: ickb.State; built: ickb.ConversionTransactionResult };
  * card keeps the pair it showed, even against a build already running, and its controls stay
  * locked. A send that ended leaves the state before it on screen, which may still hold what
  * the send spent, so it is never built on, nor shown after, and the card moves only once a
- * fresh read is in. Offline, or while reads fail, it stays frozen.
+ * fresh read is in. Offline, or while reads fail, it stays frozen. A declined signature ends no
+ * send, so the card unfreezes at once on the pair it showed.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -193,6 +190,9 @@ export function useConversionPreview(
   const signer = ccc.useSigner();
   const send = useSend();
   const frozen = send.busy || readMoment(state) < send.at;
+  // What a frozen card's button reads: after a send that sent nothing, the wait is for a new
+  // preview, not for a confirmation.
+  const frozenLabel = send.busy || send.sent ? "ickbRequest.toBeConfirmed" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The SDK throws on a collection with nothing to collect.
@@ -218,7 +218,7 @@ export function useConversionPreview(
   // Once the fresh read is in, the pair from before the send stays held but hidden until the
   // fresh build replaces it.
   const shown = held?.id === id && (frozen || readMoment(held.preview.state) > send.at) ? held.preview : undefined;
-  return { shown, isError, frozen };
+  return { shown, isError, frozen, frozenLabel };
 }
 
 /**

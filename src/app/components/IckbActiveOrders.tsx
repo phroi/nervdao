@@ -16,7 +16,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
     // Built ahead like Request's, and the card drawn from the state of that build, so the
     // button signs what the card shows.
-    const { shown, isError, frozen } = useConversionPreview(live, "ckb-to-ickb", ccc.Zero);
+    const { shown, isError, frozen, frozenLabel } = useConversionPreview(live, "ckb-to-ickb", ccc.Zero);
     const state = shown?.state ?? live;
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
@@ -25,7 +25,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     const buttonText = frozen ? (
         // Busy as the Request button reads, so an action started here says so here too,
         // where a phone's screen is.
-        <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
+        <ButtonLoadingContent>{t(frozenLabel)}</ButtonLoadingContent>
     ) : !state.hasCollectable ? (
         t("ickbActiveOrders.nothingToCollect")
     ) : built?.ok === false ? (
