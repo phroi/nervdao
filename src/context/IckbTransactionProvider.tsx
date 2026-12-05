@@ -215,13 +215,17 @@ export function useConversionPreview(
     staleTime: Infinity,
   });
   const [held, setHeld] = useState<{ id: string; preview: Preview }>();
-  const next = data ? { id, preview: data } : isError || !canBuild ? undefined : held;
+  // Once unfrozen, a held pair from before the last send is dropped: drawn again, it would show
+  // what that send spent.
+  const next = data
+    ? { id, preview: data }
+    : isError || !canBuild || (held && readMoment(held.preview.state) < send.at)
+      ? undefined
+      : held;
   if (!frozen && next?.preview !== held?.preview) {
     setHeld(next);
   }
-  // Once the fresh read is in, the pair from before the send stays held but hidden until the
-  // fresh build replaces it.
-  const shown = held?.id === id && (frozen || readMoment(held.preview.state) > send.at) ? held.preview : undefined;
+  const shown = held?.id === id ? held.preview : undefined;
   return { shown, isError, frozen, frozenLabel };
 }
 
