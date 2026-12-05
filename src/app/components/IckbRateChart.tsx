@@ -1,4 +1,4 @@
-import React, { useId, useMemo } from "react";
+import { useId, useMemo } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";

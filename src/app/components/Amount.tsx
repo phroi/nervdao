@@ -1,5 +1,3 @@
-import React from "react";
-
 /**
  * An amount and its unit for stacked rows that mix CKB and iCKB: the unit sits right-aligned
  * in a box as wide as "iCKB", so right-aligned rows end both their numbers and their units at
