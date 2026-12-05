@@ -96,7 +96,11 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     // A build that cannot go ahead says why on the button it disables, so no line is reserved:
     // a planning outcome, or a preview that threw (the next state read rebuilds it).
     if (built?.ok === false) {
-      return failureLabel(t, built, direction);
+      // iCKB within the balance fails only past MAX, which a refresh can lower under the amount:
+      // the share one transaction can convert binds, not what the user has.
+      return built.reason === "insufficient-ickb" && amount <= state.ickbNative + state.ickbCollectable
+        ? t("ickbTxInfo.tooBigForOne")
+        : failureLabel(t, built, direction);
     }
     if (previewFailed) {
       return t("ickbTxInfo.previewUnavailable");

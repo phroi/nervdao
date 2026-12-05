@@ -224,6 +224,7 @@ const en = {
     amountTooSmall: "Enter at least {{minimum}} {{unit}}",
     insufficientCkb: "More CKB than you have",
     insufficientIckb: "More iCKB than you have",
+    tooBigForOne: "More than one transaction can convert",
     insufficientCapacity: "Not enough spare CKB for the cells and the network fee",
     inputsPending: "Another transaction is confirming",
     previewLoading: "Preparing preview...",

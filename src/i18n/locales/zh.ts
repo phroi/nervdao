@@ -224,6 +224,7 @@ const zh = {
     amountTooSmall: "请输入至少 {{minimum}} {{unit}}",
     insufficientCkb: "超出您持有的 CKB",
     insufficientIckb: "超出您持有的 iCKB",
+    tooBigForOne: "超过单笔交易可兑换的数量",
     insufficientCapacity: "剩余 CKB 不足以支付单元空间和网络手续费",
     inputsPending: "另一笔交易正在确认中",
     previewLoading: "正在生成预览……",
