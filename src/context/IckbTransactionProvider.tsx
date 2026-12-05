@@ -100,11 +100,11 @@ export function IckbTransactionProvider({
           }
           // A cause, on `sent` or `pending`, is a broadcast or read the SDK retries by itself: logged,
           // not shown, since the transaction may still confirm and the error would read as a
-          // failure. The plain wait reads as Deposit's and Transfer's; the hash shows once there is
-          // a reason to look.
+          // failure. The plain wait reads as Deposit's and Transfer's. The hash links only from
+          // final outcomes, since a waiting message gives no reason yet to look it up.
           if (step.cause) {
             console.warn("iCKB transaction retrying:", step.cause);
-            progress(`ickbTx.retrying ${hash}`, withTx("ickbTx.retrying", hash));
+            progress(t("ickbTx.retrying"));
           } else {
             progress(t("notifications.pendingTransaction"));
           }

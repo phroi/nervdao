@@ -232,7 +232,7 @@ const zh = {
     cellSpaceBack: "单元空间，现在返还",
   },
   ickbTx: {
-    retrying: "交易 <tx>{{hash}}</tx> 已发送，正在重试网络确认……",
+    retrying: "交易已发送，正在重试网络确认……",
     abandoned: "网络接收交易 <tx>{{hash}}</tx> 之前兑换已过截止时间，因此不会再次发送。之前发出的副本仍可能确认，请在浏览器中查看。",
     confirmed: "交易已确认：<tx>{{hash}}</tx>",
     notSigned: "未签名：{{error}}",
