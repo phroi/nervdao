@@ -3,7 +3,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
-import { ageOf, directionIcons, formatTime, readyIn } from "@/cores/ickb";
+import { ageOf, directionIcons, directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
 
 /*
@@ -13,7 +13,6 @@ import { formatBalance } from "@/utils/stringUtils";
  * will be ready, or how long ago it was requested.
  */
 
-const unitOf = (direction: ickb.ConversionDirection) => (direction === "ckb-to-ickb" ? "CKB" : "iCKB");
 const amountOf = (amount: bigint) => formatBalance(ccc.fixedPointToString(amount));
 
 /**
@@ -80,7 +79,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
       />
       <div className="mt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
         <span className="font-play text-lg font-bold text-white tabular-nums">
-          {amountOf(amount)} {unitOf(direction)}
+          {amountOf(amount)} {directionUnits[direction][0]}
         </span>
         <span className={`whitespace-nowrap px-2 py-0.5 rounded text-xs ${badgeColor}`}>
           {t(`ickbOrderItem.${collectable}`)}
@@ -116,7 +115,7 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
         title={formatTime(timestamp)}
       />
       <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
-        {amountOf(amount)} {unitOf(direction)}
+        {amountOf(amount)} {directionUnits[direction][0]}
       </div>
     </a>
   );

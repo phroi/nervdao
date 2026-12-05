@@ -2,6 +2,7 @@ import React, { useId, useMemo } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
+import { directionUnits } from "@/cores/ickb";
 
 // The plot's coordinate box; the SVG stretches it to the card's width, its stroke unscaled.
 const W = 400;
@@ -28,7 +29,7 @@ export function IckbRateChart({
   const { client } = ccc.useCcc();
   const gradientId = useId();
   const isCkb = direction === "ckb-to-ickb";
-  const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
+  const [inUnit, outUnit] = directionUnits[direction];
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
 
   // The amount the curve is scaled by: what is typed, at least 1 so an empty field shows 1, and

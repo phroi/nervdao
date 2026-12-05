@@ -6,7 +6,7 @@ import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { directionIcons, formatTime, readyIn } from "@/cores/ickb";
+import { directionIcons, directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
@@ -46,7 +46,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const previewFailed = isCurrent && preview.isError;
 
   const isCkb = direction === "ckb-to-ickb";
-  const [inUnit, outUnit] = isCkb ? ["CKB", "iCKB"] : ["iCKB", "CKB"];
+  const [inUnit, outUnit] = directionUnits[direction];
   const [native, collectable] = isCkb
     ? [state.ckbNative, state.ckbCollectable]
     : [state.ickbNative, state.ickbCollectable];

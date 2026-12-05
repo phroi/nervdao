@@ -22,6 +22,12 @@ export const directionIcons: Record<ickb.ConversionDirection, LucideIcon> = {
   "ickb-to-ckb": Box,
 };
 
+/** Each direction's units: what it spends, then what it yields. */
+export const directionUnits: Record<ickb.ConversionDirection, readonly [string, string]> = {
+  "ckb-to-ickb": ["CKB", "iCKB"],
+  "ickb-to-ckb": ["iCKB", "CKB"],
+};
+
 /**
  * A conversion's date and time to the minute, in the browser's locale. Ready is an estimate and
  * the other times only date a conversion, so seconds would claim precision or add noise.

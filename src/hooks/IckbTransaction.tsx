@@ -6,7 +6,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { identityKey, markSent, readMoment, setSend, useSend } from "@/cores/ickb";
+import { directionUnits, identityKey, markSent, readMoment, setSend, useSend } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -210,7 +210,7 @@ export function failureLabel(
     case "amount-too-small":
       return t("ickbTxInfo.amountTooSmall", {
         minimum: ccc.fixedPointToString(failure.minimum),
-        unit: direction === "ckb-to-ickb" ? "CKB" : "iCKB",
+        unit: directionUnits[direction][0],
       });
     case "insufficient-ckb":
       return t("ickbTxInfo.insufficientCkb");
