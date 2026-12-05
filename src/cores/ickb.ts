@@ -111,6 +111,18 @@ export async function readHistoryPage(
   return { entries, hasMore: false };
 }
 
+// The app's state reads and sends in the order they began, so no conversion is built on a state
+// read before the app's last send ended (useConversionPreview). A counter, not the clock: the
+// refresh a send's end starts often begins within the same millisecond.
+let moments = 0;
+const readMoments = new WeakMap<ickb.State, number>();
+
+/** A moment after every one taken so far. */
+export const nextMoment = () => ++moments;
+
+/** The moment a state's read began; 0 for one ickbStateOptions did not read. */
+export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
+
 /**
  * The account's iCKB state, read once per signer and shared by every screen through the
  * app-wide query cache: what the dashboard and the iCKB page show, and what a conversion
@@ -119,7 +131,15 @@ export async function readHistoryPage(
 export function ickbStateOptions(signer: ccc.Signer | undefined) {
   return queryOptions({
     queryKey: ["ickbState", identityKey(signer)],
-    queryFn: signer ? () => ickb.readState(signer) : skipToken,
+    queryFn: signer
+      ? async () => {
+          // Taken at the start: a read still running as a send ends may miss it.
+          const at = nextMoment();
+          const state = await ickb.readState(signer);
+          readMoments.set(state, at);
+          return state;
+        }
+      : skipToken,
     // A minute, as the iCKB DApp refreshes; the app's own sends refresh at once.
     refetchInterval: 60_000,
   });
