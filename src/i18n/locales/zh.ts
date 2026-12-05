@@ -156,6 +156,7 @@ const zh = {
     receive: "您将获得",
     request: "申请兑换",
     enterAmount: "输入金额",
+    signing: "请在钱包中签名……",
     toBeConfirmed: "确认中……",
   },
   ickbActiveOrders: {

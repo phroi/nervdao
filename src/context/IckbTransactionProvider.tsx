@@ -73,7 +73,7 @@ export function IckbTransactionProvider({
     if (!signer || busy) {
       return false;
     }
-    setSend({ busy: true });
+    setSend({ busy: true, sent: false });
     let progressId: string | undefined;
     let shown: string | undefined;
     // Replaced only when its text changes, so a step every 10 s doesn't flicker it.
@@ -93,7 +93,11 @@ export function IckbTransactionProvider({
           wentThrough = true;
           showNotification("success", withTx("ickbTx.confirmed", hash));
         } else if (step.ok) {
-          sentAt ??= Date.now();
+          // The first step after the wallet signs: the action now waits for the network.
+          if (sentAt === undefined) {
+            sentAt = Date.now();
+            setSend({ sent: true });
+          }
           // A cause, on `sent` or `pending`, is a broadcast or read the SDK retries by itself: logged,
           // not shown, since the transaction may still confirm and the error would read as a
           // failure. The plain wait reads as Deposit's and Transfer's; the hash shows once there is
@@ -190,9 +194,9 @@ export function useConversionPreview(
   const signer = ccc.useSigner();
   const send = useSend();
   const frozen = send.busy || readMoment(state) < send.at;
-  // What a frozen card's button reads: after a send that sent nothing, the wait is for a new
-  // preview, not for a confirmation.
-  const frozenLabel = send.busy || send.sent ? "ickbRequest.toBeConfirmed" : "ickbTxInfo.previewLoading";
+  // What a frozen card's button reads: the wallet until it signs, then the network; after a send
+  // that sent nothing, the wait is for a new preview, not for a confirmation.
+  const frozenLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The SDK throws on a collection with nothing to collect.

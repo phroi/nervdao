@@ -131,7 +131,7 @@ const idle = {
   busy: false,
   /** The moment the app's last send ended, 0 before any. */
   at: 0,
-  /** Whether that send put a transaction on the network, or may have. */
+  /** Whether the running or last send put a transaction on the network, or may have. */
   sent: false,
 };
 let send = idle;
