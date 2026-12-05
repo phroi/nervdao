@@ -7,7 +7,7 @@ import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
 import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
 import { directionIcons, formatTime, readyIn } from "@/cores/ickb";
-import { failureLabel, useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
+import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
 import { IckbRateChart } from "./IckbRateChart";
@@ -24,7 +24,7 @@ const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const [direction, setDirection] = useState<ickb.ConversionDirection>("ckb-to-ickb");
   const { t, i18n } = useTranslation();
-  const { convert } = useIckbTransaction();
+  const convert = useConvert();
   const [text, setText] = useState("");
   const [clearing, setClearing] = useState(false);
   const [settledText, setSettledText] = useState("");

@@ -123,7 +123,7 @@ const nextMoment = () => ++moments;
 /** The moment a state's read began; 0 for one ickbStateOptions did not read. */
 export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
 
-// The app's sends as module state, not a provider's: the provider remounts on a wallet
+// The app's sends as module state, not a component's: the iCKB page remounts on a wallet
 // reconnect, reusing the signer object, which would forget the last send and re-enable the
 // buttons in the middle of one. Accepted: a wallet signature that never settles keeps every
 // account's buttons locked until a reload.

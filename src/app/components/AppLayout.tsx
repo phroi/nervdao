@@ -17,7 +17,6 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import Transfer from "./Transfer";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { IckbTransactionProvider } from "@/context/IckbTransactionProvider";
 import { ickbStateOptions, identityKey } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
 import { useQuery } from "@tanstack/react-query";
@@ -204,7 +203,8 @@ const AppLayout: React.FC = () => {
       case "transfer":
         return <Transfer />;
       case "ickb":
-        return <Ickb />;
+        // Keyed by signer: its held preview and typed amount belong to one account.
+        return <Ickb key={identityKey(signer)} />;
     }
   };
 
@@ -357,11 +357,7 @@ const AppLayout: React.FC = () => {
         {currentPage === "ickb" && ickbState && (
           <IckbStats state={ickbState} className="flex lg:hidden -mt-1 mb-4" />
         )}
-        {/* Keyed by signer: another wallet starts not busy, while the old wallet's send keeps
-            running to its outcome. */}
-        <IckbTransactionProvider key={identityKey(signer)}>
-          {renderContent()}
-        </IckbTransactionProvider>
+        {renderContent()}
       </main>
       {/* clickable, so its Learn more link can be followed. */}
       <Tooltip id="top-tooltip" openOnClick clickable place="bottom-start" {...tooltipLook}>

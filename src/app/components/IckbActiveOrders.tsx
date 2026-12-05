@@ -2,7 +2,7 @@ import React from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { IckbOngoingCard } from "./IckbConversionCards";
-import { failureLabel, useConversionPreview, useIckbTransaction } from "@/context/IckbTransactionProvider";
+import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
 import { Amount } from "./Amount";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,7 @@ import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     const { t } = useTranslation();
-    const { convert } = useIckbTransaction();
+    const convert = useConvert();
     // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
     // Built ahead like Request's, and the card drawn from the state of that build, so the

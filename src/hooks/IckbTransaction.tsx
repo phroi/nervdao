@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,29 +18,14 @@ const WATCH_LIMIT_MS = 10 * 60 * 1000;
 
 type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 
-interface IckbTransaction {
-  /**
-   * Signs, sends and watches the build on screen, so the wallet signs what the page shows.
-   * True once it went through: committed, or sent and still pending at the watch limit. A
-   * declined signature, an expiry or a rejection is false, so the form keeps its amount for
-   * another try.
-   */
-  convert: (built: Built) => Promise<boolean>;
-}
-
-const IckbTransactionContext = createContext<IckbTransaction | undefined>(
-  undefined,
-);
-
 /**
- * The app's one iCKB transaction at a time. Session only: a reload drops the watch, and
- * the next conversion is built from committed cells.
+ * Signs, sends and watches the build on screen, so the wallet signs what the page shows; one
+ * at a time app-wide (useSend). True once it went through: committed, or sent and still pending
+ * at the watch limit. A declined signature, an expiry or a rejection is false, so the form
+ * keeps its amount for another try. Session only: a reload drops the watch, and the next
+ * conversion is built from committed cells.
  */
-export function IckbTransactionProvider({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function useConvert() {
   const signer = ccc.useSigner();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
@@ -69,7 +54,7 @@ export function IckbTransactionProvider({
 
   // Runs the SDK's commit loop to its last step, or to the watch limit, one notification per
   // step.
-  const convert = async (built: Built) => {
+  return async (built: Built) => {
     if (!signer || busy) {
       return false;
     }
@@ -151,22 +136,6 @@ export function IckbTransactionProvider({
       setSend({ busy: false, sent: false });
     }
   };
-
-  return (
-    <IckbTransactionContext.Provider value={{ convert }}>
-      {children}
-    </IckbTransactionContext.Provider>
-  );
-}
-
-export function useIckbTransaction(): IckbTransaction {
-  const context = useContext(IckbTransactionContext);
-  if (context === undefined) {
-    throw new Error(
-      "useIckbTransaction must be used within an IckbTransactionProvider",
-    );
-  }
-  return context;
 }
 
 type Preview = { state: ickb.State; built: ickb.ConversionTransactionResult };
@@ -176,7 +145,7 @@ type Preview = { state: ickb.State; built: ickb.ConversionTransactionResult };
  * component state rather than read from the query, so it changes only when a build settles:
  * a state refresh keeps the previous pair on screen and signable until the new build is in,
  * so the button never dims; a failure, or nothing to build, clears it. Tied to the direction
- * and amount (the provider is keyed by signer), so it never outlives either.
+ * and amount (the iCKB page is keyed by signer), so it never outlives either.
  *
  * Frozen from a send's start until a state read begun after the app's last send arrives: the
  * card keeps the pair it showed, even against a build already running, and its controls stay
@@ -200,7 +169,7 @@ export function useConversionPreview(
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The SDK throws on a collection with nothing to collect.
   const canBuild = amount > ccc.Zero || state.hasCollectable;
-  // The provider is keyed by signer, and a state read belongs to one signer.
+  // The iCKB page is keyed by signer, and a state read belongs to one signer.
   const id = `${way}/${amount}`;
   const { data, isError } = useQuery({
     queryKey: ["ickbPreview", id, identityKey(state)],
