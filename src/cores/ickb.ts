@@ -135,6 +135,9 @@ export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
 export function markSent(queryClient: QueryClient) {
   lastSend = nextMoment();
   sendListeners.forEach((listener) => listener());
+  // Cancelled first: every read in flight began before the send, and invalidating alone lets a
+  // first read, one without data yet, run on, leaving the cards to wait for the interval.
+  void queryClient.cancelQueries({ queryKey: ["ickbState"] });
   void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
 }
 
