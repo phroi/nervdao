@@ -160,7 +160,7 @@ const zh = {
     toBeConfirmed: "确认中……",
   },
   ickbActiveOrders: {
-    extract: "领取",
+    collect: "领取",
     noActiveOrders: "暂无进行中的兑换",
     nothingToCollect: "暂无可领取",
   },
@@ -168,11 +168,11 @@ const zh = {
     none: "兑换中",
     some: "部分可领取",
     all: "可领取",
-    estimatedFill: "就绪：{{date}}",
+    ready: "就绪：{{date}}",
   },
   ickbHistoryOrders: {
     none: "暂无已完成的兑换",
-    viewAllHistory: "显示更多",
+    showMore: "显示更多",
     info: "已全部领取的兑换；在此之前它们显示在“领取”中。按申请时间由新到旧排列。点击一笔可在浏览器中查看其交易。",
     requestedAgo: "申请：{{age}}",
   },
@@ -191,7 +191,7 @@ const zh = {
     tipDesc: "每次申请也会领取可领取的部分，无需先点“领取”。",
   },
   ickbOrderInfo: {
-    whatAreActiveOrders: "这里显示什么？",
+    title: "这里显示什么？",
     desc: "您的兑换，每笔保留到您领取为止；点击一笔可在浏览器中查看其交易。每笔兑换处于：",
     tip: "提示",
     stateLabel: "{{state}}：",

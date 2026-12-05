@@ -12,7 +12,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     // What any request does, for the heading's info: the Via row's words with
     // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
-        whatAreActiveOrders: t("ickbRequestInfo.title"),
+        title: t("ickbRequestInfo.title"),
         desc: t("ickbRequestInfo.desc"),
         states: (["order", "direct-plus-order"] as const).map((way) => ({
             state: "way" as const,

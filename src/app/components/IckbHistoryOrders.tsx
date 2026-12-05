@@ -62,7 +62,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
             <IckbStep
                 n={3}
                 info={IckbOrderInfo({
-                    whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"),
+                    title: t("ickbOrderInfo.title"),
                     desc: t("ickbHistoryOrders.info"),
                 })}
                 className="mb-4"
@@ -82,9 +82,9 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                         aria-busy={isGrowing}
                     >
                         {isGrowing ? (
-                            <ButtonLoadingContent>{t("ickbHistoryOrders.viewAllHistory")}</ButtonLoadingContent>
+                            <ButtonLoadingContent>{t("ickbHistoryOrders.showMore")}</ButtonLoadingContent>
                         ) : (
-                            t("ickbHistoryOrders.viewAllHistory")
+                            t("ickbHistoryOrders.showMore")
                         )}
                     </button>
                 ) : undefined}</>

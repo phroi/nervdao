@@ -35,12 +35,12 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     ) : !built ? (
         <ButtonLoadingContent>{t("ickbTxInfo.previewLoading")}</ButtonLoadingContent>
     ) : (
-        t("ickbActiveOrders.extract")
+        t("ickbActiveOrders.collect")
     );
     // What the cards list, for the heading's info: each badge state under its
     // badge's own label, so the two never read differently.
     const info = IckbOrderInfo({
-        whatAreActiveOrders: t("ickbOrderInfo.whatAreActiveOrders"),
+        title: t("ickbOrderInfo.title"),
         desc: t("ickbOrderInfo.desc"),
         states: (["none", "some", "all"] as const).map((state) => ({
             state,

@@ -111,7 +111,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     }
     const request = t("ickbRequest.request");
     // Every request also collects what is ready; the button says so in the two phases' words.
-    return state.hasCollectable ? `${request} + ${t("ickbActiveOrders.extract")}` : request;
+    return state.hasCollectable ? `${request} + ${t("ickbActiveOrders.collect")}` : request;
   })();
 
   return (

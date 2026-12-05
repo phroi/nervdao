@@ -74,7 +74,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
     >
       <ConversionTopLine
         direction={direction}
-        status={converting ? t("ickbOrderItem.estimatedFill", { date: readyIn(readyAt, i18n.language) }) : undefined}
+        status={converting ? t("ickbOrderItem.ready", { date: readyIn(readyAt, i18n.language) }) : undefined}
         title={formatTime(readyAt)}
       />
       <div className="mt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">

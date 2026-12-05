@@ -66,7 +66,7 @@ const Info = styled.div`
 `;
 
 interface IckbOrderInfoProps {
-    whatAreActiveOrders: string;
+    title: string;
     desc: string;
     /** Labelled items, when the info has some; the tone is the li's class, each with its color above. */
     states?: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
@@ -80,7 +80,7 @@ export function IckbOrderInfo(props: IckbOrderInfoProps) {
 
 
         <Info >
-            <h4>{props.whatAreActiveOrders}</h4>
+            <h4>{props.title}</h4>
             <p>{props.desc}</p>
             {props.states && (
                 <ul>

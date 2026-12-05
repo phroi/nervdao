@@ -160,7 +160,7 @@ const en = {
     toBeConfirmed: "Confirming...",
   },
   ickbActiveOrders: {
-    extract: "Collect",
+    collect: "Collect",
     noActiveOrders: "No ongoing conversions",
     nothingToCollect: "Nothing to collect yet",
   },
@@ -168,11 +168,11 @@ const en = {
     none: "Converting",
     some: "Partially collectable",
     all: "Collectable",
-    estimatedFill: "Ready: {{date}}",
+    ready: "Ready: {{date}}",
   },
   ickbHistoryOrders: {
     none: "No completed conversions yet",
-    viewAllHistory: "Show more",
+    showMore: "Show more",
     info: "Your conversions once fully collected; until then they are in Collect. Ordered by request, newest first. Click one to see its transaction in the explorer.",
     requestedAgo: "Requested: {{age}}",
   },
@@ -191,7 +191,7 @@ const en = {
     tipDesc: "Each request also collects what is collectable, so you need not press Collect first.",
   },
   ickbOrderInfo: {
-    whatAreActiveOrders: "What is listed here?",
+    title: "What is listed here?",
     desc: "Your conversions, each until you collect it; click one to see its transaction in the explorer. Each one is:",
     tip: "Tip",
     stateLabel: "{{state}}: ",
