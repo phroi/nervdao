@@ -3,6 +3,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { useNotification } from "@/context/NotificationProvider";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
+import { markSent } from "@/cores/ickb";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -105,8 +106,6 @@ const DepositForm: React.FC = () => {
       );
       setDepositPending(true);
       await signer.client.waitTransaction(txHash);
-      // Committed: the iCKB state reads again, so an iCKB build that waited on its inputs goes ahead.
-      void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
       showNotification("success", t("notifications.committed"));
     } catch (error) {
       showNotification(
@@ -115,6 +114,7 @@ const DepositForm: React.FC = () => {
       );
     } finally {
       if (progressId) removeNotification(progressId);
+      markSent(queryClient);
       setTransTbc(false);
       setDepositPending(false);
     }

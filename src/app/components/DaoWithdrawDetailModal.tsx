@@ -10,6 +10,7 @@ import { useNotification } from "@/context/NotificationProvider";
 import { getClaimEpoch } from "@/utils/epoch";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
+import { markSent } from "@/cores/ickb";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 interface DaoWithdrawDetailModalProps {
@@ -140,8 +141,6 @@ export function DaoWithdrawDetailModal({
       );
       setIsPending(true);
       await signer.client.waitTransaction(result);
-      // Committed: the iCKB state reads again, so an iCKB build that waited on its inputs goes ahead.
-      void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
       showNotification("success", t("notifications.withdrawSuccess", { hash: result }));
     } catch (error) {
       showNotification(
@@ -150,6 +149,7 @@ export function DaoWithdrawDetailModal({
       );
     } finally {
       if (progressId) removeNotification(progressId);
+      markSent(queryClient);
       setIsSubmitting(false);
       setIsPending(false);
     }

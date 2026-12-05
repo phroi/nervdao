@@ -5,7 +5,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ickbStateOptions } from "@/cores/ickb";
+import { ickbStateOptions, markSent } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
@@ -224,12 +224,12 @@ const Transfer: React.FC = () => {
       setAmount("");
       setTransactionFee("-");
       setShowMaxBalanceHint(false);
-      void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
       await refreshBalance();
     } catch (error) {
       showNotification("error", formatError(error));
     } finally {
       if (progressId) removeNotification(progressId);
+      markSent(queryClient);
       setIsSubmitting(false);
       setIsPending(false);
     }

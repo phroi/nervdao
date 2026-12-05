@@ -1,6 +1,7 @@
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
+import { queryOptions, skipToken, useQuery, type QueryClient } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import type { TFunction } from "i18next";
 import { Box, createLucideIcon, type LucideIcon } from "lucide-react";
 
@@ -113,15 +114,41 @@ export async function readHistoryPage(
 
 // The app's state reads and sends in the order they began, so no conversion is built on a state
 // read before the app's last send ended (useConversionPreview). A counter, not the clock: the
-// refresh a send's end starts often begins within the same millisecond.
+// refresh a send's end starts often begins within the same millisecond. Module state, not a
+// provider's: the provider remounts on a wallet reconnect, which would forget the last send.
 let moments = 0;
 const readMoments = new WeakMap<ickb.State, number>();
+let lastSend = 0;
+const sendListeners = new Set<() => void>();
 
-/** A moment after every one taken so far. */
-export const nextMoment = () => ++moments;
+const nextMoment = () => ++moments;
 
 /** The moment a state's read began; 0 for one ickbStateOptions did not read. */
 export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
+
+/**
+ * Ends any of the app's sends, iCKB or not and whatever its outcome: what it spent or created
+ * changes the cells an iCKB conversion builds on, so no preview may use a state read before now,
+ * and the refresh brings one read after. History follows on its own: its query is keyed by the
+ * state read.
+ */
+export function markSent(queryClient: QueryClient) {
+  lastSend = nextMoment();
+  sendListeners.forEach((listener) => listener());
+  void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+}
+
+function subscribeSends(listener: () => void) {
+  sendListeners.add(listener);
+  return () => {
+    sendListeners.delete(listener);
+  };
+}
+
+/** The moment the app's last send ended, 0 before any; re-renders at each send's end. */
+export function useLastSend() {
+  return useSyncExternalStore(subscribeSends, () => lastSend, () => 0);
+}
 
 /**
  * The account's iCKB state, read once per signer and shared by every screen through the

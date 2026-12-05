@@ -6,7 +6,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { conversionFailureMessage, identityKey, nextMoment, readMoment, type ConversionFailure } from "@/cores/ickb";
+import { conversionFailureMessage, identityKey, markSent, readMoment, useLastSend, type ConversionFailure } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -21,8 +21,6 @@ type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 interface IckbTransaction {
   /** From the click until the outcome is shown: no other conversion may start. */
   isBusy: boolean;
-  /** The moment (nextMoment) the app's last send ended, 0 before any. */
-  lastSend: number;
   /**
    * Signs, sends and watches the build on screen, so the wallet signs what the page shows.
    * True once it went through: committed, or sent and still pending at the watch limit. A
@@ -70,7 +68,6 @@ export function IckbTransactionProvider({
     />
   );
   const [isBusy, setIsBusy] = useState(false);
-  const [lastSend, setLastSend] = useState(0);
 
   // Runs the SDK's commit loop to its last step, or to the watch limit, one notification
   // per step. True when it committed or is still pending at the limit: sent either way.
@@ -149,19 +146,16 @@ export function IckbTransactionProvider({
       showNotification("error", t("ickbTx.unexpectedError"));
       return false;
     } finally {
-      // Whatever the outcome, a build that went out is spent or dead, so from here no preview
-      // uses a state read before now, and the refresh brings one read after. Not awaited: busy
-      // ends with the outcome, and a refresh that fails, or waits for the page while the user
-      // is elsewhere, leaves the buttons preparing rather than offering the pre-send state.
-      // History follows the new state on its own: its query is keyed by the state read.
-      setLastSend(nextMoment());
-      void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+      // Busy ends with the outcome, not with the refresh markSent starts: a refresh that fails,
+      // or waits for the page while the user is elsewhere, leaves the buttons preparing rather
+      // than offering the pre-send state.
+      markSent(queryClient);
       setIsBusy(false);
     }
   };
 
   return (
-    <IckbTransactionContext.Provider value={{ isBusy, lastSend, convert }}>
+    <IckbTransactionContext.Provider value={{ isBusy, convert }}>
       {children}
     </IckbTransactionContext.Provider>
   );
@@ -195,7 +189,8 @@ export function useConversionPreview(
   amount: bigint,
 ) {
   const signer = ccc.useSigner();
-  const { isBusy, lastSend } = useIckbTransaction();
+  const { isBusy } = useIckbTransaction();
+  const lastSend = useLastSend();
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The SDK throws on a collection with nothing to collect.
@@ -214,9 +209,6 @@ export function useConversionPreview(
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
     // same key on focus could fail beside the build still shown.
     staleTime: Infinity,
-    // Dropped once no card shows it: back on the page after a send made elsewhere, a cached
-    // build from before that send must not come back signable.
-    gcTime: 0,
   });
   const [held, setHeld] = useState<{ id: string; preview: Preview }>();
   const next = data ? { id, preview: data } : isError || !canBuild ? undefined : held;
