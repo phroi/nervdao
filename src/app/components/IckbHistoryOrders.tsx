@@ -35,7 +35,13 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         // on its own, it could run a minute ahead.
         queryKey: ["ickbHistory", key, identityKey(state), limit],
         queryFn: signer
-            ? async () => ({ ...(await readHistoryPage(signer, limit + ongoing)), limit })
+            ? async () => {
+                const page = await readHistoryPage(signer, limit + ongoing).catch((error: unknown) => {
+                    console.error("iCKB history read failed:", error);
+                    throw error;
+                });
+                return { ...page, limit };
+            }
             : skipToken,
         // A longer page keeps the shorter one on screen while it loads, but never another wallet's.
         placeholderData: (previous, previousQuery) =>
