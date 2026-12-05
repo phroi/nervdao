@@ -94,11 +94,13 @@ export function IckbTransactionProvider({
           showNotification("success", withTx("ickbTx.confirmed", hash));
         } else if (step.ok) {
           sentAt ??= Date.now();
-          // A cause on a step that isn't last is a read or broadcast the SDK retries. The plain
-          // wait reads as Deposit's and Transfer's; the hash shows once there is a reason to look.
+          // A cause on `sent` is what the first broadcast got instead of a clear acceptance; on
+          // `pending`, a read or broadcast the SDK retries. The plain wait reads as Deposit's and
+          // Transfer's; the hash shows once there is a reason to look.
           if (step.cause) {
             const error = step.cause.message;
-            progress(`${hash} ${error}`, withTx("ickbTx.retrying", hash, { error }));
+            const key = step.status === "sent" ? "ickbTx.firstSend" : "ickbTx.retrying";
+            progress(`${key} ${hash} ${error}`, withTx(key, hash, { error }));
           } else {
             progress(t("notifications.pendingTransaction"));
           }

@@ -9,7 +9,7 @@ const zh = {
     omiga: "Omiga",
     source: "源代码",
     language: "语言",
-    max: "最大限度",
+    max: "最大",
   },
   connectWalletPage: {
     subtitle: "兼容主流钱包的 Nervos DAO 一站式门户",
@@ -104,8 +104,8 @@ const zh = {
   transferForm: {
     sendCkb: "发送 CKB",
     sendIckb: "发送 iCKB",
-    availableCkb: "可用 CKB",
-    availableIckb: "可用 iCKB",
+    availableCkb: "钱包中的 CKB",
+    availableIckb: "钱包中的 iCKB",
     cellSpace: "单元空间，随 iCKB 一同发送",
     recipientAddress: "接收地址",
     enterRecipientAddress: "输入 CKB 地址",
@@ -160,7 +160,7 @@ const zh = {
   },
   ickbActiveOrders: {
     extract: "领取",
-    noActiveOrders: "暂无兑换",
+    noActiveOrders: "暂无进行中的兑换",
     nothingToCollect: "暂无可领取",
   },
   ickbOrderItem: {
@@ -225,11 +225,12 @@ const zh = {
     insufficientCkb: "超出您持有的 CKB",
     insufficientIckb: "超出您持有的 iCKB",
     insufficientCapacity: "剩余 CKB 不足以支付单元空间和网络手续费",
-    inputsPending: "您有一笔交易正在确认中",
+    inputsPending: "另一笔交易正在确认中",
     previewLoading: "正在生成预览……",
     cellSpaceBack: "单元空间，现在返还",
   },
   ickbTx: {
+    firstSend: "首次发送 <tx>{{hash}}</tx>：{{error}}",
     retrying: "正在重试 <tx>{{hash}}</tx>：{{error}}",
     abandoned: "网络接收 <tx>{{hash}}</tx> 之前兑换已过截止时间，因此不再发送。之前发出的副本仍可能上链，请在浏览器中查看。",
     confirmed: "交易已确认：<tx>{{hash}}</tx>",
@@ -238,7 +239,7 @@ const zh = {
     rejected: "交易 <tx>{{hash}}</tx> 被拒绝：{{detail}}",
     noDetail: "节点未给出原因",
     unexpectedError: "出现错误，请稍后重试。",
-    stillPending: "交易 <tx>{{hash}}</tx> 仍在等待，请在浏览器中查看。",
+    stillPending: "交易 <tx>{{hash}}</tx> 仍在确认中，请在浏览器中查看。",
   },
   notifications: {
     invalidRedeem: "未知错误，无效的赎回",
@@ -249,7 +250,7 @@ const zh = {
     redeemSuccess: "赎回成功：{{hash}}",
     withdrawSuccess: "提取成功：{{hash}}",
     minimalDepositAmount: "最小存款金额为 {{amount}} CKB",
-    pendingTransaction: "交易已发送，等待上链",
+    pendingTransaction: "交易已发送，等待网络确认……",
     committed: "交易已成功上链",
   },
 };

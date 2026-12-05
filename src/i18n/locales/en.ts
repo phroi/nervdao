@@ -104,8 +104,8 @@ const en = {
   transferForm: {
     sendCkb: "Send CKB",
     sendIckb: "Send iCKB",
-    availableCkb: "Available CKB",
-    availableIckb: "Available iCKB",
+    availableCkb: "CKB in wallet",
+    availableIckb: "iCKB in wallet",
     cellSpace: "Cell space, sent with the iCKB",
     recipientAddress: "Recipient Address",
     enterRecipientAddress: "Enter CKB address",
@@ -160,7 +160,7 @@ const en = {
   },
   ickbActiveOrders: {
     extract: "Collect",
-    noActiveOrders: "No conversions",
+    noActiveOrders: "No ongoing conversions",
     nothingToCollect: "Nothing to collect yet",
   },
   ickbOrderItem: {
@@ -225,11 +225,12 @@ const en = {
     insufficientCkb: "More CKB than you have",
     insufficientIckb: "More iCKB than you have",
     insufficientCapacity: "Not enough spare CKB for the cells and the network fee",
-    inputsPending: "Your pending transaction is confirming",
+    inputsPending: "Another transaction is confirming",
     previewLoading: "Preparing preview...",
     cellSpaceBack: "Cell space, back now",
   },
   ickbTx: {
+    firstSend: "First send <tx>{{hash}}</tx>: {{error}}",
     retrying: "Retrying <tx>{{hash}}</tx>: {{error}}",
     abandoned: "The conversion's deadline passed before the network took <tx>{{hash}}</tx>, so it is no longer sent. An earlier copy may still land: check it on the explorer.",
     confirmed: "Transaction confirmed: <tx>{{hash}}</tx>",
@@ -238,7 +239,7 @@ const en = {
     rejected: "Transaction <tx>{{hash}}</tx> rejected: {{detail}}",
     noDetail: "the node gave no reason",
     unexpectedError: "Something went wrong. Please try again later.",
-    stillPending: "Transaction <tx>{{hash}}</tx> still pending. Check it on the explorer.",
+    stillPending: "Transaction <tx>{{hash}}</tx> still confirming. Check it on the explorer.",
   },
   notifications: {
     invalidRedeem: "Unknown error, invalid redeem",
@@ -249,7 +250,7 @@ const en = {
     redeemSuccess: "Redeem Success: {{hash}}",
     withdrawSuccess: "Withdraw Success: {{hash}}",
     minimalDepositAmount: "Minimal deposit amount is {{amount}}",
-    pendingTransaction: "Transaction sent, awaiting confirmation",
+    pendingTransaction: "Transaction sent. Waiting for network confirmation...",
     committed: "Transaction confirmed on-chain",
   },
 };
