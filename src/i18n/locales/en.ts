@@ -156,7 +156,7 @@ const en = {
     receive: "You'll receive",
     request: "Request conversion",
     enterAmount: "Enter an amount",
-    signing: "Sign in your wallet...",
+    signing: "Waiting for signature...",
     toBeConfirmed: "Confirming...",
   },
   ickbActiveOrders: {
