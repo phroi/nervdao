@@ -104,8 +104,8 @@ const en = {
   transferForm: {
     sendCkb: "Send CKB",
     sendIckb: "Send iCKB",
-    availableCkb: "CKB in wallet",
-    availableIckb: "iCKB in wallet",
+    availableCkb: "Available CKB",
+    availableIckb: "Available iCKB",
     cellSpace: "Cell space, sent with the iCKB",
     recipientAddress: "Recipient Address",
     enterRecipientAddress: "Enter CKB address",
