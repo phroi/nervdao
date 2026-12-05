@@ -20,6 +20,8 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     const state = shown?.state ?? live;
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
+    // A row without its figure: "..." only while the build is on its way, "-" with none coming.
+    const noFigure = !state.hasCollectable || built?.ok === false || isError ? "-" : "...";
     const buttonText = isBusy ? (
         // Busy as the Request button reads, so an action started here says so here too,
         // where a phone's screen is.
@@ -68,27 +70,24 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                 {/* What the signed collection returns beyond the cards' amounts and what it costs,
                     as NervDAO shows every transaction's fee before signing. Styled as Request's
                     preview rows (white labels, space-y-2), the kind they are, not as its gray
-                    In wallet / Collectable balance rows. Only while something is collectable:
-                    otherwise there is no collection to price, and a standing "..." read as
-                    loading; the button's "Nothing to collect yet" says it alone. */}
-                {state.hasCollectable && (
+                    In wallet / Collectable balance rows. Always there, so the card does not jump
+                    when something becomes collectable. */}
                 <div className="mt-4 space-y-2">
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.cellSpaceBack")}</span>
                         <Amount
-                            value={shown ? ccc.fixedPointToString(shown.state.cellSpaceCollectable) : "..."}
+                            value={shown ? ccc.fixedPointToString(shown.state.cellSpaceCollectable) : noFigure}
                             unit={shown ? "CKB" : ""}
                         />
                     </div>
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.fee")}</span>
                         <Amount
-                            value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : "..."}
+                            value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : noFigure}
                             unit={built?.ok ? "CKB" : ""}
                         />
                     </div>
                 </div>
-                )}
                 <button
                     className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
                     onClick={collect}
