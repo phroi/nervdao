@@ -125,7 +125,8 @@ export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
 
 // The app's sends as module state, not a provider's: the provider remounts on a wallet
 // reconnect, reusing the signer object, which would forget the last send and re-enable the
-// buttons in the middle of one.
+// buttons in the middle of one. Accepted: a wallet signature that never settles keeps every
+// account's buttons locked until a reload.
 const idle = {
   /** From an iCKB conversion's click until its outcome is shown: no other may start. */
   busy: false,
