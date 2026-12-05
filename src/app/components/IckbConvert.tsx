@@ -24,8 +24,9 @@ const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const [direction, setDirection] = useState<ickb.ConversionDirection>("ckb-to-ickb");
   const { t, i18n } = useTranslation();
-  const { isBusy, convert } = useIckbTransaction();
+  const { convert } = useIckbTransaction();
   const [text, setText] = useState("");
+  const [clearing, setClearing] = useState(false);
   const [settledText, setSettledText] = useState("");
   useEffect(() => {
     const handler = setTimeout(() => setSettledText(text), PREVIEW_SETTLE_MS);
@@ -34,6 +35,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const amount = ccc.fixedPointFrom(text);
   const settled = ccc.fixedPointFrom(settledText);
   const preview = useConversionPreview(live, direction, settled);
+  const { frozen } = preview;
   // A build for an amount still being typed describes another conversion.
   const isCurrent = amount > ccc.Zero && settled === amount;
   const shown = isCurrent ? preview.shown : undefined;
@@ -69,15 +71,20 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   };
 
   // The amount clears only once the conversion went through: after a declined signature or an
-  // expiry it stays for another try, rebuilt from the fresh state.
+  // expiry it stays for another try, rebuilt from the fresh state. It clears as the card
+  // unfreezes, so until then the card still shows the conversion that was sent.
   const handleSubmit = async () => {
     if (built?.ok && (await convert(built))) {
-      setText("");
+      setClearing(true);
     }
   };
+  if (clearing && !frozen) {
+    setClearing(false);
+    setText("");
+  }
 
   const buttonText = (() => {
-    if (isBusy) {
+    if (frozen) {
       return (
         <ButtonLoadingContent>{t("ickbRequest.toBeConfirmed")}</ButtonLoadingContent>
       );
@@ -118,9 +125,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               type="button"
               role="tab"
               aria-selected={isSelected}
-              // Frozen while a conversion is in flight, as the iCKB DApp's switch:
-              // the amount and figures on screen stay the ones being sent.
-              disabled={isBusy}
+              // Frozen while a conversion is in flight, as the iCKB DApp's switch, and until
+              // the state after it is in: the amount and figures on screen stay the ones sent.
+              disabled={frozen}
               className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
                 ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
                 : "text-gray-400 enabled:hover:text-white enabled:hover:bg-white/10 disabled:opacity-50"}`}
@@ -139,8 +146,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           inputMode="decimal"
           value={text}
           onChange={handleAmountChange}
-          // Read-only while a conversion is in flight, so the amount on screen is the one sent.
-          readOnly={isBusy}
+          // Read-only while frozen, so the amount on screen is the one sent.
+          readOnly={frozen}
           // "0", as the iCKB DApp's: the empty button already says "Enter an amount".
           placeholder="0"
         />
@@ -150,12 +157,12 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             NervDAO's, which fell under AA on the field's tint (MAX under its hover tint). */}
         <span className="absolute right-0 p-3 flex items-baseline gap-2 sm:gap-3">
           <span className="text-sm sm:text-base text-gray-300">{inUnit}</span>
-          {/* Gray and inert while a conversion is in flight, when it does nothing; gone when MAX
+          {/* Gray and inert while frozen, when it does nothing; gone when MAX
               is zero, as the iCKB DApp's, since it would only fill "0". */}
           {convertible > ccc.Zero && (
             <span
-              className={isBusy ? "text-gray-300" : "text-teal-400 cursor-pointer"}
-              onClick={() => !isBusy && setText(ccc.fixedPointToString(convertible))}
+              className={frozen ? "text-gray-300" : "text-teal-400 cursor-pointer"}
+              onClick={() => !frozen && setText(ccc.fixedPointToString(convertible))}
             >
               {t("common.max")}
             </span>
@@ -277,7 +284,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Only a build on screen is signed. No amount has none: converting zero would only
         // collect, which the Collect button owns.
-        disabled={isBusy || !built?.ok}
+        disabled={frozen || !built?.ok}
       >
         {buttonText}
       </button>

@@ -146,9 +146,8 @@ export function IckbTransactionProvider({
       showNotification("error", t("ickbTx.unexpectedError"));
       return false;
     } finally {
-      // Busy ends with the outcome, not with the refresh markSent starts: a refresh that fails,
-      // or waits for the page while the user is elsewhere, leaves the buttons preparing rather
-      // than offering the pre-send state.
+      // Busy ends with the outcome, not with the refresh markSent starts: the cards stay frozen
+      // until a fresh read arrives (useConversionPreview).
       markSent(queryClient);
       setIsBusy(false);
     }
@@ -177,11 +176,14 @@ type Preview = { state: ickb.State; built: ickb.ConversionTransactionResult };
  * The build a Request or Collect button signs, with the state it came from. It is kept in
  * component state rather than read from the query, so it changes only when a build settles:
  * a state refresh keeps the previous pair on screen and signable until the new build is in,
- * so the button never dims; a failure, or nothing to build, clears it; a send in flight
- * freezes it, even against a build already running. Tied to the direction and amount (the
- * provider is keyed by signer), so it never outlives either. Never built on, nor shown from, a
- * state read before the app's last send ended, which may still hold what that send spent: until
- * a later read arrives, the button prepares.
+ * so the button never dims; a failure, or nothing to build, clears it. Tied to the direction
+ * and amount (the provider is keyed by signer), so it never outlives either.
+ *
+ * Frozen from a send's start until a state read begun after the app's last send arrives: the
+ * card keeps the pair it showed, even against a build already running, and its controls stay
+ * locked. A send that ended leaves the state before it on screen, which may still hold what
+ * the send spent, so it is never built on, nor shown after, and the card moves only once a
+ * fresh read is in. Offline, or while reads fail, it stays frozen.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -191,20 +193,19 @@ export function useConversionPreview(
   const signer = ccc.useSigner();
   const { isBusy } = useIckbTransaction();
   const lastSend = useLastSend();
+  const frozen = isBusy || readMoment(state) < lastSend;
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The SDK throws on a collection with nothing to collect.
   const canBuild = amount > ccc.Zero || state.hasCollectable;
-  const isFresh = readMoment(state) > lastSend;
   // The provider is keyed by signer, and a state read belongs to one signer.
   const id = `${way}/${amount}`;
   const { data, isError } = useQuery({
     queryKey: ["ickbPreview", id, identityKey(state)],
     queryFn:
-      signer && canBuild && isFresh
+      signer && canBuild && !frozen
         ? async () => ({ state, built: await ickb.buildConversionTransaction(signer, state, way, amount) })
         : skipToken,
-    enabled: !isBusy,
     retry: false,
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
     // same key on focus could fail beside the build still shown.
@@ -212,11 +213,13 @@ export function useConversionPreview(
   });
   const [held, setHeld] = useState<{ id: string; preview: Preview }>();
   const next = data ? { id, preview: data } : isError || !canBuild ? undefined : held;
-  if (!isBusy && next?.preview !== held?.preview) {
+  if (!frozen && next?.preview !== held?.preview) {
     setHeld(next);
   }
-  const shown = held?.id === id && readMoment(held.preview.state) > lastSend ? held.preview : undefined;
-  return { shown, isError: isFresh && isError };
+  // Once the fresh read is in, the pair from before the send stays held but hidden until the
+  // fresh build replaces it.
+  const shown = held?.id === id && (frozen || readMoment(held.preview.state) > lastSend) ? held.preview : undefined;
+  return { shown, isError, frozen };
 }
 
 /**
