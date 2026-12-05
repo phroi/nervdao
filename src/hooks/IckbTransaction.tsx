@@ -62,10 +62,10 @@ export function useConvert() {
     let progressId: string | undefined;
     let shown: string | undefined;
     // Replaced only when its text changes, so a step every 10 s doesn't flicker it.
-    const progress = (text: string, message: React.ReactNode = text) => {
+    const progress = (text: string) => {
       if (text === shown) return;
       if (progressId) removeNotification(progressId);
-      progressId = showNotification("progress", message);
+      progressId = showNotification("progress", text);
       shown = text;
     };
     let sentAt: number | undefined;
