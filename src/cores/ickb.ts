@@ -114,17 +114,31 @@ export async function readHistoryPage(
 
 // The app's state reads and sends in the order they began, so no conversion is built on a state
 // read before the app's last send ended (useConversionPreview). A counter, not the clock: the
-// refresh a send's end starts often begins within the same millisecond. Module state, not a
-// provider's: the provider remounts on a wallet reconnect, which would forget the last send.
+// refresh a send's end starts often begins within the same millisecond.
 let moments = 0;
 const readMoments = new WeakMap<ickb.State, number>();
-let lastSend = 0;
-const sendListeners = new Set<() => void>();
 
 const nextMoment = () => ++moments;
 
 /** The moment a state's read began; 0 for one ickbStateOptions did not read. */
 export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
+
+// The app's sends as module state, not a provider's: the provider remounts on a wallet
+// reconnect, reusing the signer object, which would forget the last send and re-enable the
+// buttons in the middle of one.
+const idle = {
+  /** From an iCKB conversion's click until its outcome is shown: no other may start. */
+  busy: false,
+  /** The moment the app's last send ended, 0 before any. */
+  at: 0,
+};
+let send = idle;
+const sendListeners = new Set<() => void>();
+
+export function setSend(change: Partial<typeof idle>) {
+  send = { ...send, ...change };
+  sendListeners.forEach((listener) => listener());
+}
 
 /**
  * Ends any of the app's sends, iCKB or not and whatever its outcome: what it spent or created
@@ -133,8 +147,7 @@ export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
  * state read.
  */
 export function markSent(queryClient: QueryClient) {
-  lastSend = nextMoment();
-  sendListeners.forEach((listener) => listener());
+  setSend({ at: nextMoment() });
   // Cancelled first: every read in flight began before the send, and invalidating alone lets a
   // first read, one without data yet, run on, leaving the cards to wait for the interval.
   void queryClient.cancelQueries({ queryKey: ["ickbState"] });
@@ -148,9 +161,9 @@ function subscribeSends(listener: () => void) {
   };
 }
 
-/** The moment the app's last send ended, 0 before any; re-renders at each send's end. */
-export function useLastSend() {
-  return useSyncExternalStore(subscribeSends, () => lastSend, () => 0);
+/** The app's sends as they stand; re-renders at each change. */
+export function useSend() {
+  return useSyncExternalStore(subscribeSends, () => send, () => idle);
 }
 
 /**

@@ -6,7 +6,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { conversionFailureMessage, identityKey, markSent, readMoment, useLastSend, type ConversionFailure } from "@/cores/ickb";
+import { conversionFailureMessage, identityKey, markSent, readMoment, setSend, useSend, type ConversionFailure } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -19,8 +19,6 @@ const WATCH_LIMIT_MS = 10 * 60 * 1000;
 type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 
 interface IckbTransaction {
-  /** From the click until the outcome is shown: no other conversion may start. */
-  isBusy: boolean;
   /**
    * Signs, sends and watches the build on screen, so the wallet signs what the page shows.
    * True once it went through: committed, or sent and still pending at the watch limit. A
@@ -67,7 +65,7 @@ export function IckbTransactionProvider({
       }}
     />
   );
-  const [isBusy, setIsBusy] = useState(false);
+  const { busy } = useSend();
 
   // Runs the SDK's commit loop to its last step, or to the watch limit, one notification
   // per step. True when it committed or is still pending at the limit: sent either way.
@@ -134,10 +132,10 @@ export function IckbTransactionProvider({
   };
 
   const convert = async (built: Built) => {
-    if (!signer || isBusy) {
+    if (!signer || busy) {
       return false;
     }
-    setIsBusy(true);
+    setSend({ busy: true });
     try {
       // Awaited, so busy lasts until the outcome is shown.
       return await commit(signer, built);
@@ -151,12 +149,12 @@ export function IckbTransactionProvider({
       // Busy ends with the outcome, not with the refresh markSent starts: the cards stay frozen
       // until a fresh read arrives (useConversionPreview).
       markSent(queryClient);
-      setIsBusy(false);
+      setSend({ busy: false });
     }
   };
 
   return (
-    <IckbTransactionContext.Provider value={{ isBusy, convert }}>
+    <IckbTransactionContext.Provider value={{ convert }}>
       {children}
     </IckbTransactionContext.Provider>
   );
@@ -193,9 +191,8 @@ export function useConversionPreview(
   amount: bigint,
 ) {
   const signer = ccc.useSigner();
-  const { isBusy } = useIckbTransaction();
-  const lastSend = useLastSend();
-  const frozen = isBusy || readMoment(state) < lastSend;
+  const send = useSend();
+  const frozen = send.busy || readMoment(state) < send.at;
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The SDK throws on a collection with nothing to collect.
@@ -220,7 +217,7 @@ export function useConversionPreview(
   }
   // Once the fresh read is in, the pair from before the send stays held but hidden until the
   // fresh build replaces it.
-  const shown = held?.id === id && (frozen || readMoment(held.preview.state) > lastSend) ? held.preview : undefined;
+  const shown = held?.id === id && (frozen || readMoment(held.preview.state) > send.at) ? held.preview : undefined;
   return { shown, isError, frozen };
 }
 
