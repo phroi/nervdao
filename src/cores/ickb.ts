@@ -146,10 +146,11 @@ export function setSend(change: Partial<typeof idle>) {
  * Ends any of the app's sends, iCKB or not and whatever its outcome: what it spent or created
  * changes the cells an iCKB conversion builds on, so no preview may use a state read before now,
  * and the refresh brings one read after. History follows on its own: its query is keyed by the
- * state read. Not `sent` for an attempt that ended before the broadcast with its build dead.
+ * state read. `sent` is the iCKB conversion's own: it stands while one runs, and another send's
+ * end outside one leaves the cards nothing to confirm, only a preview to prepare.
  */
-export function markSent(queryClient: QueryClient, sent = true) {
-  setSend({ at: nextMoment(), sent });
+export function markSent(queryClient: QueryClient) {
+  setSend(send.busy ? { at: nextMoment() } : { at: nextMoment(), sent: false });
   // Cancelled first: every read in flight began before the send, and invalidating alone lets a
   // first read, one without data yet, run on, leaving the cards to wait for the interval.
   void queryClient.cancelQueries({ queryKey: ["ickbState"] });

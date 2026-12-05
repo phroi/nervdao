@@ -143,11 +143,11 @@ export function IckbTransactionProvider({
       if (progressId) removeNotification(progressId);
       // A declined signature changes nothing: the build on screen stays, ready to sign again.
       // Any other end leaves that build dead or spent, so it marks a send, freezing the cards
-      // until a fresh read (useConversionPreview): sent once a `sent` step arrived, which every
-      // rejection or abandonment follows; not after an expiry or a throw, both before the
-      // broadcast. Busy ends with the outcome, not with the refresh.
+      // until a fresh read (useConversionPreview), still `sent` if a `sent` step arrived, which
+      // every rejection or abandonment follows; an expiry or a throw, both before the broadcast,
+      // leave it unset. Busy ends with the outcome, not with the refresh.
       if (!declined) {
-        markSent(queryClient, sentAt !== undefined);
+        markSent(queryClient);
       }
       setSend({ busy: false });
     }
