@@ -125,10 +125,10 @@ export function useConvert() {
       return false;
     } finally {
       if (progressId) removeNotification(progressId);
-      // A declined signature changes nothing: the build on screen stays, ready to sign again.
-      // Any other end leaves that build dead or spent, so it marks a send, freezing the cards
-      // until a fresh read (useConversionPreview). Busy and sent end with the outcome, not with
-      // the refresh: whatever it was, the frozen cards then wait for a preview.
+      // A declined signature ends no send: the card unlocks on its latest build, ready to sign.
+      // Any other end leaves the signed build dead or spent, so it marks a send, locking the cards
+      // until their fresh builds land (useConversionPreview). Busy and sent end with the outcome,
+      // not with the refresh: whatever it was, the locked cards then wait for a preview.
       if (!declined) {
         markSent(queryClient);
       }
@@ -148,10 +148,11 @@ export function useConvert() {
  *
  * Signable: only a shown build made on a state read begun at or after the app's last send, since
  * an older one may spend what that send spent, and never while a send runs. Otherwise the card is
- * locked, its button reading "Preparing preview...", until a fresh build replaces the shown one:
- * it then updates and unlocks in one step. No build runs from a send's start until a state read
+ * locked, its button reading "Preparing preview..." once the send ends, until a fresh build
+ * replaces the shown one: it then updates and unlocks in one step. No build runs from a send's start until a state read
  * begun after the app's last send arrives; offline, or while reads fail, the card stays locked. A
- * declined signature ends no send, so the card unlocks at once on the build it showed.
+ * declined signature ends no send, so the card unlocks at once on its latest build: the one it
+ * showed, or a newer one that landed while the wallet prompt was open.
  */
 export function useConversionPreview(
   state: ickb.State,

@@ -148,8 +148,8 @@ export function setSend(change: Partial<typeof idle>) {
 
 /**
  * Ends any of the app's sends, iCKB or not and whatever its outcome: what it spent or created
- * changes the cells an iCKB conversion builds on, so no preview may use a state read before now,
- * and the refresh brings one read after. History follows on its own: its query is keyed by the
+ * changes the cells an iCKB conversion builds on, so no build on a state read before now is
+ * signable, and the refresh brings one read after. History follows on its own: its query is keyed by the
  * state read.
  */
 export function markSent(queryClient: QueryClient) {
