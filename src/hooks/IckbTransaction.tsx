@@ -216,6 +216,8 @@ export function failureLabel(
       return t("ickbTxInfo.insufficientCkb");
     case "insufficient-ickb":
       return t("ickbTxInfo.insufficientIckb");
+    case "exceeds-one-transaction":
+      return t("ickbTxInfo.tooBigForOne");
     case "insufficient-capacity":
       return t("ickbTxInfo.insufficientCapacity");
     case "inputs-pending":
