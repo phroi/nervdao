@@ -61,7 +61,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   // every card keeps one shape and a full bar reads as done; full even where progress is short of
   // 1, as for an order no bot would fill, which is collectable all the same.
   const converting = collectable !== "all";
-  const readyAt = position.collectable === "all" ? undefined : position.readyAt;
+  const ready = position.collectable === "all" ? undefined : position;
 
   return (
     // The Dashboard tiles' lighter fill; hover rings it rather than lightening it, so its dim
@@ -74,8 +74,13 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
     >
       <ConversionTopLine
         direction={direction}
-        status={readyAt && t("ickbOrderItem.ready", { date: readyIn(readyAt, i18n.language) })}
-        title={readyAt && formatTime(readyAt)}
+        status={
+          ready &&
+          t("ickbOrderItem.ready", {
+            date: readyIn(ready.readyAt, i18n.language) ?? t(ready.isLate ? "ickbOrderItem.late" : "ickbOrderItem.anyMoment"),
+          })
+        }
+        title={ready && formatTime(ready.readyAt)}
       />
       <div className="mt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
         <span className="font-play text-lg font-bold text-white tabular-nums">

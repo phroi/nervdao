@@ -169,6 +169,8 @@ const zh = {
     some: "部分可领取",
     all: "可领取",
     ready: "就绪：{{date}}",
+    anyMoment: "即将完成",
+    late: "比平时久",
   },
   ickbHistoryOrders: {
     none: "暂无已完成的兑换",

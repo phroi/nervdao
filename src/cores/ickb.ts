@@ -49,20 +49,18 @@ function unitOf(ms: number): [number, Intl.RelativeTimeFormatUnit] {
 }
 
 /**
- * How long until a conversion's Ready time, for "Ready: now" or "Ready: in 3 days", as the iCKB
- * DApp's timeUntilMaturity, rounded up. Measured from the clock: the SDK's public state does not
- * carry the tip's time, as the DApp's query does. The state's refetch re-renders it every minute.
+ * How long until a conversion's Ready time, for "Ready: in 3 days", as the iCKB DApp's
+ * timeUntilMaturity, rounded up; undefined once it has passed. Measured from the clock: the
+ * SDK's public state does not carry the tip's time, as the DApp's query does. The state's
+ * refetch re-renders it every minute.
  */
-export function readyIn(at: Date, language: string): string {
+export function readyIn(at: Date, language: string): string | undefined {
   const remaining = at.getTime() - Date.now();
-  // "auto" only for the localized "now": for counts it names days, and zh reads 2 days as
-  // 后天, the day after tomorrow, which the rounding up can make a day late.
   if (remaining <= 0) {
-    return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(0, "second");
+    return undefined;
   }
-  const format = new Intl.RelativeTimeFormat(language);
   const [size, unit] = unitOf(remaining);
-  return format.format(Math.ceil(remaining / size), unit);
+  return new Intl.RelativeTimeFormat(language).format(Math.ceil(remaining / size), unit);
 }
 
 /**

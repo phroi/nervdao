@@ -261,7 +261,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.ready")}</span>
           {conversion ? (
-            <span title={formatTime(conversion.readyAt)}>{readyIn(conversion.readyAt, i18n.language)}</span>
+            <span title={formatTime(conversion.readyAt)}>{readyIn(conversion.readyAt, i18n.language) ?? t("ickbOrderItem.anyMoment")}</span>
           ) : (
             <Amount value="..." unit="" />
           )}

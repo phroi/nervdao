@@ -169,6 +169,8 @@ const en = {
     some: "Partially collectable",
     all: "Collectable",
     ready: "Ready: {{date}}",
+    anyMoment: "any moment",
+    late: "taking longer than usual",
   },
   ickbHistoryOrders: {
     none: "No completed conversions yet",
