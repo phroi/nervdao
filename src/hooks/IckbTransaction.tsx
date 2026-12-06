@@ -165,13 +165,22 @@ export function useConversionPreview(
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The iCKB page is keyed by signer, and a state read belongs to one signer.
   const id = `${way}/${amount}`;
-  const { data: shown, isError } = useQuery({
+  const { data: shown } = useQuery({
     // Frozen under a key of its own, which never builds: a build already running as a send starts
     // lands under the unfrozen key, so the card keeps showing the build being signed.
     queryKey: ["ickbPreview", id, identityKey(state), frozen],
     queryFn:
       signer && !frozen
-        ? async () => ({ id, state, built: await ickb.buildConversionTransaction(signer, state, way, amount) })
+        ? async () => ({
+            id,
+            state,
+            // A build that throws is kept as a result without one, not as a query error: the
+            // placeholder is the last result, so the next refresh never holds a build from before it.
+            built: await ickb.buildConversionTransaction(signer, state, way, amount).catch((error: unknown) => {
+              console.error(error);
+              return undefined;
+            }),
+          })
         : skipToken,
     retry: false,
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
@@ -180,9 +189,9 @@ export function useConversionPreview(
     // Once unfrozen, never one built before the last send: drawn again, it would show what that
     // send spent.
     placeholderData: (previous) =>
-      previous?.id === id && (frozen || readMoment(previous.state) >= send.at) ? previous : undefined,
+      previous?.built && previous.id === id && (frozen || readMoment(previous.state) >= send.at) ? previous : undefined,
   });
-  return { shown, isError, frozen, frozenLabel };
+  return { shown, isError: shown !== undefined && shown.built === undefined, frozen, frozenLabel };
 }
 
 /**
