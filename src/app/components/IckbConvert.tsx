@@ -76,7 +76,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   // same build after a declined signature and rebuilt from the fresh state after an expiry. It
   // clears as the card unfreezes, so until then the card still shows the conversion that was sent.
   const handleSubmit = async () => {
-    if (built?.ok && (await convert(built))) {
+    if (conversion && (await convert(conversion))) {
       setClearing(true);
     }
   };
@@ -268,7 +268,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Only a build on screen is signed. No amount has none: converting zero would only
         // collect, which the Collect button owns.
-        disabled={frozen || !built?.ok}
+        disabled={frozen || !conversion}
       >
         {buttonText}
       </button>
