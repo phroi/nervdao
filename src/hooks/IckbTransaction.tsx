@@ -144,10 +144,10 @@ export function useConvert() {
  * signer), so it never outlives either.
  *
  * Frozen from a send's start until a state read begun after the app's last send arrives: its
- * controls stay locked, and while the send runs the card keeps the build it showed, even against
- * a build already running. A send that ended leaves the state before it on screen, which may
- * still hold what the send spent, so it is neither built on nor shown: the card waits for a
- * fresh read. Offline, or while reads fail, it stays frozen. A declined signature ends no send,
+ * controls stay locked and the card keeps the build it showed, even against a build already
+ * running. A send that ended leaves the state before it on screen, which may still hold what the
+ * send spent, so it is never built on, nor shown after, and the card moves only once a fresh read
+ * is in. Offline, or while reads fail, it stays frozen. A declined signature ends no send,
  * so the card unfreezes at once on the build it showed.
  */
 export function useConversionPreview(
@@ -177,8 +177,10 @@ export function useConversionPreview(
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
     // same key on focus could fail beside the build still shown.
     staleTime: Infinity,
-    // Never one built before the last send: drawn again, it would show what that send spent.
-    placeholderData: (previous) => (previous?.id === id && readMoment(previous.state) >= send.at ? previous : undefined),
+    // Once unfrozen, never one built before the last send: drawn again, it would show what that
+    // send spent.
+    placeholderData: (previous) =>
+      previous?.id === id && (frozen || readMoment(previous.state) >= send.at) ? previous : undefined,
   });
   return { shown, isError, frozen, frozenLabel };
 }
