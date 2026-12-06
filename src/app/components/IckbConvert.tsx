@@ -73,11 +73,12 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
 
   // The amount clears only once the conversion went through: it stays for another try, with the
   // latest build after a declined signature and rebuilt from the fresh state after an expiry. It
-  // clears as the send ends, not once the card unlocks: by then the fresh read would have rebuilt
-  // the sent amount for nothing.
+  // clears as the send ends, the settled amount too, so the fresh read never rebuilds the sent
+  // amount for nothing.
   const handleSubmit = async () => {
     if (conversion && (await convert(conversion))) {
       setText("");
+      setSettledText("");
     }
   };
 
