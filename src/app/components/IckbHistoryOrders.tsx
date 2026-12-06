@@ -1,7 +1,7 @@
 import React from "react";
 import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
-import { skipToken, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { readHistoryPage, identityKey } from "@/cores/ickb";
 import { IckbCompletedCard } from "./IckbConversionCards";
 import SkeletonLoader from "./SkeletonLoader";
@@ -24,7 +24,6 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const signer = ccc.useSigner();
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
-    const key = identityKey(signer);
     // Each ongoing conversion can take a place in the read, so it covers them and a page still fills.
     const ongoing = state.positions.length;
     const { data, isError, isPlaceholderData } = useQuery({
@@ -33,16 +32,16 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         // ahead of the state only by the gap between the two reads: a conversion committed in
         // that gap, from another device, shows as completed until the next state read. Polled
         // on its own, it could run a minute ahead.
-        queryKey: ["ickbHistory", key, identityKey(state), limit],
+        queryKey: ["ickbHistory", identityKey(state), limit],
         queryFn: signer
             ? async () => {
                 const page = await readHistoryPage(signer, limit + ongoing);
                 return { ...page, limit };
             }
             : skipToken,
-        // A longer page keeps the shorter one on screen while it loads, but never another wallet's.
-        placeholderData: (previous, previousQuery) =>
-            previousQuery?.queryKey[1] === key ? previous : undefined,
+        // A longer page keeps the shorter one on screen while it loads. Never another wallet's: the
+        // iCKB page is keyed by signer, and a remount starts with no previous page.
+        placeholderData: keepPreviousData,
     });
     // The first read is still loading: the same skeleton the card shows while the state loads,
     // so the empty text below only shows for an account with no completed conversion.
