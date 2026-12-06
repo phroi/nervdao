@@ -191,8 +191,10 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
           return state;
         }
       : skipToken,
-    // A minute, as the iCKB DApp refreshes; the app's own sends refresh at once.
+    // A minute, as the iCKB DApp refreshes; the app's own sends refresh at once. A screen
+    // opening on a read younger than that shows it rather than reading again.
     refetchInterval: 60_000,
+    staleTime: 60_000,
   });
 }
 
