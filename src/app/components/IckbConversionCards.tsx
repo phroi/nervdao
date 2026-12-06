@@ -58,9 +58,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
     all: "bg-emerald-900 text-emerald-400",
   }[collectable];
   // Ready goes once all of it is collectable. The bar stays, full in the Collectable colour, so
-  // every card keeps one shape and a full bar reads as done; full even where progress is short of
-  // 1, as for an order no bot would fill, which is collectable all the same.
-  const converting = collectable !== "all";
+  // every card keeps one shape: the SDK counts a collectable part as done.
   const ready = position.collectable === "all" ? undefined : position;
 
   return (
@@ -93,7 +91,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
       <div className="mt-2 w-full bg-gray-700 rounded-full h-1">
         <div
           className={`${collectable === "none" ? "bg-purple-400" : "bg-emerald-400"} h-1 rounded-full`}
-          style={{ width: `${converting ? progress * 100 : 100}%` }}
+          style={{ width: `${progress * 100}%` }}
         />
       </div>
     </a>
