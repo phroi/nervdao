@@ -182,7 +182,6 @@ export function useConversionPreview(
             }),
           })
         : skipToken,
-    retry: false,
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
     // same key on focus could fail beside the build still shown.
     staleTime: Infinity,
