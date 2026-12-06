@@ -146,9 +146,9 @@ export function useConvert() {
  * Frozen from a send's start until a state read begun after the app's last send arrives: its
  * controls stay locked and the card keeps the build it showed, even against a build already
  * running. A send that ended leaves the state before it on screen, which may still hold what the
- * send spent, so it is never built on, nor shown after, and the card moves only once a fresh read
- * is in. Offline, or while reads fail, it stays frozen. A declined signature ends no send,
- * so the card unfreezes at once on the build it showed.
+ * send spent: it is never built on, and a build on it shows only while the card stays frozen on
+ * it, until a fresh read is in. Offline, or while reads fail, it stays frozen. A declined
+ * signature ends no send, so the card unfreezes at once on the build it showed.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -186,10 +186,16 @@ export function useConversionPreview(
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
     // same key on focus could fail beside the build still shown.
     staleTime: Infinity,
-    // Once unfrozen, never one built before the last send: drawn again, it would show what that
-    // send spent.
+    // Never one built before the last send, which it may show spent, except the one built on the
+    // state a card frozen by that send keeps (IckbForm): the build it showed and signed. Not any
+    // build from before the send: the last with data may be one the card dropped at an earlier
+    // send's end, while the build on the fresh read was still running.
     placeholderData: (previous) =>
-      previous?.built && previous.id === id && (frozen || readMoment(previous.state) >= send.at) ? previous : undefined,
+      previous?.built &&
+      previous.id === id &&
+      (readMoment(previous.state) >= send.at || (frozen && previous.state === state))
+        ? previous
+        : undefined,
   });
   return { shown, isError: shown !== undefined && shown.built === undefined, frozen, frozenLabel };
 }
