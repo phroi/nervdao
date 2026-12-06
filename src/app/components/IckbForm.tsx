@@ -11,8 +11,9 @@ import { readMoment, useSend } from "@/cores/ickb";
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
     // From a send's start until a state read begun after it arrives, every card draws from the
-    // state it last showed, so Collect and Completed stay still while the send confirms. Mounted
-    // mid-send there is none: the newest read stands in, and useConversionPreview builds nothing on it.
+    // state it last showed, so Collect and Completed stay still while the send confirms; only a
+    // Show more click reads Completed again. Mounted mid-send there is none: the newest read
+    // stands in, and useConversionPreview builds nothing on it.
     const send = useSend();
     const frozen = send.busy || readMoment(state) < send.at;
     const [kept, setKept] = useState<ickb.State>();

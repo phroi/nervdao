@@ -16,7 +16,7 @@ const PAGE_SIZE = 5;
 /**
  * "3 Completed": the account's conversions that are done, newest first. The history lists the
  * ongoing ones too, under the same txHash as their Collect card, so they are skipped at render
- * against `state`, the same object Collect draws from, as the SDK's history docs advise: a filter applied
+ * against `state`, the state Collect is handed, as the SDK's history docs advise: a filter applied
  * to the fetched page would show a conversion sent in between as completed until both reads
  * refresh.
  */
@@ -28,11 +28,12 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const ongoing = state.positions.length;
     const { data, isError, isPlaceholderData } = useQuery({
         // Read right after its state: keyed by that state read (which also covers `ongoing`),
-        // the history refreshes when the state does, its 60 s poll or after a send. It runs
-        // ahead of the state only by the gap between the two reads: a conversion committed in
-        // that gap, from another device, shows as completed until the next state read. Polled
-        // on its own, it could run a minute ahead.
+        // the history refreshes only when the state does, its 60 s poll or after a send, so it
+        // stays still while a send confirms. It runs ahead of the state only by the gap between
+        // the two reads: a conversion committed in that gap, from another device, shows as
+        // completed until the next state read. Polled on its own, it could run a minute ahead.
         queryKey: ["ickbHistory", identityKey(state), limit],
+        staleTime: Infinity,
         queryFn: signer
             ? async () => {
                 const page = await readHistoryPage(signer, limit + ongoing);
