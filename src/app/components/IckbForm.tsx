@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
 import IckbActiveOrders from "./IckbActiveOrders";
@@ -7,13 +8,13 @@ import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { readMoment, useSend } from "@/cores/ickb";
+import { useConversionPreview } from "@/hooks/IckbTransaction";
 
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
-    // From a send's start until a state read begun after it arrives, every card draws from the
-    // state it last showed, so Collect and Completed stay still while the send confirms; only a
-    // Show more click reads Completed again. Mounted mid-send there is none: the newest read
-    // stands in, and useConversionPreview builds nothing on it.
+    // From a send's start until a state read begun after it arrives, the cards are handed the
+    // state they last had, which no preview builds on. Mounted mid-send there is none: the newest
+    // read stands in, and useConversionPreview builds nothing on it.
     const send = useSend();
     const frozen = send.busy || readMoment(state) < send.at;
     const [kept, setKept] = useState<ickb.State>();
@@ -21,6 +22,13 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
         setKept(state);
     }
     const shown = (frozen && kept) || state;
+    // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
+    // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
+    // Collect and Completed both draw from the read of the build Collect shows, so they stay
+    // still while a send confirms and switch together when Collect's fresh build lands; only a
+    // Show more click reads Completed again.
+    const collect = useConversionPreview(shown, "ckb-to-ickb", ccc.Zero);
+    const collectState = collect.shown?.state ?? shown;
     // What any request does, for the heading's info: the Via row's words with
     // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
@@ -50,8 +58,8 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
-                <IckbActiveOrders state={shown} />
-                <IckbHistoryOrders state={shown} />
+                <IckbActiveOrders state={collectState} preview={collect} />
+                <IckbHistoryOrders state={collectState} />
             </div>
         </>
     );

@@ -9,15 +9,16 @@ import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
-const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
+/**
+ * "2 Collect": `preview` is the collection's build, made in IckbForm, and `state` the read it was
+ * built on, so the button signs what the card shows.
+ */
+const IckbActiveOrders: React.FC<{
+    state: ickb.State;
+    preview: ReturnType<typeof useConversionPreview>;
+}> = ({ state, preview: { shown, isError, locked, lockedLabel } }) => {
     const { t } = useTranslation();
     const convert = useConvert();
-    // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
-    // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
-    // Built ahead like Request's, and the card drawn from the state of that build, so the
-    // button signs what the card shows.
-    const { shown, isError, locked, lockedLabel } = useConversionPreview(live, "ckb-to-ickb", ccc.Zero);
-    const state = shown?.state ?? live;
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
     // A row without its figure: "..." only while the build is on its way, "-" with none coming.
