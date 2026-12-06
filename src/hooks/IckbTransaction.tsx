@@ -175,13 +175,7 @@ export function useConversionPreview(
     queryKey: ["ickbPreview", id, identityKey(state)],
     queryFn:
       signer && canBuild && !frozen
-        ? async () => {
-            const built = await ickb.buildConversionTransaction(signer, state, way, amount).catch((error: unknown) => {
-              console.error("iCKB preview failed:", error);
-              throw error;
-            });
-            return { state, built };
-          }
+        ? async () => ({ state, built: await ickb.buildConversionTransaction(signer, state, way, amount) })
         : skipToken,
     retry: false,
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the

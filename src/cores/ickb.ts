@@ -186,10 +186,7 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
       ? async () => {
           // Taken at the start: a read still running as a send ends may miss it.
           const at = nextMoment();
-          const state = await ickb.readState(signer).catch((error: unknown) => {
-            console.error("iCKB state read failed:", error);
-            throw error;
-          });
+          const state = await ickb.readState(signer);
           readMoments.set(state, at);
           return state;
         }

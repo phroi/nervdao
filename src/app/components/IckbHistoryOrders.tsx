@@ -36,10 +36,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         queryKey: ["ickbHistory", key, identityKey(state), limit],
         queryFn: signer
             ? async () => {
-                const page = await readHistoryPage(signer, limit + ongoing).catch((error: unknown) => {
-                    console.error("iCKB history read failed:", error);
-                    throw error;
-                });
+                const page = await readHistoryPage(signer, limit + ongoing);
                 return { ...page, limit };
             }
             : skipToken,
