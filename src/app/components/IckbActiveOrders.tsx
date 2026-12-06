@@ -80,7 +80,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.networkFee")}</span>
                         <Amount
-                            value={built?.ok ? ccc.fixedPointToString(built.plannedFee) : noFigure}
+                            value={built?.ok ? ccc.fixedPointToString(built.networkFee) : noFigure}
                             unit={built?.ok ? "CKB" : ""}
                         />
                     </div>

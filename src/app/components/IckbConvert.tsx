@@ -43,6 +43,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   // what Request signs; without a build, from the newest state.
   const state = shown?.state ?? live;
   const built = shown?.built;
+  // A Request has an amount, so its build is a conversion, never a collection.
+  const conversion = built?.ok && built.conversionKind !== "collect-only" ? built : undefined;
   const previewFailed = isCurrent && preview.isError;
 
   const isCkb = direction === "ckb-to-ickb";
@@ -223,20 +225,20 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             <div className="grid grid-cols-[auto_auto] sm:grid-cols-[auto_auto_auto] gap-x-2 sm:gap-x-4 gap-y-1 text-sm sm:text-base tabular-nums whitespace-nowrap">
               <span>{t("ickbTxInfo.networkFee")}</span>
               <span className="text-right">
-                {built?.ok ? `${ccc.fixedPointToString(built.plannedFee)} CKB` : "..."}
+                {conversion ? `${ccc.fixedPointToString(conversion.networkFee)} CKB` : "..."}
               </span>
               <span className="hidden sm:block" />
               <span>{t("ickbTxInfo.conversionFee")}</span>
               <span className="text-right">
-                {built?.ok ? `${ccc.fixedPointToString(built.conversionFee)} CKB` : "..."}
+                {conversion ? `${ccc.fixedPointToString(conversion.conversionFee)} CKB` : "..."}
               </span>
               <span className="hidden sm:block" />
               {/* Not part of the fee: CKB the conversion's cells hold, back when collected. */}
               <span>{t("ickbTxInfo.cellSpace")}</span>
               <span className="text-right">
-                {built?.ok ? `${ccc.fixedPointToString(built.cellSpace)} CKB` : "..."}
+                {conversion ? `${ccc.fixedPointToString(conversion.cellSpace)} CKB` : "..."}
               </span>
-              {built?.ok && (
+              {conversion && (
                 <span className="col-start-2 sm:col-start-auto -mt-1 sm:mt-0 text-right sm:text-left text-gray-400 whitespace-normal sm:whitespace-nowrap">
                   {t("ickbTxInfo.cellSpaceNote")}
                 </span>
@@ -244,22 +246,22 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             </div>
           </Tooltip>
           <Amount
-            value={built?.ok ? ccc.fixedPointToString(built.conversionFee + built.plannedFee) : "..."}
-            unit={built?.ok ? "CKB" : ""}
+            value={conversion ? ccc.fixedPointToString(conversion.conversionFee + conversion.networkFee) : "..."}
+            unit={conversion ? "CKB" : ""}
           />
         </div>
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.via")}</span>
-          {built?.ok ? (
-            <span>{t(`ickbTxInfo.via-${built.conversionKind}`)}</span>
+          {conversion ? (
+            <span>{t(`ickbTxInfo.via-${conversion.conversionKind}`)}</span>
           ) : (
             <Amount value="..." unit="" />
           )}
         </div>
         <div className="flex justify-between">
           <span>{t("ickbTxInfo.ready")}</span>
-          {built?.ok ? (
-            <span title={formatTime(built.estimatedMaturity)}>{readyIn(built.estimatedMaturity, i18n.language)}</span>
+          {conversion ? (
+            <span title={formatTime(conversion.readyAt)}>{readyIn(conversion.readyAt, i18n.language)}</span>
           ) : (
             <Amount value="..." unit="" />
           )}

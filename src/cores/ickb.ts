@@ -32,8 +32,8 @@ export const directionUnits: Record<ickb.ConversionDirection, readonly [string, 
  * A conversion's date and time to the minute, in the browser's locale. Ready is an estimate and
  * the other times only date a conversion, so seconds would claim precision or add noise.
  */
-export function formatTime(ms: bigint): string {
-  return new Date(Number(ms)).toLocaleString(undefined, {
+export function formatTime(at: Date): string {
+  return at.toLocaleString(undefined, {
     year: "numeric",
     month: "numeric",
     day: "numeric",
@@ -53,8 +53,8 @@ function unitOf(ms: number): [number, Intl.RelativeTimeFormatUnit] {
  * DApp's timeUntilMaturity, rounded up. Measured from the clock: the SDK's public state does not
  * carry the tip's time, as the DApp's query does. The state's refetch re-renders it every minute.
  */
-export function readyIn(at: bigint, language: string): string {
-  const remaining = Number(at) - Date.now();
+export function readyIn(at: Date, language: string): string {
+  const remaining = at.getTime() - Date.now();
   // "auto" only for the localized "now": for counts it names days, and zh reads 2 days as
   // 后天, the day after tomorrow, which the rounding up can make a day late.
   if (remaining <= 0) {
@@ -69,8 +69,8 @@ export function readyIn(at: bigint, language: string): string {
  * How long ago a conversion was requested: "2d ago", zh "2天前", in the narrow style so a list's
  * right edge stays short; rounded down.
  */
-export function ageOf(at: bigint, language: string): string {
-  const elapsed = Math.max(0, Date.now() - Number(at));
+export function ageOf(at: Date, language: string): string {
+  const elapsed = Math.max(0, Date.now() - at.getTime());
   const format = new Intl.RelativeTimeFormat(language, { style: "narrow" });
   const [size, unit] = unitOf(elapsed);
   return format.format(-Math.floor(elapsed / size), unit);

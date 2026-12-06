@@ -26,7 +26,7 @@ function ConversionTopLine({
 }: {
   direction: ickb.ConversionDirection;
   status?: string;
-  title: string;
+  title?: string;
 }) {
   const { t } = useTranslation();
   const Icon = directionIcons[direction];
@@ -49,7 +49,7 @@ function ConversionTopLine({
 export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
-  const { txHash, direction, amount, collectable, progress, readyAt } = position;
+  const { txHash, direction, amount, collectable, progress } = position;
   // Purple while all of it is on its way, emerald once all of it can be collected; partially
   // collectable fades from one into the other, its text emerald as the part Collect takes.
   const badgeColor = {
@@ -61,6 +61,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   // every card keeps one shape and a full bar reads as done; full even where progress is short of
   // 1, as for an order no bot would fill, which is collectable all the same.
   const converting = collectable !== "all";
+  const readyAt = position.collectable === "all" ? undefined : position.readyAt;
 
   return (
     // The Dashboard tiles' lighter fill; hover rings it rather than lightening it, so its dim
@@ -73,8 +74,8 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
     >
       <ConversionTopLine
         direction={direction}
-        status={converting ? t("ickbOrderItem.ready", { date: readyIn(readyAt, i18n.language) }) : undefined}
-        title={formatTime(readyAt)}
+        status={readyAt && t("ickbOrderItem.ready", { date: readyIn(readyAt, i18n.language) })}
+        title={readyAt && formatTime(readyAt)}
       />
       <div className="mt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
         <span className="font-play text-lg font-bold text-white tabular-nums">
@@ -98,7 +99,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
 export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
-  const { txHash, direction, amount, timestamp } = entry;
+  const { txHash, direction, amount, createdAt } = entry;
   return (
     <a
       href={`${index}/transaction/${txHash}`}
@@ -110,8 +111,8 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
           so, as under "Completed" a bare "11h ago" would read as when it completed. */}
       <ConversionTopLine
         direction={direction}
-        status={t("ickbHistoryOrders.requestedAgo", { age: ageOf(timestamp, i18n.language) })}
-        title={formatTime(timestamp)}
+        status={t("ickbHistoryOrders.requestedAgo", { age: ageOf(createdAt, i18n.language) })}
+        title={formatTime(createdAt)}
       />
       <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
         {amountOf(amount)} {directionUnits[direction][0]}
