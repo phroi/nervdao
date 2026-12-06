@@ -21,13 +21,11 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
     // A row without its figure: "..." only while the build is on its way, "-" with none coming.
-    const noFigure = !state.hasCollectable || built?.ok === false || isError ? "-" : "...";
+    const noFigure = built?.ok === false || isError ? "-" : "...";
     const buttonText = frozen ? (
         // Busy as the Request button reads, so an action started here says so here too,
         // where a phone's screen is.
         <ButtonLoadingContent>{t(frozenLabel)}</ButtonLoadingContent>
-    ) : !state.hasCollectable ? (
-        t("ickbActiveOrders.nothingToCollect")
     ) : built?.ok === false ? (
         failureLabel(t, built, "ckb-to-ickb")
     ) : isError ? (
@@ -73,8 +71,8 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.cellSpaceBack")}</span>
                         <Amount
-                            value={shown ? ccc.fixedPointToString(shown.state.cellSpaceCollectable) : noFigure}
-                            unit={shown ? "CKB" : ""}
+                            value={built?.ok ? ccc.fixedPointToString(state.cellSpaceCollectable) : noFigure}
+                            unit={built?.ok ? "CKB" : ""}
                         />
                     </div>
                     <div className="flex justify-between">

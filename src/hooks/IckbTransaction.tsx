@@ -167,14 +167,12 @@ export function useConversionPreview(
   const frozenLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
-  // The SDK throws on a collection with nothing to collect.
-  const canBuild = amount > ccc.Zero || state.hasCollectable;
   // The iCKB page is keyed by signer, and a state read belongs to one signer.
   const id = `${way}/${amount}`;
   const { data, isError } = useQuery({
     queryKey: ["ickbPreview", id, identityKey(state)],
     queryFn:
-      signer && canBuild && !frozen
+      signer && !frozen
         ? async () => ({ state, built: await ickb.buildConversionTransaction(signer, state, way, amount) })
         : skipToken,
     retry: false,
@@ -187,7 +185,7 @@ export function useConversionPreview(
   // what that send spent.
   const next = data
     ? { id, preview: data }
-    : isError || !canBuild || (held && readMoment(held.preview.state) < send.at)
+    : isError || (held && readMoment(held.preview.state) < send.at)
       ? undefined
       : held;
   if (!frozen && next?.preview !== held?.preview) {
@@ -218,6 +216,8 @@ export function failureLabel(
       return t("ickbTxInfo.insufficientIckb");
     case "exceeds-one-transaction":
       return t("ickbTxInfo.tooBigForOne");
+    case "nothing-to-collect":
+      return t("ickbActiveOrders.nothingToCollect");
     case "insufficient-capacity":
       return t("ickbTxInfo.insufficientCapacity");
     case "inputs-pending":
