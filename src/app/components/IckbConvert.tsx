@@ -26,7 +26,6 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const { t, i18n } = useTranslation();
   const convert = useConvert();
   const [text, setText] = useState("");
-  const [clearing, setClearing] = useState(false);
   const [settledText, setSettledText] = useState("");
   useEffect(() => {
     const handler = setTimeout(() => setSettledText(text), PREVIEW_SETTLE_MS);
@@ -74,16 +73,13 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
 
   // The amount clears only once the conversion went through: it stays for another try, with the
   // same build after a declined signature and rebuilt from the fresh state after an expiry. It
-  // clears as the card unlocks, so until then the card still shows the conversion that was sent.
+  // clears as the send ends, not once the card unlocks: by then the fresh read would have rebuilt
+  // the sent amount for nothing.
   const handleSubmit = async () => {
     if (conversion && (await convert(conversion))) {
-      setClearing(true);
+      setText("");
     }
   };
-  if (clearing && !locked) {
-    setClearing(false);
-    setText("");
-  }
 
   const buttonText = (() => {
     if (locked) {
