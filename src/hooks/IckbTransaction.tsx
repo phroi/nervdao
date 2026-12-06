@@ -149,10 +149,10 @@ export function useConvert() {
  * Signable: only a shown build made on a state read begun at or after the app's last send, since
  * an older one may spend what that send spent, and never while a send runs. Otherwise the card is
  * locked, its button reading "Preparing preview..." once the send ends, until a fresh build
- * replaces the shown one: it then updates and unlocks in one step. No build runs from a send's start until a state read
- * begun after the app's last send arrives; offline, or while reads fail, the card stays locked. A
- * declined signature ends no send, so the card unlocks at once on its latest build: the one it
- * showed, or a newer one that landed while the wallet prompt was open.
+ * replaces the shown one: it then updates and unlocks in one step. No build runs from a send's
+ * start until a state read begun after the app's last send arrives; offline, or while reads fail,
+ * the card stays locked. A declined signature ends no send, so the card unlocks at once on its
+ * latest build: the one it showed, or a newer one that landed while the wallet prompt was open.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -179,7 +179,8 @@ export function useConversionPreview(
             id,
             state,
             // A build that throws is kept as a result without one, not as a query error: the
-            // placeholder is the last result, so the next refresh never holds a build from before it.
+            // placeholder is the last result, so the next refresh never holds a build from
+            // before it.
             built: await ickb.buildConversionTransaction(signer, state, way, amount).catch((error: unknown) => {
               console.error(error);
               return undefined;
