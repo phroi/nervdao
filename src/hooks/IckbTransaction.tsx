@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -138,21 +137,18 @@ export function useConvert() {
   };
 }
 
-type Preview = { state: ickb.State; built: ickb.ConversionTransactionResult };
-
 /**
- * The build a Request or Collect button signs, with the state it came from. It is kept in
- * component state rather than read from the query, so it changes only when a build settles:
- * a state refresh keeps the previous pair on screen and signable until the new build is in,
- * so the button never dims; a failure, or nothing to build, clears it. Tied to the direction
- * and amount (the iCKB page is keyed by signer), so it never outlives either.
+ * The build a Request or Collect button signs, with the state it came from. A state refresh
+ * keeps the previous build on screen and signable until the new one is in, so the button never
+ * dims; a failure clears it. Tied to the direction and amount (the iCKB page is keyed by
+ * signer), so it never outlives either.
  *
- * Frozen from a send's start until a state read begun after the app's last send arrives: the
- * card keeps the pair it showed, even against a build already running, and its controls stay
- * locked. A send that ended leaves the state before it on screen, which may still hold what
- * the send spent, so it is never built on, nor shown after, and the card moves only once a
- * fresh read is in. Offline, or while reads fail, it stays frozen. A declined signature ends no
- * send, so the card unfreezes at once on the pair it showed.
+ * Frozen from a send's start until a state read begun after the app's last send arrives: its
+ * controls stay locked, and while the send runs the card keeps the build it showed, even against
+ * a build already running. A send that ended leaves the state before it on screen, which may
+ * still hold what the send spent, so it is neither built on nor shown: the card waits for a
+ * fresh read. Offline, or while reads fail, it stays frozen. A declined signature ends no send,
+ * so the card unfreezes at once on the build it showed.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -169,29 +165,21 @@ export function useConversionPreview(
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The iCKB page is keyed by signer, and a state read belongs to one signer.
   const id = `${way}/${amount}`;
-  const { data, isError } = useQuery({
-    queryKey: ["ickbPreview", id, identityKey(state)],
+  const { data: shown, isError } = useQuery({
+    // Frozen under a key of its own, which never builds: a build already running as a send starts
+    // lands under the unfrozen key, so the card keeps showing the build being signed.
+    queryKey: ["ickbPreview", id, identityKey(state), frozen],
     queryFn:
       signer && !frozen
-        ? async () => ({ state, built: await ickb.buildConversionTransaction(signer, state, way, amount) })
+        ? async () => ({ id, state, built: await ickb.buildConversionTransaction(signer, state, way, amount) })
         : skipToken,
     retry: false,
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
     // same key on focus could fail beside the build still shown.
     staleTime: Infinity,
+    // Never one built before the last send: drawn again, it would show what that send spent.
+    placeholderData: (previous) => (previous?.id === id && readMoment(previous.state) >= send.at ? previous : undefined),
   });
-  const [held, setHeld] = useState<{ id: string; preview: Preview }>();
-  // Once unfrozen, a held pair from before the last send is dropped: drawn again, it would show
-  // what that send spent.
-  const next = data
-    ? { id, preview: data }
-    : isError || (held && readMoment(held.preview.state) < send.at)
-      ? undefined
-      : held;
-  if (!frozen && next?.preview !== held?.preview) {
-    setHeld(next);
-  }
-  const shown = held?.id === id ? held.preview : undefined;
   return { shown, isError, frozen, frozenLabel };
 }
 
