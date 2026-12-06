@@ -16,16 +16,16 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
     // Built ahead like Request's, and the card drawn from the state of that build, so the
     // button signs what the card shows.
-    const { shown, isError, frozen, frozenLabel } = useConversionPreview(live, "ckb-to-ickb", ccc.Zero);
+    const { shown, isError, locked, lockedLabel } = useConversionPreview(live, "ckb-to-ickb", ccc.Zero);
     const state = shown?.state ?? live;
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
     // A row without its figure: "..." only while the build is on its way, "-" with none coming.
     const noFigure = built?.ok === false || isError ? "-" : "...";
-    const buttonText = frozen ? (
+    const buttonText = locked ? (
         // Busy as the Request button reads, so an action started here says so here too,
         // where a phone's screen is.
-        <ButtonLoadingContent>{t(frozenLabel)}</ButtonLoadingContent>
+        <ButtonLoadingContent>{t(lockedLabel)}</ButtonLoadingContent>
     ) : built?.ok === false ? (
         failureLabel(t, built, "ckb-to-ickb")
     ) : isError ? (
@@ -86,7 +86,7 @@ const IckbActiveOrders: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                 <button
                     className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
                     onClick={collect}
-                    disabled={frozen || !built?.ok}
+                    disabled={locked || !built?.ok}
                 >
                     {buttonText}
                 </button>

@@ -161,9 +161,9 @@ export function useConversionPreview(
   const signer = ccc.useSigner();
   const send = useSend();
   const frozen = send.busy || readMoment(state) < send.at;
-  // What a frozen card's button reads: the wallet until it signs, then the network while the send
+  // What a locked card's button reads: the wallet until it signs, then the network while the send
   // runs; once it ends, whatever its outcome, the wait is for a fresh preview.
-  const frozenLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
+  const lockedLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   // The iCKB page is keyed by signer, and a state read belongs to one signer.
@@ -193,8 +193,9 @@ export function useConversionPreview(
   return {
     shown,
     isError: shown !== undefined && shown.built === undefined,
-    frozen: frozen || (shown !== undefined && readMoment(shown.state) < send.at),
-    frozenLabel,
+    // The shown build's read, else the card's: a build from before the last send stays locked.
+    locked: send.busy || readMoment(shown?.state ?? state) < send.at,
+    lockedLabel,
   };
 }
 

@@ -35,7 +35,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const amount = ccc.fixedPointFrom(text);
   const settled = ccc.fixedPointFrom(settledText);
   const preview = useConversionPreview(live, direction, settled);
-  const { frozen, frozenLabel } = preview;
+  const { locked, lockedLabel } = preview;
   // A build for an amount still being typed describes another conversion.
   const isCurrent = amount > ccc.Zero && settled === amount;
   const shown = isCurrent ? preview.shown : undefined;
@@ -74,21 +74,21 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
 
   // The amount clears only once the conversion went through: it stays for another try, with the
   // same build after a declined signature and rebuilt from the fresh state after an expiry. It
-  // clears as the card unfreezes, so until then the card still shows the conversion that was sent.
+  // clears as the card unlocks, so until then the card still shows the conversion that was sent.
   const handleSubmit = async () => {
     if (conversion && (await convert(conversion))) {
       setClearing(true);
     }
   };
-  if (clearing && !frozen) {
+  if (clearing && !locked) {
     setClearing(false);
     setText("");
   }
 
   const buttonText = (() => {
-    if (frozen) {
+    if (locked) {
       return (
-        <ButtonLoadingContent>{t(frozenLabel)}</ButtonLoadingContent>
+        <ButtonLoadingContent>{t(lockedLabel)}</ButtonLoadingContent>
       );
     }
     // Tested on the amount the button is disabled by, so "0", "0." or a MAX of nothing say it too.
@@ -127,7 +127,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               type="button"
               role="tab"
               aria-selected={isSelected}
-              disabled={frozen}
+              disabled={locked}
               className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
                 ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
                 : "text-gray-400 enabled:hover:text-white enabled:hover:bg-white/10 disabled:opacity-50"}`}
@@ -146,7 +146,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           inputMode="decimal"
           value={text}
           onChange={handleAmountChange}
-          readOnly={frozen}
+          readOnly={locked}
           // "0", as the iCKB DApp's: the empty button already says "Enter an amount".
           placeholder="0"
         />
@@ -159,8 +159,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           {/* Gone when MAX is zero, as the iCKB DApp's, since it would only fill "0". */}
           {convertible > ccc.Zero && (
             <span
-              className={frozen ? "text-gray-300" : "text-teal-400 cursor-pointer"}
-              onClick={() => !frozen && setText(ccc.fixedPointToString(convertible))}
+              className={locked ? "text-gray-300" : "text-teal-400 cursor-pointer"}
+              onClick={() => !locked && setText(ccc.fixedPointToString(convertible))}
             >
               {t("common.max")}
             </span>
@@ -268,7 +268,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
         // Only a build on screen is signed. No amount has none: converting zero would only
         // collect, which the Collect button owns.
-        disabled={frozen || !conversion}
+        disabled={locked || !conversion}
       >
         {buttonText}
       </button>
