@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
 import IckbActiveOrders from "./IckbActiveOrders";
@@ -6,9 +6,20 @@ import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
 import IckbOrderInfo from "./IckbOrderInfo";
+import { readMoment, useSend } from "@/cores/ickb";
 
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
+    // From a send's start until a state read begun after it arrives, every card draws from the
+    // state it last showed, so Collect and Completed stay still while the send confirms. Mounted
+    // mid-send there is none: the newest read stands in, and useConversionPreview builds nothing on it.
+    const send = useSend();
+    const frozen = send.busy || readMoment(state) < send.at;
+    const [kept, setKept] = useState<ickb.State>();
+    if (!frozen && kept !== state) {
+        setKept(state);
+    }
+    const shown = (frozen && kept) || state;
     // What any request does, for the heading's info: the Via row's words with
     // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
@@ -34,12 +45,12 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {/* Phase 1, beside phase 2's card. From lg the -mt-2 puts this heading level with
                         that one, whose card has the smaller p-4 inset. */}
                     <IckbStep n={1} info={info} className="mb-4 lg:-mt-2" />
-                    <IckbConvert state={state} />
+                    <IckbConvert state={shown} />
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
-                <IckbActiveOrders state={state} />
-                <IckbHistoryOrders state={state} />
+                <IckbActiveOrders state={shown} />
+                <IckbHistoryOrders state={shown} />
             </div>
         </>
     );
