@@ -1,6 +1,5 @@
 'use client'
 import {  Lightbulb } from "lucide-react";
-import React from "react";
 
 import styled from 'styled-components';
 const Info = styled.div`
