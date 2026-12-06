@@ -138,17 +138,20 @@ export function useConvert() {
 }
 
 /**
- * The build a Request or Collect button signs, with the state it came from. A state refresh
- * keeps the previous build on screen and signable until the new one is in, so the button never
- * dims; a failure clears it. Tied to the direction and amount (the iCKB page is keyed by
- * signer), so it never outlives either.
+ * The build a Request or Collect button signs, with the state it came from, and whether the card
+ * is locked. Tied to the direction and amount (the iCKB page is keyed by signer), so it never
+ * outlives either.
  *
- * Frozen from a send's start until a state read begun after the app's last send arrives: its
- * controls stay locked and the card keeps the build it showed, even against a build already
- * running. A send that ended leaves the state before it on screen, which may still hold what the
- * send spent: it is never built on, and a build on it shows only while the card stays frozen on
- * it, until a fresh read is in. Offline, or while reads fail, it stays frozen. A declined
- * signature ends no send, so the card unfreezes at once on the build it showed.
+ * Shown: the card's previous build stays on screen until a newer one replaces it, across a state
+ * refresh and a send alike, so its figures never blank. A failed build clears it, and no older one
+ * comes back.
+ *
+ * Signable: only a shown build made on a state read begun at or after the app's last send, since
+ * an older one may spend what that send spent, and never while a send runs. Otherwise the card is
+ * locked, its button reading "Preparing preview...", until a fresh build replaces the shown one:
+ * it then updates and unlocks in one step. No build runs from a send's start until a state read
+ * begun after the app's last send arrives; offline, or while reads fail, the card stays locked. A
+ * declined signature ends no send, so the card unlocks at once on the build it showed.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -185,18 +188,14 @@ export function useConversionPreview(
     // A build is a function of its key, whose state read is new at every refresh: rebuilding the
     // same key on focus could fail beside the build still shown.
     staleTime: Infinity,
-    // Never one built before the last send, which it may show spent, except the one built on the
-    // state a card frozen by that send keeps (IckbForm): the build it showed and signed. Not any
-    // build from before the send: the last with data may be one the card dropped at an earlier
-    // send's end, while the build on the fresh read was still running.
-    placeholderData: (previous) =>
-      previous?.built &&
-      previous.id === id &&
-      (readMoment(previous.state) >= send.at || (frozen && previous.state === state))
-        ? previous
-        : undefined,
+    placeholderData: (previous) => (previous?.built && previous.id === id ? previous : undefined),
   });
-  return { shown, isError: shown !== undefined && shown.built === undefined, frozen, frozenLabel };
+  return {
+    shown,
+    isError: shown !== undefined && shown.built === undefined,
+    frozen: frozen || (shown !== undefined && readMoment(shown.state) < send.at),
+    frozenLabel,
+  };
 }
 
 /**
