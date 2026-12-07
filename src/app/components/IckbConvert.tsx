@@ -51,7 +51,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     ? [state.ckbNative, state.ckbCollectable]
     : [state.ickbNative, state.ickbCollectable];
   // MAX and its clamp follow the newest state: a new amount gets a new build anyway.
-  const convertible = isCkb ? live.ckbConvertible : live.ickbConvertible;
+  const convertibleOf = (tab: ickb.ConversionDirection) =>
+    tab === "ckb-to-ickb" ? live.ckbConvertible : live.ickbConvertible;
+  const convertible = convertibleOf(direction);
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ccc.One);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
@@ -59,15 +61,15 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   // An amount past MAX clamps to it, typed or kept across a switch of direction. Not when MAX
   // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
   // (more than you have, or not enough spare CKB for the cells and the fee) reaches the button.
-  const clamp = (value: string, max = convertible) =>
+  const clamp = (value: string, max: ccc.FixedPoint) =>
     max > ccc.Zero && ccc.fixedPointFrom(value) > max ? ccc.fixedPointToString(max) : value;
   const select = (tab: ickb.ConversionDirection) => {
     setDirection(tab);
-    setText(clamp(text, tab === "ckb-to-ickb" ? live.ckbConvertible : live.ickbConvertible));
+    setText(clamp(text, convertibleOf(tab)));
   };
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setText(clamp(sanitizeNumericInput(e.target.value)));
+    setText(clamp(sanitizeNumericInput(e.target.value), convertible));
   };
 
   // The amount clears only once the conversion went through: it stays for another try, with the
