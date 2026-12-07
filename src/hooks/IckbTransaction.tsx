@@ -5,7 +5,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { directionUnits, markSent, readMoment, setSend, useSend } from "@/cores/ickb";
+import { directionUnits, markSent, readMoment, setSend, startSend, useSend } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -56,7 +56,7 @@ export function useConvert() {
     if (!signer) {
       return false;
     }
-    setSend({ busy: true, sent: false });
+    startSend(queryClient);
     let progressId: string | undefined;
     let shown: string | undefined;
     // Replaced only when its text changes, so a step every 10 s doesn't flicker it.
@@ -150,9 +150,9 @@ export function useConvert() {
  * an older one may spend what that send spent, and never while a send runs. Otherwise the card is
  * locked, its button reading "Preparing preview..." once the send ends, until a fresh build
  * replaces the shown one: it then updates and unlocks in one step. No build runs from a send's
- * start until a state read begun after the app's last send arrives; offline, or while reads fail,
- * the card stays locked. A declined signature ends no send, so the card unlocks at once on its
- * latest build: the one it showed, or a newer one that landed while the wallet prompt was open.
+ * start, which cancels any running (startSend), until a state read begun after the app's last
+ * send arrives; offline, or while reads fail, the card stays locked. A declined signature ends no
+ * send, so the card unlocks at once on the build it showed, and a cancelled build runs again.
  */
 export function useConversionPreview(
   state: ickb.State,

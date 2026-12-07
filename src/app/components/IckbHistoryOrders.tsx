@@ -2,7 +2,7 @@ import React from "react";
 import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
-import { readMoment } from "@/cores/ickb";
+import { readMoment, useSend } from "@/cores/ickb";
 import { IckbCompletedCard } from "./IckbConversionCards";
 import SkeletonLoader from "./SkeletonLoader";
 import { useTranslation } from "react-i18next";
@@ -26,6 +26,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const [limit, setLimit] = React.useState(PAGE_SIZE);
     // Each ongoing conversion can take a place in the read, so it covers them and a page still fills.
     const ongoing = state.positions.length;
+    const { busy } = useSend();
     const { data, isError, isPlaceholderData } = useQuery({
         // Keyed by the read Collect draws from (which also covers `ongoing`), the history refreshes
         // only when Collect moves to a newer read, once its build on it lands, after the 60 s poll
@@ -35,7 +36,8 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         // run a minute ahead.
         queryKey: ["ickbHistory", readMoment(state), limit],
         staleTime: Infinity,
-        queryFn: signer
+        // None while a send runs (startSend), a Show more click's included: it reads at the end.
+        queryFn: signer && !busy
             ? async () => {
                 const entries: ickb.HistoryEntry[] = [];
                 // One entry past the page and the ongoing ones tells whether to offer more;

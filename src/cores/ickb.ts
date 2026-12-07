@@ -112,7 +112,10 @@ export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
 // buttons in the middle of one. Accepted: a wallet signature that never settles keeps every
 // account's buttons locked until a reload.
 const idle = {
-  /** From an iCKB conversion's click until its outcome is shown: no other may start. */
+  /**
+   * From an iCKB conversion's click until its outcome is shown: no other may start, and no iCKB
+   * query reads (startSend).
+   */
   busy: false,
   /** The moment the app's last send ended, 0 before any. */
   at: 0,
@@ -125,6 +128,19 @@ const sendListeners = new Set<() => void>();
 export function setSend(change: Partial<typeof idle>) {
   send = { ...send, ...change };
   sendListeners.forEach((listener) => listener());
+}
+
+/**
+ * Starts an iCKB conversion's send, holding every iCKB figure on screen until it ends, so nothing
+ * moves under the wallet's prompt or while the network confirms. A state read, build or history
+ * read already running is cancelled, which restores the query's data from before it, and none
+ * starts while busy: the state query's observers are disabled (useIckbState), the others skip.
+ */
+export function startSend(queryClient: QueryClient) {
+  setSend({ busy: true, sent: false });
+  for (const queryKey of [["ickbState"], ["ickbPreview"], ["ickbHistory"]]) {
+    void queryClient.cancelQueries({ queryKey });
+  }
 }
 
 /**
@@ -178,5 +194,5 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
 }
 
 export function useIckbState() {
-  return useQuery(ickbStateOptions(ccc.useSigner()));
+  return useQuery({ ...ickbStateOptions(ccc.useSigner()), enabled: !useSend().busy });
 }

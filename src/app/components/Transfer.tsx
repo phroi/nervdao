@@ -5,7 +5,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ickbStateOptions, markSent } from "@/cores/ickb";
+import { ickbStateOptions, markSent, useSend } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
@@ -27,10 +27,12 @@ const Transfer: React.FC = () => {
   const [isPending, setIsPending] = useState(false);
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState(false);
   // iCKB is a plain xUDT, sent as any other (the SDK's "Use iCKB as a token"); its balance comes
-  // from the iCKB state the app already reads, enabled only while iCKB is chosen.
+  // from the iCKB state the app already reads, enabled only while iCKB is chosen and no iCKB
+  // conversion is sending (startSend).
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
   const queryClient = useQueryClient();
-  const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: unit === "iCKB" });
+  const { busy } = useSend();
+  const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: unit === "iCKB" && !busy });
   const ickbNative = ickbState?.ickbNative;
   const ickbAvailable = ickbNative !== undefined ? ccc.fixedPointToString(ickbNative) : "-";
 
