@@ -2,7 +2,7 @@ import React from "react";
 import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
-import { identityKey } from "@/cores/ickb";
+import { readMoment } from "@/cores/ickb";
 import { IckbCompletedCard } from "./IckbConversionCards";
 import SkeletonLoader from "./SkeletonLoader";
 import { useTranslation } from "react-i18next";
@@ -33,7 +33,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         // ahead of the state by the read and the build: a conversion committed in that gap, from
         // another device, shows as completed until Collect moves on. Polled on its own, it could
         // run a minute ahead.
-        queryKey: ["ickbHistory", identityKey(state), limit],
+        queryKey: ["ickbHistory", readMoment(state), limit],
         staleTime: Infinity,
         queryFn: signer
             ? async () => {

@@ -78,11 +78,10 @@ const identityKeys = new WeakMap<object, number>();
 let nextIdentityKey = 1;
 
 /**
- * A query-key part naming one object, such as a signer or a state read, neither of which
- * has a serializable identity of its own. The connector replaces the signer when the
- * wallet switches account or network while connected, but a reconnect can reuse the same
- * signer object for another account: the state read asks the signer for its addresses
- * every time, so a refetch heals that.
+ * A query-key part naming a signer, which has no serializable identity of its own. The
+ * connector replaces the signer when the wallet switches account or network while connected,
+ * but a reconnect can reuse the same signer object for another account: the state read asks
+ * the signer for its addresses every time, so a refetch heals that.
  */
 export function identityKey(value: object | undefined): number {
   if (value === undefined) {
@@ -104,7 +103,10 @@ const readMoments = new WeakMap<ickb.State, number>();
 
 const nextMoment = () => ++moments;
 
-/** The moment a state's read began; 0 for one ickbStateOptions did not read. */
+/**
+ * The moment a state's read began; 0 for one ickbStateOptions did not read. No two reads share
+ * one, so it also names a state read in a query key.
+ */
 export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
 
 // The app's sends as module state, not a component's: the iCKB page remounts on a wallet

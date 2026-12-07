@@ -5,7 +5,7 @@ import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { directionUnits, identityKey, markSent, readMoment, setSend, useSend } from "@/cores/ickb";
+import { directionUnits, markSent, readMoment, setSend, useSend } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -171,7 +171,7 @@ export function useConversionPreview(
   const { data: shown } = useQuery({
     // Frozen under a key of its own, which never builds: a build already running as a send starts
     // lands under the unfrozen key, so the card keeps showing the build being signed.
-    queryKey: ["ickbPreview", id, identityKey(state), frozen],
+    queryKey: ["ickbPreview", id, readMoment(state), frozen],
     queryFn:
       signer && !frozen
         ? async () => ({
