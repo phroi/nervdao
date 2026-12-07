@@ -207,21 +207,20 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             {/* Labels and amounts never wrap; a size smaller on a phone. The cell-space note has a third column from sm, so
                 the three amounts end on one edge; on a phone it goes under its amount. */}
             <div className="grid grid-cols-[auto_auto] sm:grid-cols-[auto_auto_auto] gap-x-2 sm:gap-x-4 gap-y-1 text-sm sm:text-base tabular-nums whitespace-nowrap">
-              <span>{t("ickbTxInfo.networkFee")}</span>
-              <span className="text-right">
-                {conversion ? `${ccc.fixedPointToString(conversion.networkFee)} CKB` : "..."}
-              </span>
-              <span className="hidden sm:block" />
-              <span>{t("ickbTxInfo.conversionFee")}</span>
-              <span className="text-right">
-                {conversion ? `${ccc.fixedPointToString(conversion.conversionFee)} CKB` : "..."}
-              </span>
-              <span className="hidden sm:block" />
-              {/* Not part of the fee: CKB the conversion's cells hold, back when collected. */}
-              <span>{t("ickbTxInfo.cellSpace")}</span>
-              <span className="text-right">
-                {conversion ? `${ccc.fixedPointToString(conversion.cellSpace)} CKB` : "..."}
-              </span>
+              {([
+                ["networkFee", conversion?.networkFee],
+                ["conversionFee", conversion?.conversionFee],
+                // Not part of the fee: CKB the conversion's cells hold, back when collected.
+                ["cellSpace", conversion?.cellSpace],
+              ] as const).map(([label, value], i) => (
+                <React.Fragment key={label}>
+                  {i > 0 && <span className="hidden sm:block" />}
+                  <span>{t(`ickbTxInfo.${label}`)}</span>
+                  <span className="text-right">
+                    {value === undefined ? "..." : `${ccc.fixedPointToString(value)} CKB`}
+                  </span>
+                </React.Fragment>
+              ))}
               {conversion && (
                 <span className="col-start-2 sm:col-start-auto -mt-1 sm:mt-0 text-right sm:text-left text-gray-400 whitespace-normal sm:whitespace-nowrap">
                   {t("ickbTxInfo.cellSpaceNote")}
