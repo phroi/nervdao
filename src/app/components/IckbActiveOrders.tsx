@@ -16,25 +16,19 @@ import { ButtonLoadingContent } from "./ButtonLoadingContent";
 const IckbActiveOrders: React.FC<{
     state: ickb.State;
     preview: ReturnType<typeof useConversionPreview>;
-}> = ({ state, preview: { shown, isError, locked, lockedLabel } }) => {
+}> = ({ state, preview: { shown, locked, lockedLabel } }) => {
     const { t } = useTranslation();
     const convert = useConvert();
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
     // A row without its figure: "..." only while the build is on its way, "-" with none coming.
-    const noFigure = built?.ok === false || isError ? "-" : "...";
+    const noFigure = shown ? "-" : "...";
     const buttonText = locked ? (
         // Busy as the Request button reads, so an action started here says so here too,
         // where a phone's screen is.
         <ButtonLoadingContent>{t(lockedLabel)}</ButtonLoadingContent>
-    ) : built?.ok === false ? (
-        failureLabel(t, built, "ckb-to-ickb")
-    ) : isError ? (
-        t("ickbTxInfo.previewUnavailable")
-    ) : !built ? (
-        <ButtonLoadingContent>{t("ickbTxInfo.previewLoading")}</ButtonLoadingContent>
     ) : (
-        t("ickbActiveOrders.collect")
+        failureLabel(t, shown, "ckb-to-ickb") ?? t("ickbActiveOrders.collect")
     );
     // What the cards list, for the heading's info: each badge state under its
     // badge's own label, so the two never read differently.

@@ -44,7 +44,6 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const built = shown?.built;
   // A Request has an amount, so its build is a conversion, never a collection.
   const conversion = built?.ok && built.conversionKind !== "collect-only" ? built : undefined;
-  const previewFailed = isCurrent && preview.isError;
 
   const isCkb = direction === "ckb-to-ickb";
   const [inUnit, outUnit] = directionUnits[direction];
@@ -92,21 +91,13 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     if (amount === ccc.Zero) {
       return t("ickbRequest.enterAmount");
     }
-    // A build that cannot go ahead says why on the button it disables, so no line is reserved:
-    // a planning outcome, or a preview that threw (the next state read rebuilds it).
-    if (built?.ok === false) {
-      return failureLabel(t, built, direction);
-    }
-    if (previewFailed) {
-      return t("ickbTxInfo.previewUnavailable");
-    }
-    // Only a build on screen is signed, so the button waits for it.
-    if (!built) {
-      return <ButtonLoadingContent>{t("ickbTxInfo.previewLoading")}</ButtonLoadingContent>;
-    }
     const request = t("ickbRequest.request");
+    // A build that cannot go ahead says why on the button it disables, so no line is reserved.
     // Every request also collects what is ready; the button says so in the two phases' words.
-    return state.hasCollectable ? `${request} + ${t("ickbActiveOrders.collect")}` : request;
+    return (
+      failureLabel(t, shown, direction) ??
+      (state.hasCollectable ? `${request} + ${t("ickbActiveOrders.collect")}` : request)
+    );
   })();
 
   return (

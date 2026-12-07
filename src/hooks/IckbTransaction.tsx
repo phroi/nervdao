@@ -194,7 +194,6 @@ export function useConversionPreview(
   });
   return {
     shown,
-    isError: shown !== undefined && shown.built === undefined,
     // The shown build's read, else the card's: a build from before the last send stays locked.
     locked: send.busy || readMoment(shown?.state ?? state) < send.at,
     lockedLabel,
@@ -202,18 +201,31 @@ export function useConversionPreview(
 }
 
 /**
- * A failed build's reason, as the button it disables says it. Another send holding the inputs
- * ends by itself, so that one reads as waiting, with the spinner, not as a fault.
+ * What a button reads while the shown build cannot be signed, as the button it disables says it;
+ * undefined once it can. Only a build on screen is signed, so without one the button waits for
+ * it. A preview that threw says so (the next state read rebuilds it), and a planning outcome
+ * gives its reason. Another send holding the inputs ends by itself, so that one reads as
+ * waiting, with the spinner, not as a fault.
  */
 export function failureLabel(
   t: TFunction,
-  failure: Extract<ickb.ConversionTransactionResult, { ok: false }>,
+  shown: ReturnType<typeof useConversionPreview>["shown"],
   direction: ickb.ConversionDirection,
 ) {
-  switch (failure.reason) {
+  if (!shown) {
+    return <ButtonLoadingContent>{t("ickbTxInfo.previewLoading")}</ButtonLoadingContent>;
+  }
+  const { built } = shown;
+  if (!built) {
+    return t("ickbTxInfo.previewUnavailable");
+  }
+  if (built.ok) {
+    return undefined;
+  }
+  switch (built.reason) {
     case "amount-too-small":
       return t("ickbTxInfo.amountTooSmall", {
-        minimum: ccc.fixedPointToString(failure.minimum),
+        minimum: ccc.fixedPointToString(built.minimum),
         unit: directionUnits[direction][0],
       });
     case "insufficient-ckb":
