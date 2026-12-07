@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import IckbConvert from "./IckbConvert";
@@ -7,28 +7,17 @@ import IckbHistoryOrders from "./IckbHistoryOrders";
 import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
 import IckbOrderInfo from "./IckbOrderInfo";
-import { readMoment, useSend } from "@/cores/ickb";
 import { useConversionPreview } from "@/hooks/IckbTransaction";
 
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
-    // From a send's start until a state read begun after it arrives, the cards are handed the
-    // state they last had, which no preview builds on. Mounted mid-send there is none: the newest
-    // read stands in, and useConversionPreview builds nothing on it.
-    const send = useSend();
-    const frozen = send.busy || readMoment(state) < send.at;
-    const [kept, setKept] = useState<ickb.State>();
-    if (!frozen && kept !== state) {
-        setKept(state);
-    }
-    const shown = (frozen && kept) || state;
     // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
     // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
     // Collect and Completed both draw from the read of the build Collect shows, so they stay
     // still while a send confirms and switch together when Collect's fresh build lands; only a
     // Show more click reads Completed again.
-    const collect = useConversionPreview(shown, "ckb-to-ickb", ccc.Zero);
-    const collectState = collect.shown?.state ?? shown;
+    const collect = useConversionPreview(state, "ckb-to-ickb", ccc.Zero);
+    const collectState = collect.shown?.state ?? state;
     // What any request does, for the heading's info: the Via row's words with
     // their full phrases, and that a request also collects, as its button says.
     const info = IckbOrderInfo({
@@ -54,7 +43,7 @@ const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {/* Phase 1, beside phase 2's card. From lg the -mt-2 puts this heading level with
                         that one, whose card has the smaller p-4 inset. */}
                     <IckbStep n={1} info={info} className="mb-4 lg:-mt-2" />
-                    <IckbConvert state={shown} />
+                    <IckbConvert state={state} />
                 </div>
             </div>
             <div className="contents lg:flex lg:flex-col lg:flex-1 lg:space-y-6 2xl:contents">
