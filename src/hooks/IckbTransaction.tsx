@@ -205,10 +205,14 @@ export function failureLabel(
       return t("ickbTxInfo.insufficientIckb");
     case "exceeds-one-transaction":
       return t("ickbTxInfo.tooBigForOne");
-    case "exceeds-buy-limit":
-      return t("ickbTxInfo.exceedsBuyLimit", {
-        maximum: ccc.fixedPointToString(roundDownToTwoDigits(built.maximum)),
-      });
+    case "exceeds-buy-limit": {
+      // Max stops at the buy limit and always builds, so it names the bound. At zero, the
+      // wallet's own buys still filling take the whole limit, and only their fills free it.
+      const max = roundDownToTwoDigits(shown.state.ckbConvertible);
+      return max > BigInt(0)
+        ? t("ickbTxInfo.exceedsBuyLimit", { max: ccc.fixedPointToString(max) })
+        : t("ickbTxInfo.waitForOwnBuys");
+    }
     case "nothing-to-collect":
       return t("ickbActiveOrders.nothingToCollect");
     case "insufficient-capacity":
@@ -221,7 +225,7 @@ export function failureLabel(
   }
 }
 
-/** Rounds down to two significant digits, so the maximum reads as a round figure and still holds. */
+/** Rounds down to two significant digits, so Max reads as a round figure and still holds. */
 function roundDownToTwoDigits(amount: bigint): bigint {
   // BigInt(10), not a literal: the ES2017 target has none.
   const unit = BigInt(10) ** BigInt(Math.max(amount.toString().length - 2, 0));
