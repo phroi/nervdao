@@ -49,12 +49,11 @@ export function useConvert() {
       }}
     />
   );
-  const { busy } = useSend();
 
   // Runs the SDK's commit loop to its last step, or to the watch limit, one notification per
   // step.
   return async (built: Built) => {
-    if (!signer || busy) {
+    if (!signer) {
       return false;
     }
     setSend({ busy: true, sent: false });
