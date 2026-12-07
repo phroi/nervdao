@@ -18,11 +18,10 @@ const WATCH_LIMIT_MS = 10 * 60 * 1000;
 type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 
 /**
- * Signs, sends and watches the build on screen, so the wallet signs what the page shows; one
- * at a time app-wide (useSend). True once it went through: committed, or sent and still pending
- * at the watch limit. A declined signature, an expiry or a rejection is false, so the form
- * keeps its amount for another try. Session only: a reload drops the watch, and the next
- * conversion is built from committed cells.
+ * Signs, sends and watches a shown build, one send at a time (startSend). True once it went
+ * through: committed, or still pending at the watch limit; otherwise false, so the form keeps its
+ * amount for another try. Session only: a reload drops the watch, and the next build uses
+ * committed cells.
  */
 export function useConvert() {
   const signer = ccc.useSigner();
@@ -125,10 +124,7 @@ export function useConvert() {
       return false;
     } finally {
       if (progressId) removeNotification(progressId);
-      // A declined signature ends no send: the card unlocks on its latest build, ready to sign.
-      // Any other end leaves the signed build dead or spent, so it marks a send, locking the cards
-      // until their fresh builds land (useConversionPreview). Busy and sent end with the outcome,
-      // not with the refresh: whatever it was, the locked cards then wait for a preview.
+      // Any end but a decline leaves the signed build spent or dead (markSent).
       if (!declined) {
         markSent(queryClient);
       }
@@ -139,20 +135,9 @@ export function useConvert() {
 
 /**
  * The build a Request or Collect button signs, with the state it came from, and whether the card
- * is locked. Tied to the direction and amount (the iCKB page is keyed by signer), so it never
- * outlives either.
- *
- * Shown: the card's previous build stays on screen until a newer one replaces it, across a state
- * refresh and a send alike, so its figures never blank. A failed build clears it, and no older one
- * comes back.
- *
- * Signable: only a shown build made on a state read begun at or after the app's last send, since
- * an older one may spend what that send spent, and never while a send runs. Otherwise the card is
- * locked, its button reading "Preparing preview..." once the send ends, until a fresh build
- * replaces the shown one: it then updates and unlocks in one step. No build runs from a send's
- * start, which cancels any running (startSend), until a state read begun after the app's last
- * send arrives; offline, or while reads fail, the card stays locked. A declined signature ends no
- * send, so the card unlocks at once on the build it showed, and a cancelled build runs again.
+ * is locked (the send store's account in cores/ickb). A build stays shown until a newer one for
+ * the same direction and amount replaces it, so its figures never blank; a failed build clears
+ * it, and no older one comes back.
  */
 export function useConversionPreview(
   state: ickb.State,
@@ -162,17 +147,15 @@ export function useConversionPreview(
   const signer = ccc.useSigner();
   const send = useSend();
   const frozen = send.busy || readMoment(state) < send.at;
-  // What a locked card's button reads: the wallet until it signs, then the network while the send
-  // runs; once it ends, whatever its outcome, the wait is for a fresh preview.
+  // A locked button waits on the wallet, then the network, then a build on a fresh read.
   const lockedLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   const id = `${way}/${amount}`;
   const { data: shown } = useQuery({
     queryKey: ["ickbPreview", id, readMoment(state)],
-    // None while frozen: while busy, since a build startSend cancelled is left without data and
-    // would run again when the wallet's prompt hands the window its focus back; after a send,
-    // until a read begun after it arrives, since a build on an older read is locked anyway.
+    // None while frozen. Busy counts too: a build startSend cancelled has no data, and would run
+    // again when the wallet's prompt hands the window its focus back.
     queryFn:
       signer && !frozen
         ? async () => ({
@@ -194,7 +177,6 @@ export function useConversionPreview(
   });
   return {
     shown,
-    // The shown build's read, else the card's: a build from before the last send stays locked.
     locked: send.busy || readMoment(shown?.state ?? state) < send.at,
     lockedLabel,
   };

@@ -28,15 +28,13 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const ongoing = state.positions.length;
     const { busy } = useSend();
     const { data, isError, isPlaceholderData } = useQuery({
-        // Keyed by the read Collect draws from (which also covers `ongoing`), the history refreshes
-        // only when Collect moves to a newer read, once its build on it lands, after the 60 s poll
-        // or a send; so it stays still while a send confirms. Read once that build lands, it runs
-        // ahead of the state by the read and the build: a conversion committed in that gap, from
-        // another device, shows as completed until Collect moves on. Polled on its own, it could
-        // run a minute ahead.
+        // Keyed by Collect's read (IckbForm), which also covers `ongoing`. Read once Collect's
+        // build lands, it runs ahead of the state by the read and the build: a conversion another
+        // device commits in that gap shows as completed until Collect moves on. Polled on its own,
+        // it could run a minute ahead.
         queryKey: ["ickbHistory", readMoment(state), limit],
         staleTime: Infinity,
-        // None while a send runs (startSend), a Show more click's included: it reads at the end.
+        // None while a send runs (cores/ickb): a Show more click reads once it ends.
         queryFn: signer && !busy
             ? async () => {
                 const entries: ickb.HistoryEntry[] = [];
@@ -49,8 +47,8 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 return { entries, limit };
             }
             : skipToken,
-        // A longer page keeps the shorter one on screen while it loads. Never another wallet's: the
-        // iCKB page is keyed by signer, and a remount starts with no previous page.
+        // A longer page keeps the shorter one shown while it loads; never another wallet's, since
+        // a new signer remounts the page.
         placeholderData: keepPreviousData,
     });
     // The first read is still loading: the same skeleton the card shows while the state loads,

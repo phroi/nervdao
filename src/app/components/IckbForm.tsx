@@ -11,11 +11,8 @@ import { useConversionPreview } from "@/hooks/IckbTransaction";
 
 const IckbForm: React.FC<{ state: ickb.State }> = ({ state }) => {
     const { t } = useTranslation();
-    // Collect is a conversion of zero, which collects what is ready (filled orders, ones the
-    // bot won't fill, receipts, matured withdrawals); fillable orders keep waiting for the bot.
-    // Collect and Completed both draw from the read of the build Collect shows, so they stay
-    // still while a send confirms and switch together when Collect's fresh build lands; only a
-    // Show more click reads Completed again.
+    // Collect is a conversion of zero, which collects what is ready; fillable orders keep waiting
+    // for the bot. Completed draws from the read of Collect's shown build, so both move together.
     const collect = useConversionPreview(state, "ckb-to-ickb", ccc.Zero);
     const collectState = collect.shown?.state ?? state;
     // What any request does, for the heading's info: the Via row's words with

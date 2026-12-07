@@ -95,31 +95,37 @@ export function identityKey(value: object | undefined): number {
   return key;
 }
 
-// The app's state reads and sends in the order they began, so no conversion is built on a state
-// read before the app's last send ended (useConversionPreview). A counter, not the clock: the
-// refresh a send's end starts often begins within the same millisecond.
+/*
+ * The app's sends, and how they keep a stale build from being signed and the iCKB page from moving
+ * under the wallet. Module state, not a component's: the iCKB page remounts on a wallet reconnect,
+ * which would forget a send midway. Accepted: a signature that never settles keeps every
+ * account's buttons locked until a reload.
+ *
+ * - startSend, at an iCKB conversion's click, sets busy until its outcome shows: no other may
+ *   start. It cancels every iCKB state read, build and history read in flight, which restores
+ *   each query's data from before it, and none starts while busy (the state query is disabled,
+ *   the others skip), so nothing moves while the wallet signs or the network confirms.
+ * - markSent, at any send's end, iCKB or not, moves `at`: a build on a read begun before it may
+ *   spend what the send spent, so the card keeps showing it, locked, and builds nothing until a
+ *   read begun after arrives; the build on that read updates and unlocks the card in one step.
+ *   Offline, or while reads fail, the card stays locked.
+ * - A declined signature ends no send: the cards unlock on the builds they showed, and a build
+ *   startSend cancelled runs again.
+ *
+ * Moments order reads and sends as they began: a counter, not the clock, since the refresh a
+ * send's end starts often begins within the same millisecond.
+ */
 let moments = 0;
 const readMoments = new WeakMap<ickb.State, number>();
 
-/**
- * The moment a state's read began; 0 for one ickbStateOptions did not read. No two reads share
- * one, so it also names a state read in a query key.
- */
+/** The moment a state's read began, 0 for one not read here; unique, so it also keys the read. */
 export const readMoment = (state: ickb.State) => readMoments.get(state) ?? 0;
 
-// The app's sends as module state, not a component's: the iCKB page remounts on a wallet
-// reconnect, reusing the signer object, which would forget the last send and re-enable the
-// buttons in the middle of one. Accepted: a wallet signature that never settles keeps every
-// account's buttons locked until a reload.
 const idle = {
-  /**
-   * From an iCKB conversion's click until its outcome is shown: no other may start, and no iCKB
-   * query reads (startSend).
-   */
   busy: false,
   /** The moment the app's last send ended, 0 before any. */
   at: 0,
-  /** Whether the running iCKB conversion put a transaction on the network, or may have. */
+  /** Whether the running conversion put a transaction on the network, or may have. */
   sent: false,
 };
 let send = idle;
@@ -130,12 +136,6 @@ export function setSend(change: Partial<typeof idle>) {
   sendListeners.forEach((listener) => listener());
 }
 
-/**
- * Starts an iCKB conversion's send, holding every iCKB figure on screen until it ends, so nothing
- * moves under the wallet's prompt or while the network confirms. A state read, build or history
- * read already running is cancelled, which restores the query's data from before it, and none
- * starts while busy: the state query's observers are disabled (useIckbState), the others skip.
- */
 export function startSend(queryClient: QueryClient) {
   setSend({ busy: true, sent: false });
   for (const queryKey of [["ickbState"], ["ickbPreview"], ["ickbHistory"]]) {
@@ -143,16 +143,10 @@ export function startSend(queryClient: QueryClient) {
   }
 }
 
-/**
- * Ends any of the app's sends, iCKB or not and whatever its outcome: what it spent or created
- * changes the cells an iCKB conversion builds on, so no build on a state read before now is
- * signable, and the refresh brings one read after. History follows on its own: its query is keyed
- * by the read Collect's shown build was made on, so it reads again once that build lands.
- */
 export function markSent(queryClient: QueryClient) {
   setSend({ at: ++moments });
-  // Cancelled first: every read in flight began before the send, and invalidating alone lets a
-  // first read, one without data yet, run on, leaving the cards to wait for the interval.
+  // Cancelled first: a read in flight began before the send, and invalidating alone lets a first
+  // read, one without data yet, run on, leaving the cards to wait for the poll.
   void queryClient.cancelQueries({ queryKey: ["ickbState"] });
   void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
 }
