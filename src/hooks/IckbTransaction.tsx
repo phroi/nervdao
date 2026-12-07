@@ -66,7 +66,8 @@ export function useConvert() {
       progressId = showNotification("progress", text);
       shown = text;
     };
-    let sentAt: number | undefined;
+    // Set by the sent step, which comes once and before every pending one.
+    let sentAt = 0;
     let wentThrough = false;
     let declined = false;
     try {
@@ -77,7 +78,7 @@ export function useConvert() {
           showNotification("success", withTx("ickbTx.confirmed", hash));
         } else if (step.ok) {
           // The first step after the wallet signs: the action now waits for the network.
-          if (sentAt === undefined) {
+          if (step.status === "sent") {
             sentAt = Date.now();
             setSend({ sent: true });
           }
