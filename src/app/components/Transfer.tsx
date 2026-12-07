@@ -163,7 +163,7 @@ const Transfer: React.FC = () => {
     const value = sanitizeNumericInput(event.target.value);
     if (unit === "iCKB") {
       // The fee is paid in CKB, so all of the iCKB can go.
-      setAmountError(ickbAvailable !== "-" && Number(value) > Number(ickbAvailable) ? t("ickbTxInfo.insufficientIckb") : "");
+      setAmountError(ickbNative !== undefined && ccc.fixedPointFrom(value) > ickbNative ? t("ickbTxInfo.insufficientIckb") : "");
     } else if (balance !== "-" && Number(value) >= Number(balance)) {
       setAmountError(t("transferForm.insufficientBalanceWithFee"));
     } else {
