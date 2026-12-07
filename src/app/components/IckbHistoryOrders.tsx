@@ -2,7 +2,7 @@ import React from "react";
 import { ickb } from "@ickb/sdk";
 import { ccc } from "@ckb-ccc/connector-react";
 import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
-import { readHistoryPage, identityKey } from "@/cores/ickb";
+import { identityKey } from "@/cores/ickb";
 import { IckbCompletedCard } from "./IckbConversionCards";
 import SkeletonLoader from "./SkeletonLoader";
 import { useTranslation } from "react-i18next";
@@ -37,8 +37,14 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         staleTime: Infinity,
         queryFn: signer
             ? async () => {
-                const page = await readHistoryPage(signer, limit + ongoing);
-                return { ...page, limit };
+                const entries: ickb.HistoryEntry[] = [];
+                // One entry past the page and the ongoing ones tells whether to offer more;
+                // breaking stops the reads.
+                for await (const entry of ickb.readHistory(signer)) {
+                    entries.push(entry);
+                    if (entries.length > limit + ongoing) break;
+                }
+                return { entries, limit };
             }
             : skipToken,
         // A longer page keeps the shorter one on screen while it loads. Never another wallet's: the
@@ -53,8 +59,9 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const ongoingHashes = new Set(state.positions.map((position) => position.txHash));
     const completed = (data?.entries ?? []).filter((entry) => !ongoingHashes.has(entry.txHash));
     const entries = completed.slice(0, limit);
-    // More may exist past the read, or past the page among the survivors.
-    const hasMore = data?.hasMore || completed.length > limit;
+    // The read holds one more entry than the page and the ongoing ones, so it leaves more than a
+    // page of completed ones exactly when more exist.
+    const hasMore = completed.length > limit;
     // Loading only while a longer page replaces a shorter one: a refetch of the same page, or a
     // change in the count of ongoing conversions, keeps its cards as they are.
     const isGrowing = isPlaceholderData && data !== undefined && data.limit < limit;

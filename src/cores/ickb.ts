@@ -96,25 +96,6 @@ export function identityKey(value: object | undefined): number {
   return key;
 }
 
-/**
- * The account's newest `rows` conversions, ongoing ones included (Completed skips those at
- * render), and whether older ones exist.
- */
-export async function readHistoryPage(
-  signer: ccc.Signer,
-  rows: number,
-): Promise<{ entries: ickb.HistoryEntry[]; hasMore: boolean }> {
-  const entries: ickb.HistoryEntry[] = [];
-  // One entry past the page tells whether to offer more; returning stops the reads.
-  for await (const entry of ickb.readHistory(signer)) {
-    if (entries.length >= rows) {
-      return { entries, hasMore: true };
-    }
-    entries.push(entry);
-  }
-  return { entries, hasMore: false };
-}
-
 // The app's state reads and sends in the order they began, so no conversion is built on a state
 // read before the app's last send ended (useConversionPreview). A counter, not the clock: the
 // refresh a send's end starts often begins within the same millisecond.
