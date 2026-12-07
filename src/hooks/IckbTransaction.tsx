@@ -215,6 +215,9 @@ export function failureLabel(
       return t("ickbTxInfo.insufficientCapacity");
     case "inputs-pending":
       return <ButtonLoadingContent>{t("ickbTxInfo.inputsPending")}</ButtonLoadingContent>;
+    default:
+      // A reason a new SDK adds fails the type check here, not as a button with no reason.
+      return built satisfies never;
   }
 }
 
