@@ -169,9 +169,10 @@ export function useConversionPreview(
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
   const id = `${way}/${amount}`;
   const { data: shown } = useQuery({
-    // Frozen under a key of its own, which never builds: a build already running as a send starts
-    // lands under the unfrozen key, so the card keeps showing the build being signed.
-    queryKey: ["ickbPreview", id, readMoment(state), frozen],
+    queryKey: ["ickbPreview", id, readMoment(state)],
+    // None while frozen: while busy, since a build startSend cancelled is left without data and
+    // would run again when the wallet's prompt hands the window its focus back; after a send,
+    // until a read begun after it arrives, since a build on an older read is locked anyway.
     queryFn:
       signer && !frozen
         ? async () => ({
