@@ -236,7 +236,8 @@ const en = {
     cellSpaceBack: "Cell space, back now",
   },
   ickbTx: {
-    retrying: "Transaction sent. Retrying network confirmation...",
+    pending: "Transaction <tx>{{hash}}</tx> sent. Waiting for network confirmation...",
+    retrying: "Transaction <tx>{{hash}}</tx> sent. Retrying network confirmation...",
     abandoned: "The conversion's deadline passed before the network took the transaction <tx>{{hash}}</tx>, so it will not be sent again. It may still confirm: check it on the explorer.",
     confirmed: "Transaction confirmed: <tx>{{hash}}</tx>",
     notSigned: "Not signed: {{error}}",

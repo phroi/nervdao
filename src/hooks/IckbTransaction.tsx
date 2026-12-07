@@ -55,11 +55,11 @@ export function useConvert() {
     let progressId: string | undefined;
     let shown: string | undefined;
     // Replaced only when its text changes, so a step every 10 s doesn't flicker it.
-    const progress = (text: string) => {
-      if (text === shown) return;
+    const progress = (key: string, hash: string) => {
+      if (key === shown) return;
       if (progressId) removeNotification(progressId);
-      progressId = showNotification("progress", text);
-      shown = text;
+      progressId = showNotification("progress", withTx(key, hash));
+      shown = key;
     };
     // Set by the sent step, which comes once and before every pending one.
     let sentAt = 0;
@@ -77,13 +77,13 @@ export function useConvert() {
             setSend({ sent: true });
           }
           // A cause is a broadcast or read the SDK retries itself: logged, not shown, since the
-          // transaction may still confirm. The wait reads as Deposit's and Transfer's, without a
-          // link: only an outcome gives a reason to look the hash up.
+          // transaction may still confirm. The wait links the hash from the sent step on, so a
+          // user who reloads a send that never ends can still look it up.
           if (step.cause) {
             console.warn("iCKB transaction retrying:", step.cause);
-            progress(t("ickbTx.retrying"));
+            progress("ickbTx.retrying", hash);
           } else {
-            progress(t("notifications.pendingTransaction"));
+            progress("ickbTx.pending", hash);
           }
           if (Date.now() - sentAt >= WATCH_LIMIT_MS) {
             showNotification("warning", withTx("ickbTx.stillPending", hash));
