@@ -101,8 +101,6 @@ export function identityKey(value: object | undefined): number {
 let moments = 0;
 const readMoments = new WeakMap<ickb.State, number>();
 
-const nextMoment = () => ++moments;
-
 /**
  * The moment a state's read began; 0 for one ickbStateOptions did not read. No two reads share
  * one, so it also names a state read in a query key.
@@ -136,7 +134,7 @@ export function setSend(change: Partial<typeof idle>) {
  * by the read Collect's shown build was made on, so it reads again once that build lands.
  */
 export function markSent(queryClient: QueryClient) {
-  setSend({ at: nextMoment() });
+  setSend({ at: ++moments });
   // Cancelled first: every read in flight began before the send, and invalidating alone lets a
   // first read, one without data yet, run on, leaving the cards to wait for the interval.
   void queryClient.cancelQueries({ queryKey: ["ickbState"] });
@@ -166,7 +164,7 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
     queryFn: signer
       ? async () => {
           // Taken at the start: a read still running as a send ends may miss it.
-          const at = nextMoment();
+          const at = ++moments;
           const state = await ickb.readState(signer);
           readMoments.set(state, at);
           return state;
