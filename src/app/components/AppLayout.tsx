@@ -44,10 +44,8 @@ function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?:
 }
 
 /**
- * The iCKB pool's figures beside the title: TVL, compact as a headline figure of 10^5 to 10^8
- * CKB reads best, with two decimals as the page's other figures (its tooltip gives the exact
- * amount and what it counts); and APY, a protocol rate like TVL. One label and value pattern
- * for both.
+ * The pool's TVL and APY beside the title. TVL is compact, as a headline figure of 10^5 to 10^8
+ * CKB reads best, with the page's two decimals; its tooltip gives the exact amount.
  */
 function IckbStats({ state, className }: { state: ickb.State; className: string }) {
   const { t, i18n } = useTranslation();
@@ -139,22 +137,19 @@ const onHashChange = (change: () => void) => {
 };
 
 const AppLayout: React.FC = () => {
-  // The page is the URL's hash, so the address is shareable and a pasted or edited hash switches
-  // it. Read in the first client render: AppLayout shows only once a wallet is connected, client
-  // state, so it is never server-rendered and no Dashboard shows first; the server snapshot only
-  // keeps the old default should that change.
+  // The page is the URL's hash, so the address is shareable and an edited hash switches it. Shown
+  // only with a wallet, AppLayout is never server-rendered, so no Dashboard flashes first; the
+  // server snapshot only keeps the old default should that change.
   const currentPage = useSyncExternalStore(onHashChange, pageOfHash, () => "dashboard");
-  // Replaced, not pushed, so Back leaves the app rather than stepping through its tabs.
-  // location.replace rather than history.replaceState: a fragment navigation fires hashchange,
-  // which re-renders through the store above, so the URL stays the only state.
+  // Replaced, not pushed, so Back leaves the app. location.replace fires hashchange, unlike
+  // history.replaceState, so the URL stays the only state.
   const setCurrentPage = (page: string) => location.replace(`#${page}`);
   const [isOpen, setIsOpen] = useState(false);
   const { index } = useGetExplorerLink();
   const { t, i18n } = useTranslation();
   const signer = ccc.useSigner();
-  // Watches the iCKB state the Dashboard and iCKB page read (same key) without fetching it:
-  // their own one-minute refetch keeps it fresh, and a second timer here would double the reads.
-  // On other pages the mark shows the last read.
+  // Watches the state the Dashboard and iCKB page poll without fetching, which would double the
+  // reads; elsewhere the dot shows the last read.
   const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: false });
   const ickbNote = ickbState?.hasCollectable ? t("ickbOrderItem.all") : undefined;
   const currentLang = (Object.keys(SUPPORTED_LANGUAGES).includes(i18n.language) ? i18n.language : "en") as SupportedLanguage;

@@ -67,9 +67,8 @@ const Info = styled.div`
 interface IckbOrderInfoProps {
     title: string;
     desc: string;
-    /** Labelled items, when the info has some; the tone is the li's class, each with its color above. */
+    /** Labelled items; the tone is the li's class, colored above. */
     states?: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
-    /** A tip box, when the info has one. */
     tip?: string;
     tipDesc?: string;
 }

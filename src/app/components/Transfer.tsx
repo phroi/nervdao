@@ -26,9 +26,8 @@ const Transfer: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState(false);
-  // iCKB is a plain xUDT, sent as any other (the SDK's "Use iCKB as a token"); its balance comes
-  // from the iCKB state the app already reads, enabled only while iCKB is chosen and no iCKB
-  // conversion is sending (startSend).
+  // iCKB is a plain xUDT (the SDK's "Use iCKB as a token"); its balance is the app's iCKB state,
+  // read only while iCKB is chosen and no conversion sends (cores/ickb).
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
   const queryClient = useQueryClient();
   const { busy } = useSend();

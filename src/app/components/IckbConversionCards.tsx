@@ -5,19 +5,11 @@ import { useGetExplorerLink } from "@/hooks/Explorer";
 import { ageOf, directionIcons, directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { formatBalance } from "@/utils/stringUtils";
 
-/*
- * A conversion in "2 Collect" or "3 Completed": an active one is a card at full emphasis
- * carrying its live state, a settled one the same card quieter and smaller, keeping only what
- * identifies it. Both link to the transaction on the explorer, and both keep a time: when it
- * will be ready, or how long ago it was requested.
- */
-
 const amountOf = (amount: bigint) => formatBalance(ccc.fixedPointToString(amount));
 
 /**
- * Both cards' top line: the direction at the left, a status at the right, its date on hover.
- * Where both do not fit, the status wraps under the direction to the left edge, since
- * justify-between puts a line's only item at its start.
+ * Both cards' top line: direction, then a status with its date on hover, which wraps to the left
+ * edge where both do not fit, as justify-between starts a line's only item.
  */
 function ConversionTopLine({
   direction,
@@ -45,7 +37,7 @@ function ConversionTopLine({
   );
 }
 
-/** An ongoing conversion: its direction and Ready on a dim line, its amount, badge and bar. */
+/** A conversion in "2 Collect", at full emphasis with its live state. */
 export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
@@ -62,8 +54,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   const ready = position.collectable === "all" ? undefined : position;
 
   return (
-    // The Dashboard tiles' lighter fill; hover rings it rather than lightening it, so its dim
-    // text keeps its contrast.
+    // The Dashboard tiles' fill; hover rings rather than lightens it, so dim text keeps contrast.
     <a
       href={`${index}/transaction/${txHash}`}
       target="_blank"
@@ -98,7 +89,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   );
 }
 
-/** A completed conversion: no badge and no bar, nothing being left to do with it. */
+/** A conversion in "3 Completed": quieter, keeping only what identifies it. */
 export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();

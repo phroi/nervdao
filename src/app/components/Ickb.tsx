@@ -17,8 +17,7 @@ const Ickb: React.FC = () => {
           <p className="text-gray-400">{t("ickbForm.stateError")}</p>
         </div>
       ) : (
-        // As DashboardProfile stands in for its card: one SkeletonLoader per card of IckbForm,
-        // Request on the left, Collect over Completed on the right, in IckbForm's columns.
+        // One skeleton per IckbForm card, in its columns, as DashboardProfile's.
         <>
           <div className="flex flex-col flex-1">
             <SkeletonLoader showHeader={false} itemCount={4} />

@@ -1,8 +1,6 @@
 /**
- * An amount and its unit for stacked rows that mix CKB and iCKB: the unit sits right-aligned
- * in a box as wide as "iCKB", so right-aligned rows end both their numbers and their units at
- * the same x, and tabular digits line the numbers up column by column. A value without a unit
- * (a date, a percentage) ends at that same right edge.
+ * An amount for stacked rows mixing CKB and iCKB: its unit right-aligned in a box as wide as
+ * "iCKB", so numbers and units each end on one edge; a value without a unit ends at the same one.
  */
 export function Amount({ value, unit }: { value: string; unit: string }) {
   return (

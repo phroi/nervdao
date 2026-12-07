@@ -9,10 +9,7 @@ import { useTranslation } from "react-i18next";
 import { IckbStep } from "./IckbStep";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
-/**
- * "2 Collect": `preview` is the collection's build, made in IckbForm, and `state` the read it was
- * built on, so the button signs what the card shows.
- */
+/** "2 Collect": `preview` is the collection's build (IckbForm) and `state` its read. */
 const IckbActiveOrders: React.FC<{
     state: ickb.State;
     preview: ReturnType<typeof useConversionPreview>;
@@ -24,14 +21,12 @@ const IckbActiveOrders: React.FC<{
     // A row without its figure: "..." only while the build is on its way, "-" with none coming.
     const noFigure = shown ? "-" : "...";
     const buttonText = locked ? (
-        // Busy as the Request button reads, so an action started here says so here too,
-        // where a phone's screen is.
+        // As Request's reads, so a phone shows the wait where the action started.
         <ButtonLoadingContent>{t(lockedLabel)}</ButtonLoadingContent>
     ) : (
         failureLabel(t, shown, "ckb-to-ickb") ?? t("ickbActiveOrders.collect")
     );
-    // What the cards list, for the heading's info: each badge state under its
-    // badge's own label, so the two never read differently.
+    // The heading's info: each badge state under the badge's own label, so the two agree.
     const info = IckbOrderInfo({
         title: t("ickbOrderInfo.title"),
         desc: t("ickbOrderInfo.desc"),
@@ -55,13 +50,9 @@ const IckbActiveOrders: React.FC<{
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
                     </div>
                 }
-                {/* What the signed collection returns beyond the cards' amounts and what it costs,
-                    as NervDAO shows every transaction's fee before signing. These rows and the
-                    button are always there, a "-" or a reason standing in, so the card never jumps
-                    as something becomes collectable. From sm the Request card's p-6 insets its rows
-                    8px more than this p-4 card; sm:px-2 puts these in the same label, number and
-                    unit columns, which line up where the two cards stack. A collection pays no
-                    conversion fee, so its row is the network fee, not Request's "Fee". */}
+                {/* What the collection returns beyond the cards and costs, as NervDAO shows every
+                    fee before signing; always there, so the card never jumps. sm:px-2 matches the
+                    Request card's p-6 columns. A collection pays no conversion fee, only this one. */}
                 <div className="mt-4 space-y-2 sm:px-2">
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.cellSpaceBack")}</span>

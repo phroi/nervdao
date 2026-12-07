@@ -3,9 +3,8 @@ import { useTranslation } from "react-i18next";
 import { InfoIcon } from "./InfoIcon";
 
 /**
- * A phase card's heading: 1 Request on the form, 2 Collect on the ongoing conversions,
- * 3 Completed on the done ones. The phase number sits in a tinted cyan disc as the Nervos DAO
- * cards' Deposited badge; screen readers hear "Step n: name". Its info icon opens `info`.
+ * A phase card's heading, its number in a cyan disc as the Nervos DAO cards' Deposited badge;
+ * screen readers hear "Step n: name".
  */
 export function IckbStep({
   n,

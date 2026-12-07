@@ -5,15 +5,11 @@ import { useSyncExternalStore } from "react";
 import { Box, createLucideIcon, type LucideIcon } from "lucide-react";
 
 /**
- * Each direction drawn as what it yields: iCKB as NervDAO's droplet, CKB as an outlined cube (a
- * hexagon split into three faces), the same stroke and size. The droplet carries a shine arc at
- * the cube's stroke, so it has inner detail as the cube has its edges. The tabs, Collect's cards
- * and Completed's share them.
+ * Each direction drawn as what it yields: iCKB as Lucide's droplet with a shine arc in its lower
+ * left, so it has inner detail as the CKB cube has edges.
  */
 const DropletShine = createLucideIcon("droplet-shine", [
-  // Lucide's droplet, unchanged.
   ["path", { d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z", key: "drop" }],
-  // The shine: a quarter arc inside the drop's lower left.
   ["path", { d: "M8.5 15a3.5 3.5 0 0 0 3.5 3.5", key: "shine" }],
 ]);
 
@@ -28,10 +24,7 @@ export const directionUnits: Record<ickb.ConversionDirection, readonly [string, 
   "ickb-to-ckb": ["iCKB", "CKB"],
 };
 
-/**
- * A conversion's date and time to the minute, in the browser's locale. Ready is an estimate and
- * the other times only date a conversion, so seconds would claim precision or add noise.
- */
+/** To the minute, in the browser's locale: seconds would overstate Ready's estimate or be noise. */
 export function formatTime(at: Date): string {
   return at.toLocaleString(undefined, {
     year: "numeric",
@@ -42,17 +35,14 @@ export function formatTime(at: Date): string {
   });
 }
 
-/** The unit a span of time is told in: minutes up to 90, hours up to a day, then days. */
 function unitOf(ms: number): [number, Intl.RelativeTimeFormatUnit] {
   const minute = 60_000;
   return ms <= 90 * minute ? [minute, "minute"] : ms <= 24 * 60 * minute ? [60 * minute, "hour"] : [24 * 60 * minute, "day"];
 }
 
 /**
- * How long until a conversion's Ready time, for "Ready: in 3 days", as the iCKB DApp's
- * timeUntilMaturity, rounded up; undefined once it has passed. Measured from the clock: the
- * SDK's public state does not carry the tip's time, as the DApp's query does. The state's
- * refetch re-renders it every minute.
+ * "in 3 days" until Ready, rounded up as the iCKB DApp's timeUntilMaturity; undefined once past.
+ * From the clock, since the SDK's state carries no tip time; the state's poll re-renders it.
  */
 export function readyIn(at: Date, language: string): string | undefined {
   const remaining = at.getTime() - Date.now();
@@ -63,10 +53,7 @@ export function readyIn(at: Date, language: string): string | undefined {
   return new Intl.RelativeTimeFormat(language).format(Math.ceil(remaining / size), unit);
 }
 
-/**
- * How long ago a conversion was requested: "2d ago", zh "2天前", in the narrow style so a list's
- * right edge stays short; rounded down.
- */
+/** "2d ago", zh "2天前", rounded down; narrow, so a list's right edge stays short. */
 export function ageOf(at: Date, language: string): string {
   const elapsed = Math.max(0, Date.now() - at.getTime());
   const format = new Intl.RelativeTimeFormat(language, { style: "narrow" });
@@ -78,10 +65,9 @@ const identityKeys = new WeakMap<object, number>();
 let nextIdentityKey = 1;
 
 /**
- * A query-key part naming a signer, which has no serializable identity of its own. The
- * connector replaces the signer when the wallet switches account or network while connected,
- * but a reconnect can reuse the same signer object for another account: the state read asks
- * the signer for its addresses every time, so a refetch heals that.
+ * A query-key part naming a signer, which has no serializable identity. A reconnect can reuse the
+ * signer object for another account; the state read asks it for its addresses each time, so a
+ * refetch heals that.
  */
 export function identityKey(value: object | undefined): number {
   if (value === undefined) {
@@ -158,16 +144,10 @@ function subscribeSends(listener: () => void) {
   };
 }
 
-/** The app's sends as they stand; re-renders at each change. */
 export function useSend() {
   return useSyncExternalStore(subscribeSends, () => send, () => idle);
 }
 
-/**
- * The account's iCKB state, read once per signer and shared by every screen through the
- * app-wide query cache: what the dashboard and the iCKB page show, and what a conversion
- * plans with.
- */
 export function ickbStateOptions(signer: ccc.Signer | undefined) {
   return queryOptions({
     queryKey: ["ickbState", identityKey(signer)],
@@ -180,8 +160,7 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
           return state;
         }
       : skipToken,
-    // A minute, as the iCKB DApp refreshes; the app's own sends refresh at once. A screen
-    // opening on a read younger than that shows it rather than reading again.
+    // A minute, as the iCKB DApp; a screen opening on a younger read shows it without reading.
     refetchInterval: 60_000,
     staleTime: 60_000,
   });

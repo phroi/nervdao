@@ -11,12 +11,10 @@ const H = 120;
 const MAX_SHANNONS = (BigInt(1) << BigInt(64)) - BigInt(1);
 
 /**
- * What the amount typed in this tab was worth in the other asset, from the chain's genesis to
- * now: iCKB's worth in CKB rising, or, inverted for CKB to iCKB, what CKB buys falling. The
- * curve is the SDK's modelled issuance curve (`worthCurve`, within 0.04% on mainnet), scaled by
- * the amount, at least 1, as the iCKB DApp's rate chart is. The title and marks are compact, to
- * three significant digits (four in zh), so the end value tells the magnitude that "You'll
- * receive" gives exactly. It is the header's APY shown as a trend.
+ * The typed amount's worth in the other asset from genesis to now, the header's APY as a trend:
+ * the SDK's modelled curve (`worthCurve`, within 0.04% on mainnet), scaled as the iCKB DApp's
+ * chart. Its title and marks are compact, so the end value gives the magnitude "You'll receive"
+ * states exactly.
  */
 export function IckbRateChart({
   direction,
@@ -32,9 +30,8 @@ export function IckbRateChart({
   const [inUnit, outUnit] = directionUnits[direction];
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
 
-  // The amount the curve is scaled by: what is typed, at least 1 so an empty field shows 1, and
-  // at most a cell's u64 of shannons, as the DApp's clampShannons, so an amount typed past a
-  // zero MAX (which does not clamp) cannot print marks wider than their column.
+  // At least 1, so an empty field shows 1; at most a cell's u64 of shannons, as the DApp's
+  // clampShannons, so an amount past a zero MAX (no clamp) cannot widen the marks' column.
   const scale = Number(ccc.fixedPointToString(ccc.numMin(ccc.numMax(amount, ccc.One), MAX_SHANNONS)));
 
   const view = useMemo(() => {
@@ -76,9 +73,7 @@ export function IckbRateChart({
 
   return (
     <figure>
-      {/* A section of the Request card: a step below the card's heading. Its unit and every mark
-          are the page's secondary size, text-sm, text-base from sm as the iCKB DApp's chart, in
-          gray-300 so they read on the card's gray-800. */}
+      {/* A step below the card's heading; the unit and marks gray-300, to read on gray-800. */}
       <figcaption className="mb-4 flex items-baseline justify-between gap-4">
         <h4 className="text-lg font-play font-bold">{t("ickbChart.title", { amount: view.amountText, unit: inUnit })}</h4>
         <span className="text-sm sm:text-base text-gray-300">{t("ickbChart.inUnit", { unit: outUnit })}</span>

@@ -11,17 +11,16 @@ import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 
-// How long after the send the watch waits for a last step before it unlocks the app. The
-// SDK keeps no timeout of its own: breaking its loop is the cancel.
+// How long the watch waits after the send before it unlocks the app. The SDK has no timeout of
+// its own: breaking its loop cancels.
 const WATCH_LIMIT_MS = 10 * 60 * 1000;
 
 type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 
 /**
- * Signs, sends and watches a shown build, one send at a time (startSend). True once it went
- * through: committed, or still pending at the watch limit; otherwise false, so the form keeps its
- * amount for another try. Session only: a reload drops the watch, and the next build uses
- * committed cells.
+ * Signs, sends and watches a shown build (startSend). True once committed, or still pending at
+ * the watch limit; otherwise false, so the form keeps its amount for another try. A reload drops
+ * the watch, and the next build uses committed cells.
  */
 export function useConvert() {
   const signer = ccc.useSigner();
@@ -29,8 +28,7 @@ export function useConvert() {
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
   const { index: explorer } = useGetExplorerLink();
-  // A notification naming a transaction: its hash shortened, as a link to it on the explorer
-  // NervDAO uses for the connected network, so a 66-character hash doesn't fill the toast.
+  // The hash shortened, so 66 characters don't fill the toast, and linked to the explorer.
   const withTx = (key: string, hash: string, values: Record<string, string> = {}) => (
     <Trans
       i18nKey={key}
@@ -49,8 +47,6 @@ export function useConvert() {
     />
   );
 
-  // Runs the SDK's commit loop to its last step, or to the watch limit, one notification per
-  // step.
   return async (built: Built) => {
     if (!signer) {
       return false;
@@ -76,15 +72,13 @@ export function useConvert() {
           wentThrough = true;
           showNotification("success", withTx("ickbTx.confirmed", hash));
         } else if (step.ok) {
-          // The first step after the wallet signs: the action now waits for the network.
           if (step.status === "sent") {
             sentAt = Date.now();
             setSend({ sent: true });
           }
-          // A cause, on `sent` or `pending`, is a broadcast or read the SDK retries by itself: logged,
-          // not shown, since the transaction may still confirm and the error would read as a
-          // failure. The plain wait reads as Deposit's and Transfer's. The hash links only from
-          // final outcomes, since a waiting message gives no reason yet to look it up.
+          // A cause is a broadcast or read the SDK retries itself: logged, not shown, since the
+          // transaction may still confirm. The wait reads as Deposit's and Transfer's, without a
+          // link: only an outcome gives a reason to look the hash up.
           if (step.cause) {
             console.warn("iCKB transaction retrying:", step.cause);
             progress(t("ickbTx.retrying"));
@@ -117,8 +111,7 @@ export function useConvert() {
       }
       return wentThrough;
     } catch (error) {
-      // A throw is a defect, a node that cannot answer or an answer that fails a check, not
-      // an outcome a user acts on. The SDK throws only before the broadcast.
+      // A defect, such as a node that cannot answer; the SDK throws only before the broadcast.
       console.error("iCKB transaction failed:", error);
       showNotification("error", t("ickbTx.unexpectedError"));
       return false;
@@ -147,7 +140,6 @@ export function useConversionPreview(
   const signer = ccc.useSigner();
   const send = useSend();
   const frozen = send.busy || readMoment(state) < send.at;
-  // A locked button waits on the wallet, then the network, then a build on a fresh read.
   const lockedLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
@@ -161,17 +153,15 @@ export function useConversionPreview(
         ? async () => ({
             id,
             state,
-            // A build that throws is kept as a result without one, not as a query error: the
-            // placeholder is the last result, so the next refresh never holds a build from
-            // before it.
+            // Kept as a result without a build, not a query error, so the next refresh's
+            // placeholder never brings back a build from before it.
             built: await ickb.buildConversionTransaction(signer, state, way, amount).catch((error: unknown) => {
               console.error(error);
               return undefined;
             }),
           })
         : skipToken,
-    // A build is a function of its key, whose state read is new at every refresh: rebuilding the
-    // same key on focus could fail beside the build still shown.
+    // A build is a function of its key; rebuilding it on focus could fail beside the one shown.
     staleTime: Infinity,
     placeholderData: (previous) => (previous?.built && previous.id === id ? previous : undefined),
   });
@@ -183,11 +173,10 @@ export function useConversionPreview(
 }
 
 /**
- * What a button reads while the shown build cannot be signed, as the button it disables says it;
- * undefined once it can. Only a build on screen is signed, so without one the button waits for
- * it. A preview that threw says so (the next state read rebuilds it), and a planning outcome
- * gives its reason. Another send holding the inputs ends by itself, so that one reads as
- * waiting, with the spinner, not as a fault.
+ * What a button reads while its shown build cannot be signed, undefined once it can: a wait for a
+ * build, since only a shown one is signed; a preview that threw (the next read rebuilds it); or
+ * the build's reason. Inputs another send holds free up by themselves, so that reason reads as a
+ * wait, not a fault.
  */
 export function failureLabel(
   t: TFunction,

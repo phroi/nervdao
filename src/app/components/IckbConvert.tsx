@@ -17,10 +17,7 @@ const PREVIEW_SETTLE_MS = 300;
 
 const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 
-/**
- * The direction tabs and the form behind them, one for both directions as the iCKB DApp's:
- * switching keeps the typed amount and changes only its unit.
- */
+/** The direction tabs over one form, as the iCKB DApp's: a switch keeps the typed amount. */
 const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const [direction, setDirection] = useState<ickb.ConversionDirection>("ckb-to-ickb");
   const { t, i18n } = useTranslation();
@@ -58,9 +55,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ccc.One);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
 
-  // An amount past MAX clamps to it, typed or kept across a switch of direction. Not when MAX
-  // is zero: every amount would clamp to "0" with no reason why, while the build's own reason
-  // (more than you have, or not enough spare CKB for the cells and the fee) reaches the button.
+  // An amount past MAX clamps to it, typed or kept across a switch. Not when MAX is zero: it would
+  // clamp to "0" unexplained, while the build's own reason reaches the button.
   const clamp = (value: string, max: ccc.FixedPoint) =>
     max > ccc.Zero && ccc.fixedPointFrom(value) > max ? ccc.fixedPointToString(max) : value;
   const select = (tab: ickb.ConversionDirection) => {
@@ -72,10 +68,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     setText(clamp(sanitizeNumericInput(e.target.value), convertible));
   };
 
-  // The amount clears only once the conversion went through: it stays for another try, with the
-  // latest build after a declined signature and rebuilt from the fresh state after an expiry. It
-  // clears as the send ends, the settled amount too, so the fresh read never rebuilds the sent
-  // amount for nothing.
+  // Cleared only once it went through, so a failed send can be retried; the settled amount too,
+  // so the fresh read never rebuilds the sent amount for nothing.
   const handleSubmit = async () => {
     if (conversion && (await convert(conversion))) {
       setText("");
@@ -104,9 +98,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
 
   return (
     <>
-      {/* A segmented control: the selected tab is a raised primary button (NervDAO's
-          btn-gradient, with the cyan glow its header buttons show on hover) on a
-          darker inset track; the other tab answers hover as those header buttons do. */}
+      {/* A segmented control: the selected tab as NervDAO's raised header buttons with their
+          hover glow, on a darker track; the other answers hover as those buttons do. */}
       <div role="tablist" className="flex gap-1 p-1 mb-6 font-play bg-gray-900 border border-white/10 rounded-lg">
         {directions.map((tab) => {
           const Icon = directionIcons[tab];
@@ -140,10 +133,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           // "0", as the iCKB DApp's: the empty button already says "Enter an amount".
           placeholder="0"
         />
-        {/* The amount's unit, the spent asset's, beside MAX, so the tab's direction shows in the
-            field. On a phone it is smaller and closer to MAX; a longer amount scrolls in the field.
-            Unit, placeholder and inert MAX in gray-300, MAX in teal-400: a shade lighter than
-            NervDAO's, which fell under AA on the field's tint (MAX under its hover tint). */}
+        {/* The spent unit beside MAX, so the field shows the direction. gray-300 and teal-400, a
+            shade lighter than NervDAO's, which fell under AA on the field's tints. */}
         <span className="absolute right-0 p-3 flex items-baseline gap-2 sm:gap-3">
           <span className="text-sm sm:text-base text-gray-300">{inUnit}</span>
           {/* Gone when MAX is zero, as the iCKB DApp's, since it would only fill "0". */}
@@ -157,10 +148,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           )}
         </span>
       </div>
-      {/* What this tab spends: the wallet balance and what the request also collects, which is
-          why MAX can exceed the wallet (MAX also keeps back the order's cell and fee). Both rows
-          always show, so nothing moves when a conversion becomes ready; gray, as the spent
-          asset's part, since the badges, the nav dot and "+ Collect" already say when some is. */}
+      {/* What this tab spends: the wallet and what the request also collects, so MAX can exceed
+          the wallet. Both rows always show, so nothing moves when a conversion becomes ready;
+          gray, since the badges, the nav dot and "+ Collect" already flag that. */}
       <div className="mb-4 space-y-1">
         <div className="flex justify-between">
           <span className="text-gray-400">{t("ickbForm.inWallet")}</span>
@@ -187,32 +177,29 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             unit={outUnit}
           />
         </div>
-        {/* Every preview row is always there, with "..." in the number column until a build for
-            this amount exists, so the button never moves. Fee is the conversion fee plus the
-            network fee, exact: the network part is a fraction of a cent that two decimals would
-            hide. Its tooltip splits the two and lists the cell space, which is no row since it
-            comes back when collected. */}
+        {/* Every row is always there, "..." until this amount's build exists, so the button never
+            moves. Fee is exact, since two decimals would hide the network part; its tooltip
+            splits it and adds the cell space, no row since it comes back when collected. */}
         <div className="flex justify-between">
           <span className="flex items-center">
             {t("ickbTxInfo.fee")}
             <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id="fee-tooltip" />
           </span>
-          {/* Capped at the screen, as a safety net for long amounts on a phone. */}
           <Tooltip
             id="fee-tooltip"
             place="bottom-start"
             {...tooltipLook}
             // react-tooltip's own CSS is unlayered, so the phone padding needs the important mark.
             className="max-sm:px-3!"
+            // Capped at the screen, for long amounts on a phone.
             style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
           >
-            {/* Labels and amounts never wrap; a size smaller on a phone. The cell-space note has a third column from sm, so
-                the three amounts end on one edge; on a phone it goes under its amount. */}
+            {/* The cell-space note takes a third column from sm, so the amounts end on one edge;
+                on a phone it goes under its amount. */}
             <div className="grid grid-cols-[auto_auto] sm:grid-cols-[auto_auto_auto] gap-x-2 sm:gap-x-4 gap-y-1 text-sm sm:text-base tabular-nums whitespace-nowrap">
               {([
                 ["networkFee", conversion?.networkFee],
                 ["conversionFee", conversion?.conversionFee],
-                // Not part of the fee: CKB the conversion's cells hold, back when collected.
                 ["cellSpace", conversion?.cellSpace],
               ] as const).map(([label, value], i) => (
                 <React.Fragment key={label}>
@@ -255,15 +242,13 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
       <button
         onClick={handleSubmit}
         className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
-        // Only a build on screen is signed. No amount has none: converting zero would only
-        // collect, which the Collect button owns.
+        // No amount has no build: converting zero would only collect, which Collect owns.
         disabled={locked || !conversion}
       >
         {buttonText}
       </button>
-      {/* After the button, as in the iCKB DApp, so it never pushes the action below the fold;
-          inside the card, so on a phone nothing unnumbered sits between "1 Request" and
-          "2 Collect". */}
+      {/* After the button, as the iCKB DApp's, so the action stays above the fold; in the card,
+          so nothing unnumbered sits between "1 Request" and "2 Collect" on a phone. */}
       <div className="mt-6 border-t border-white/20 pt-4">
         <IckbRateChart direction={direction} amount={amount} />
       </div>
