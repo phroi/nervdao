@@ -205,6 +205,10 @@ export function failureLabel(
       return t("ickbTxInfo.insufficientIckb");
     case "exceeds-one-transaction":
       return t("ickbTxInfo.tooBigForOne");
+    case "exceeds-buy-limit":
+      return t("ickbTxInfo.exceedsBuyLimit", {
+        maximum: ccc.fixedPointToString(roundDownToTwoDigits(built.maximum)),
+      });
     case "nothing-to-collect":
       return t("ickbActiveOrders.nothingToCollect");
     case "insufficient-capacity":
@@ -212,4 +216,11 @@ export function failureLabel(
     case "inputs-pending":
       return <ButtonLoadingContent>{t("ickbTxInfo.inputsPending")}</ButtonLoadingContent>;
   }
+}
+
+/** Rounds down to two significant digits, so the maximum reads as a round figure and still holds. */
+function roundDownToTwoDigits(amount: bigint): bigint {
+  // BigInt(10), not a literal: the ES2017 target has none.
+  const unit = BigInt(10) ** BigInt(Math.max(amount.toString().length - 2, 0));
+  return (amount / unit) * unit;
 }

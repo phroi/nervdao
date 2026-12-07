@@ -225,6 +225,7 @@ const en = {
     cellSpaceNote: "returned when collected",
     ready: "Ready",
     amountTooSmall: "Enter at least {{minimum}} {{unit}}",
+    exceedsBuyLimit: "Enter at most {{maximum}} CKB",
     insufficientCkb: "More CKB than you have",
     insufficientIckb: "More iCKB than you have",
     tooBigForOne: "More than one transaction can convert",

@@ -225,6 +225,7 @@ const zh = {
     cellSpaceNote: "领取时返还",
     ready: "就绪",
     amountTooSmall: "请输入至少 {{minimum}} {{unit}}",
+    exceedsBuyLimit: "请输入至多 {{maximum}} CKB",
     insufficientCkb: "超出您持有的 CKB",
     insufficientIckb: "超出您持有的 iCKB",
     tooBigForOne: "超过单笔交易可兑换的数量",
