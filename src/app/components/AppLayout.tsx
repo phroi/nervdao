@@ -4,13 +4,13 @@ import React, { useState, useSyncExternalStore } from "react";
 import { Dashboard } from "./Dashboard";
 import Title from "./Ttitle";
 import Deposit from "./Deposit";
-import { icons, Info, Menu, Globe, Check } from "lucide-react";
+import { icons, Menu, Globe, Check } from "lucide-react";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import Ickb from "./Ickb";
 import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import IckbInfo from "./IckbInfo";
-import { IckbModal } from "./IckbModal";
+import { InfoIcon } from "./InfoIcon";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from "@/i18n/config";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -150,7 +150,6 @@ const AppLayout: React.FC = () => {
   const setCurrentPage = (page: string) => location.replace(`#${page}`);
   const [isOpen, setIsOpen] = useState(false);
   const { index } = useGetExplorerLink();
-  const [infoOpen, setInfoOpen] = useState(false);
   const { t, i18n } = useTranslation();
   const signer = ccc.useSigner();
   // Watches the iCKB state the Dashboard and iCKB page read (same key) without fetching it:
@@ -158,15 +157,6 @@ const AppLayout: React.FC = () => {
   // On other pages the mark shows the last read.
   const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: false });
   const ickbNote = ickbState?.hasCollectable ? t("ickbOrderItem.all") : undefined;
-  const ickbInfo = IckbInfo({
-    whatIsIckb: t("ickbInfo.whatIsIckb"),
-    desc: t("ickbInfo.desc"),
-    fasterWithdrawals: t("ickbInfo.fasterWithdrawals"),
-    fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"),
-    greaterLiquidity: t("ickbInfo.greaterLiquidity"),
-    greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"),
-    learnMore: t("ickbInfo.learnMore"),
-  });
   const currentLang = (Object.keys(SUPPORTED_LANGUAGES).includes(i18n.language) ? i18n.language : "en") as SupportedLanguage;
 
   const getTitle = () => {
@@ -179,20 +169,20 @@ const AppLayout: React.FC = () => {
         return t("common.transfer");
       case "ickb":
         return <span className="flex items-center gap-x-4">
-          <span className="flex items-center">
-          iCKB
-          <a
-            data-tooltip-id="top-tooltip"
-            className="hidden sm:flex"
-          >
-            <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
-          </a>
-          <a
-            className="flex sm:hidden"
-            onClick={()=>{setInfoOpen(true)}}
-          >
-            <Info className="w-5 h-5 cursor-pointer ml-1 inline-block" />
-          </a>
+          <span className="flex items-center gap-1">
+            iCKB
+            <InfoIcon
+              place="bottom-start"
+              info={IckbInfo({
+                whatIsIckb: t("ickbInfo.whatIsIckb"),
+                desc: t("ickbInfo.desc"),
+                fasterWithdrawals: t("ickbInfo.fasterWithdrawals"),
+                fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"),
+                greaterLiquidity: t("ickbInfo.greaterLiquidity"),
+                greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"),
+                learnMore: t("ickbInfo.learnMore"),
+              })}
+            />
           </span>
           {ickbState && (
             <IckbStats state={ickbState} className="hidden lg:flex border-l border-white/20 pl-4" />
@@ -368,10 +358,6 @@ const AppLayout: React.FC = () => {
         )}
         {renderContent()}
       </main>
-      {/* clickable, so its Learn more link can be followed. */}
-      <Tooltip id="top-tooltip" openOnClick clickable place="bottom-start" {...tooltipLook}>
-        {ickbInfo}
-      </Tooltip>
       {ickbState && (
         <Tooltip
           id="tvl-tooltip"
@@ -382,8 +368,6 @@ const AppLayout: React.FC = () => {
           {t("ickbTvl.tooltip", { amount: formatBalance(ccc.fixedPointToString(ickbState.poolCkb)) })}
         </Tooltip>
       )}
-      {infoOpen&& <IckbModal isOpen={infoOpen} onClose={()=>setInfoOpen(false)} infos={ickbInfo} />
-    }
     </div>
   );
 };

@@ -1,15 +1,11 @@
-import React, { useState } from "react";
-import { Info } from "lucide-react";
-import { Tooltip } from "react-tooltip";
+import React from "react";
 import { useTranslation } from "react-i18next";
-import { tooltipLook } from "./tooltipLook";
-import { IckbModal } from "./IckbModal";
+import { InfoIcon } from "./InfoIcon";
 
 /**
  * A phase card's heading: 1 Request on the form, 2 Collect on the ongoing conversions,
  * 3 Completed on the done ones. The phase number sits in a tinted cyan disc as the Nervos DAO
- * cards' Deposited badge; screen readers hear "Step n: name". An info icon opens `info`: a
- * tooltip from sm, a modal on a phone.
+ * cards' Deposited badge; screen readers hear "Step n: name". Its info icon opens `info`.
  */
 export function IckbStep({
   n,
@@ -21,28 +17,15 @@ export function IckbStep({
   className: string;
 }) {
   const { t } = useTranslation();
-  const [infoOpen, setInfoOpen] = useState(false);
-  const id = `step-${n}-info`;
   return (
-    <>
-      <h3 className={`flex items-center gap-2 font-play text-xl font-bold ${className}`}>
-        <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-900 text-sm text-cyan-400">
-          {n}
-        </span>
-        <span className="sr-only">{t("ickbStep.step", { n })}:</span>
-        {t(`ickbStep.${(["request", "collect", "completed"] as const)[n - 1]}`)}
-        <a className="hidden sm:flex" data-tooltip-id={id}>
-          <Info className="w-5 h-5 cursor-pointer" />
-        </a>
-        <a className="flex sm:hidden" onClick={() => setInfoOpen(true)}>
-          <Info className="w-5 h-5 cursor-pointer" />
-        </a>
-      </h3>
+    <h3 className={`flex items-center gap-2 font-play text-xl font-bold ${className}`}>
+      <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-900 text-sm text-cyan-400">
+        {n}
+      </span>
+      <span className="sr-only">{t("ickbStep.step", { n })}:</span>
+      {t(`ickbStep.${(["request", "collect", "completed"] as const)[n - 1]}`)}
       {/* Request's heading sits beside the sidebar, so its tooltip opens rightward. */}
-      <Tooltip id={id} openOnClick place={n === 1 ? "bottom-start" : "bottom"} {...tooltipLook}>
-        {info}
-      </Tooltip>
-      {infoOpen && <IckbModal isOpen onClose={() => setInfoOpen(false)} infos={info} />}
-    </>
+      <InfoIcon info={info} place={n === 1 ? "bottom-start" : "bottom"} />
+    </h3>
   );
 }

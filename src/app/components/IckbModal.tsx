@@ -18,7 +18,7 @@ export function IckbModal({
             onClick={handleClose}
         >
             <div
-                className="bg-gray-800 rounded-lg p-6 w-4/5 max-w-md relative max-h-full overflow-y-auto"
+                className="bg-gray-800 text-white rounded-lg p-6 w-4/5 max-w-md relative max-h-full overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
