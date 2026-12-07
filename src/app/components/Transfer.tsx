@@ -75,11 +75,10 @@ const Transfer: React.FC = () => {
       await tx.completeFeeBy(signer);
       return tx;
     }
-    const capacity = value;
-    const output = ccc.CellOutput.from({ capacity, lock: recipient.script });
+    const output = ccc.CellOutput.from({ capacity: value, lock: recipient.script });
     const minimalCapacity = ccc.fixedPointFrom(output.occupiedSize);
 
-    if (capacity < minimalCapacity) {
+    if (value < minimalCapacity) {
       throw new Error(
         t("transferForm.minimumAmount", {
           amount: ccc.fixedPointToString(minimalCapacity),
