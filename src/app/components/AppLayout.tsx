@@ -158,6 +158,15 @@ const AppLayout: React.FC = () => {
   // On other pages the mark shows the last read.
   const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: false });
   const ickbNote = ickbState?.hasCollectable ? t("ickbOrderItem.all") : undefined;
+  const ickbInfo = IckbInfo({
+    whatIsIckb: t("ickbInfo.whatIsIckb"),
+    desc: t("ickbInfo.desc"),
+    fasterWithdrawals: t("ickbInfo.fasterWithdrawals"),
+    fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"),
+    greaterLiquidity: t("ickbInfo.greaterLiquidity"),
+    greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"),
+    learnMore: t("ickbInfo.learnMore"),
+  });
   const currentLang = (Object.keys(SUPPORTED_LANGUAGES).includes(i18n.language) ? i18n.language : "en") as SupportedLanguage;
 
   const getTitle = () => {
@@ -361,7 +370,7 @@ const AppLayout: React.FC = () => {
       </main>
       {/* clickable, so its Learn more link can be followed. */}
       <Tooltip id="top-tooltip" openOnClick clickable place="bottom-start" {...tooltipLook}>
-        {IckbInfo({ whatIsIckb: t("ickbInfo.whatIsIckb"), desc: t("ickbInfo.desc"), fasterWithdrawals: t("ickbInfo.fasterWithdrawals"), fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"), greaterLiquidity: t("ickbInfo.greaterLiquidity"), greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"), learnMore: t("ickbInfo.learnMore") })}
+        {ickbInfo}
       </Tooltip>
       {ickbState && (
         <Tooltip
@@ -373,7 +382,7 @@ const AppLayout: React.FC = () => {
           {t("ickbTvl.tooltip", { amount: formatBalance(ccc.fixedPointToString(ickbState.poolCkb)) })}
         </Tooltip>
       )}
-      {infoOpen&& <IckbModal isOpen={infoOpen} onClose={()=>setInfoOpen(false)} infos={IckbInfo({ whatIsIckb: t("ickbInfo.whatIsIckb"), desc: t("ickbInfo.desc"), fasterWithdrawals: t("ickbInfo.fasterWithdrawals"), fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"), greaterLiquidity: t("ickbInfo.greaterLiquidity"), greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"), learnMore: t("ickbInfo.learnMore") })} />
+      {infoOpen&& <IckbModal isOpen={infoOpen} onClose={()=>setInfoOpen(false)} infos={ickbInfo} />
     }
     </div>
   );
