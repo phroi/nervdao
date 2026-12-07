@@ -167,7 +167,6 @@ export function useConversionPreview(
   const lockedLabel = send.sent ? "ickbRequest.toBeConfirmed" : send.busy ? "ickbRequest.signing" : "ickbTxInfo.previewLoading";
   // Zero collects, the same transaction from either tab, so both share one key.
   const way = amount > ccc.Zero ? direction : "ckb-to-ickb";
-  // The iCKB page is keyed by signer, and a state read belongs to one signer.
   const id = `${way}/${amount}`;
   const { data: shown } = useQuery({
     // Frozen under a key of its own, which never builds: a build already running as a send starts
