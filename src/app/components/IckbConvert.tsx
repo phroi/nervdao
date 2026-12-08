@@ -165,7 +165,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                   id="in-wallet-tooltip"
                   place="bottom-start"
                   {...tooltipLook}
-                  className="max-sm:px-3!"
+                  className="max-sm:[&>.react-tooltip-content-wrapper]:px-3!"
                   style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
                 >
                   <p className="text-sm sm:text-base">{t("ickbForm.inWalletCkbInfo")}</p>
@@ -208,8 +208,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             id="fee-tooltip"
             place="bottom-start"
             {...tooltipLook}
-            // react-tooltip's own CSS is unlayered, so the phone padding needs the important mark.
-            className="max-sm:px-3!"
+            // react-tooltip 6 pads its content wrapper, not the tooltip, and its CSS is unlayered,
+            // so the phone padding targets the wrapper and needs the important mark.
+            className="max-sm:[&>.react-tooltip-content-wrapper]:px-3!"
             // Capped at the screen, for long amounts on a phone.
             style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
           >
