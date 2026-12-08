@@ -90,6 +90,10 @@ export function useConvert() {
             wentThrough = true;
             break;
           }
+        } else if (step.reason === "inputs-pending") {
+          // Nothing was signed, but the build is dead: markSent below rebuilds it on a fresh
+          // read, which reads as this same wait until the other send settles.
+          showNotification("info", t("ickbTxInfo.inputsPending"));
         } else if (step.reason === "not-signed") {
           declined = true;
           showNotification(
@@ -100,13 +104,16 @@ export function useConvert() {
           showNotification("error", t("ickbTx.expired"));
         } else if (step.reason === "abandoned") {
           showNotification("error", withTx("ickbTx.abandoned", hash));
-        } else {
+        } else if (step.reason === "rejected") {
           showNotification(
             "error",
             withTx("ickbTx.rejected", hash, {
               detail: step.cause?.message ?? t("ickbTx.noDetail"),
             }),
           );
+        } else {
+          // A reason a new SDK adds fails the type check here, not as a rejection.
+          step.reason satisfies never;
         }
       }
       return wentThrough;
@@ -117,7 +124,7 @@ export function useConvert() {
       return false;
     } finally {
       if (progressId) removeNotification(progressId);
-      // Any end but a decline leaves the signed build spent or dead (markSent).
+      // Any end but a decline leaves the build spent or dead (markSent).
       if (!declined) {
         markSent(queryClient);
       }
