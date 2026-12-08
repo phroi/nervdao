@@ -144,6 +144,7 @@ const en = {
   ickbForm: {
     stateError: "Unable to load iCKB data. Retrying...",
     inWallet: "In wallet",
+    inWalletCkbInfo: "Includes the CKB held in your iCKB cells",
   },
   ickbStep: {
     step: "Step {{n}}",

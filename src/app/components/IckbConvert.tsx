@@ -10,6 +10,7 @@ import { directionIcons, directionUnits, formatTime, readyIn } from "@/cores/ick
 import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
+import { InfoIcon } from "./InfoIcon";
 import { IckbRateChart } from "./IckbRateChart";
 
 // The preview completes a real transaction, so it follows the amount only once typing settles.
@@ -153,7 +154,18 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           gray, since the badges, the nav dot and "+ Collect" already flag that. */}
       <div className="mb-4 space-y-1">
         <div className="flex justify-between">
-          <span className="text-gray-400">{t("ickbForm.inWallet")}</span>
+          <span className="flex items-center gap-1 text-gray-400">
+            {t("ickbForm.inWallet")}
+            {/* CKB only: the SDK's ckbNative counts the capacity of the wallet's iCKB cells, so
+                it reads above Transfer's Available CKB, which counts plain cells only. The
+                right padding keeps the phone modal's close button off the text. */}
+            {isCkb && (
+              <InfoIcon
+                place="bottom-start"
+                info={<p className="text-sm max-sm:pr-8">{t("ickbForm.inWalletCkbInfo")}</p>}
+              />
+            )}
+          </span>
           <Amount value={formatBalance(ccc.fixedPointToString(native))} unit={inUnit} />
         </div>
         <div className="flex justify-between">

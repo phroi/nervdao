@@ -144,6 +144,7 @@ const zh = {
   ickbForm: {
     stateError: "无法加载 iCKB 数据，正在重试……",
     inWallet: "钱包中",
+    inWalletCkbInfo: "包含您 iCKB 单元中持有的 CKB",
   },
   ickbStep: {
     step: "第 {{n}} 步",
