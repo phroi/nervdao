@@ -53,13 +53,10 @@ export function useConvert() {
     }
     startSend(queryClient);
     let progressId: string | undefined;
-    let shown: string | undefined;
-    // Replaced only when its text changes, so a step every 10 s doesn't flicker it.
-    const progress = (key: string, hash: string) => {
-      if (key === shown) return;
-      if (progressId) removeNotification(progressId);
-      progressId = showNotification("progress", withTx(key, hash));
-      shown = key;
+    // Shown once, at the sent step: every later pending step reads the same, so it doesn't
+    // flicker every 10 s.
+    const progress = (hash: string) => {
+      progressId ??= showNotification("progress", withTx("ickbTx.pending", hash));
     };
     // Set by the sent step, which comes once and before every pending one.
     let sentAt = 0;
@@ -70,7 +67,9 @@ export function useConvert() {
         const hash = step.txHash;
         if (step.ok && step.status === "committed") {
           wentThrough = true;
-          showNotification("success", withTx("ickbTx.confirmed", hash));
+          // A collection is done once confirmed; a conversion request has only started converting.
+          const key = built.conversionKind === "collect-only" ? "ickbTx.collected" : "ickbTx.confirmed";
+          showNotification("success", withTx(key, hash));
         } else if (step.ok) {
           if (step.status === "sent") {
             sentAt = Date.now();
@@ -81,10 +80,8 @@ export function useConvert() {
           // user who reloads a send that never ends can still look it up.
           if (step.cause) {
             console.warn("iCKB transaction retrying:", step.cause);
-            progress("ickbTx.retrying", hash);
-          } else {
-            progress("ickbTx.pending", hash);
           }
+          progress(hash);
           if (Date.now() - sentAt >= WATCH_LIMIT_MS) {
             showNotification("warning", withTx("ickbTx.stillPending", hash));
             wentThrough = true;
@@ -105,12 +102,14 @@ export function useConvert() {
         } else if (step.reason === "abandoned") {
           showNotification("error", withTx("ickbTx.abandoned", hash));
         } else if (step.reason === "rejected") {
-          showNotification(
-            "error",
-            withTx("ickbTx.rejected", hash, {
-              detail: step.cause?.message ?? t("ickbTx.noDetail"),
-            }),
-          );
+          // The cause's message is a sentence of its own, as it came, never stripped or reworded;
+          // logged too, since the message keeps only its text, not the node's raw reason.
+          if (step.cause) {
+            console.error("iCKB transaction rejected:", step.cause);
+            showNotification("error", withTx("ickbTx.rejectedWithCause", hash, { cause: step.cause.message }));
+          } else {
+            showNotification("error", withTx("ickbTx.rejected", hash));
+          }
         } else {
           // A reason a new SDK adds fails the type check here, not as a rejection.
           step.reason satisfies never;
