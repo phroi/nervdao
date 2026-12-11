@@ -18,32 +18,15 @@ export function formatBalance(balanceStr: string): string {
 }
 
 /**
- * Sanitize a numeric string input for amount fields.
- * - Only allows digits and a single decimal point
- * - Strips leading zeros (e.g. "011" → "11", keeps "0.x")
- * - Limits decimal places to maxDecimals (default 8)
+ * Sanitizes an amount field's text, as the iCKB DApp's sanitizeAmountText: digits and the first
+ * dot stay, leading zeros go but the one before a dot, decimals past the 8th, CKB's and iCKB's
+ * precision, are cut, and a leading dot gains a zero ("." → "0.", ".5" → "0.5").
  */
-export function sanitizeNumericInput(raw: string, maxDecimals = 8): string {
-  let value = raw.replace(/[^0-9.]/g, "");
-
-  const parts = value.split(".");
-  if (parts.length > 2) {
-    value = parts[0] + "." + parts.slice(1).join("");
+export function sanitizeNumericInput(raw: string): string {
+  const [whole = "", ...decimals] = raw.replace(/[^0-9.]/g, "").split(".");
+  const digits = whole.replace(/^0+(?=\d)/, "");
+  if (decimals.length === 0) {
+    return digits;
   }
-
-  if (parts[0].length > 1 && parts[0].startsWith("0")) {
-    parts[0] = parts[0].replace(/^0+/, "") || "0";
-    value = parts.length === 2 ? parts[0] + "." + parts[1] : parts[0];
-  }
-
-  if (parts.length === 2 && parts[1].length > maxDecimals) {
-    value = parts[0] + "." + parts[1].slice(0, maxDecimals);
-  }
-
-  // "." → "0.", ".5" → "0.5"
-  if (value.startsWith(".")) {
-    value = "0" + value;
-  }
-
-  return value;
+  return `${digits === "" ? "0" : digits}.${decimals.join("").slice(0, 8)}`;
 }
