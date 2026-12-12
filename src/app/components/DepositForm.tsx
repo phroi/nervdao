@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { markSent } from "@/cores/ickb";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
+import { useGetExplorerLink } from "@/hooks/Explorer";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 const DepositForm: React.FC = () => {
@@ -17,6 +18,7 @@ const DepositForm: React.FC = () => {
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState<boolean>(false);
   const signer = ccc.useSigner();
   const { showNotification, removeNotification } = useNotification();
+  const { withTx } = useGetExplorerLink();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -102,7 +104,7 @@ const DepositForm: React.FC = () => {
       const txHash = await signer.sendTransaction(tx);
       progressId = showNotification(
         "progress",
-        t("notifications.pendingTransaction")
+        withTx("ickbTx.pending", txHash)
       );
       setDepositPending(true);
       await signer.client.waitTransaction(txHash);
