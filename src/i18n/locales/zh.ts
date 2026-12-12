@@ -257,7 +257,7 @@ const zh = {
     redeemSuccess: "赎回成功：{{hash}}",
     withdrawSuccess: "提取成功：{{hash}}",
     minimalDepositAmount: "最小存款金额为 {{amount}} CKB",
-    pendingTransaction: "交易已发送，等待上链",
+    pendingTransaction: "交易 <tx>{{hash}}</tx> 已发送，等待确认……",
     committed: "交易已成功上链",
   },
 };
