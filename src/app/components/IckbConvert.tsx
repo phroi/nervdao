@@ -47,25 +47,14 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const [native, collectable] = isCkb
     ? [state.ckbNative, state.ckbCollectable]
     : [state.ickbNative, state.ickbCollectable];
-  // MAX and its clamp follow the newest state: a new amount gets a new build anyway.
-  const convertibleOf = (tab: ickb.ConversionDirection) =>
-    tab === "ckb-to-ickb" ? live.ckbConvertible : live.ickbConvertible;
-  const convertible = convertibleOf(direction);
+  // MAX follows the newest state: a new amount gets a new build anyway.
+  const convertible = isCkb ? live.ckbConvertible : live.ickbConvertible;
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
   const rate = ickb.quoteConversion(state.exchangeRatio, direction, ccc.One);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
 
-  // An amount past MAX clamps to it, typed or kept across a switch. Not when MAX is zero: it would
-  // clamp to "0" unexplained, while the build's own reason reaches the button.
-  const clamp = (value: string, max: ccc.FixedPoint) =>
-    max > ccc.Zero && ccc.fixedPointFrom(value) > max ? ccc.fixedPointToString(max) : value;
-  const select = (tab: ickb.ConversionDirection) => {
-    setDirection(tab);
-    setText(clamp(text, convertibleOf(tab)));
-  };
-
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setText(clamp(sanitizeNumericInput(e.target.value), convertible));
+    setText(sanitizeNumericInput(e.target.value));
   };
 
   // Cleared only once it went through, so a failed send can be retried; the settled amount too,
@@ -114,7 +103,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
                 ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
                 : "text-gray-400 enabled:hover:text-white enabled:hover:bg-white/10 disabled:opacity-50"}`}
-              onClick={() => select(tab)}
+              onClick={() => setDirection(tab)}
             >
               <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
               {t(`ickbDirection.${tab}`)}

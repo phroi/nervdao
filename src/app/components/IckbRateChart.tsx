@@ -31,7 +31,7 @@ export function IckbRateChart({
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
 
   // At least 1, so an empty field shows 1; at most a cell's u64 of shannons, as the DApp's
-  // clampShannons, so an amount past a zero MAX (no clamp) cannot widen the marks' column.
+  // clampShannons, so an amount past MAX, which the field allows, cannot widen the marks' column.
   const scale = Number(ccc.fixedPointToString(ccc.numMin(ccc.numMax(amount, ccc.One), MAX_SHANNONS)));
 
   const view = useMemo(() => {
