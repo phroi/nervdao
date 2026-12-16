@@ -9,7 +9,7 @@ const zh = {
     omiga: "Omiga",
     source: "源代码",
     language: "语言",
-    max: "最大",
+    max: "最大限度",
   },
   connectWalletPage: {
     subtitle: "兼容主流钱包的 Nervos DAO 一站式门户",
@@ -257,7 +257,7 @@ const zh = {
     redeemSuccess: "赎回成功：{{hash}}",
     withdrawSuccess: "提取成功：{{hash}}",
     minimalDepositAmount: "最小存款金额为 {{amount}} CKB",
-    pendingTransaction: "交易已发送，等待网络确认……",
+    pendingTransaction: "交易已发送，等待上链",
     committed: "交易已成功上链",
   },
 };
