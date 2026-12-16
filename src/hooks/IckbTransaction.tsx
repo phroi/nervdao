@@ -84,6 +84,9 @@ export function useConvert() {
           showNotification("info", t("ickbTxInfo.inputsPending"));
         } else if (step.reason === "not-signed") {
           declined = true;
+          // Shown and logged: a decline cannot be told from a wallet that failed, and the log
+          // reaches a developer whatever the user reports.
+          console.warn("iCKB transaction not signed:", step.cause);
           showNotification(
             "info",
             t("ickbTx.notSigned", { error: formatError(step.cause) }),
