@@ -43,7 +43,7 @@ export function DaoWithdrawDetailModal({
   dao,
   tip,
 }: DaoWithdrawDetailModalProps) {
-  const { index, withTx } = useGetExplorerLink();
+  const { index } = useGetExplorerLink();
   const signer = ccc.useSigner();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -137,7 +137,7 @@ export function DaoWithdrawDetailModal({
       const result = await signer.sendTransaction(tx);
       progressId = showNotification(
         "progress",
-        withTx("ickbTx.pending", result)
+        t("notifications.pendingTransaction")
       );
       setIsPending(true);
       await signer.client.waitTransaction(result);
@@ -160,7 +160,6 @@ export function DaoWithdrawDetailModal({
     dao,
     showNotification,
     removeNotification,
-    withTx,
     queryClient,
     t,
   ]);

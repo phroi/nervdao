@@ -46,7 +46,7 @@ export function DaoDepositDetailModal({
   const [isPending, setIsPending] = useState(false);
   const transaction = cell?.[1].transaction;
 
-  const { index, withTx } = useGetExplorerLink();
+  const { index } = useGetExplorerLink();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -85,7 +85,7 @@ export function DaoDepositDetailModal({
       const result = await signer.sendTransaction(tx);
       progressId = showNotification(
         "progress",
-        withTx("ickbTx.pending", result)
+        t("notifications.pendingTransaction")
       );
       setIsPending(true);
       await signer.client.waitTransaction(result);

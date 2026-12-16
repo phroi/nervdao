@@ -257,6 +257,7 @@ const en = {
     redeemSuccess: "Redeem Success: {{hash}}",
     withdrawSuccess: "Withdraw Success: {{hash}}",
     minimalDepositAmount: "Minimal deposit amount is {{amount}}",
+    pendingTransaction: "Transaction sent. Waiting for network confirmation...",
     committed: "Transaction confirmed on-chain",
   },
 };

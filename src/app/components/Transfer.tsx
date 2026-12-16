@@ -9,7 +9,6 @@ import { ickbStateOptions, markSent, useSend } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
-import { useGetExplorerLink } from "@/hooks/Explorer";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 const Transfer: React.FC = () => {
@@ -17,7 +16,6 @@ const Transfer: React.FC = () => {
   const { client } = ccc.useCcc();
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
-  const { withTx } = useGetExplorerLink();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [balance, setBalance] = useState("-");
@@ -215,7 +213,7 @@ const Transfer: React.FC = () => {
       const txHash = await signer.sendTransaction(tx);
       progressId = showNotification(
         "progress",
-        withTx("ickbTx.pending", txHash),
+        t("notifications.pendingTransaction"),
       );
       setIsPending(true);
       await signer.client.waitTransaction(txHash);
