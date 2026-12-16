@@ -88,9 +88,10 @@ export function identityKey(value: object | undefined): number {
  * account's buttons locked until a reload.
  *
  * - startSend, at an iCKB conversion's click, sets busy until its outcome shows: no other may
- *   start. It cancels every iCKB state read, build and history read in flight, which restores
- *   each query's data from before it, and none starts while busy (the state query is disabled,
- *   the others skip), so nothing moves while the wallet signs or the network confirms.
+ *   start. It cancels every iCKB state read and build in flight, which restores each query's data
+ *   from before it, and none starts while busy (the state query is disabled, the build skips), so
+ *   no figure the send depends on moves while the wallet signs or the network confirms. Completed's
+ *   history stays live: it shows only past conversions, and its Show more keeps working.
  * - refreshIckb, at any send's end, iCKB or not, moves `at`: a build on a read begun before it may
  *   spend what the send spent, so the card keeps showing it, locked, and builds nothing until a
  *   read begun after arrives; the build on that read updates and unlocks the card in one step.
@@ -132,7 +133,7 @@ export function setIckbQueryClient(client: QueryClient) {
 
 export function startSend() {
   setSend({ busy: true, sent: false });
-  for (const queryKey of [["ickbState"], ["ickbPreview"], ["ickbHistory"]]) {
+  for (const queryKey of [["ickbState"], ["ickbPreview"]]) {
     void queryClient?.cancelQueries({ queryKey });
   }
 }
