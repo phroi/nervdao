@@ -244,7 +244,6 @@ const zh = {
     notSigned: "未签名：{{error}}",
     expired: "签名耗时过长，交易未发送。请查看新的数额后重试。",
     rejected: "交易 <tx>{{hash}}</tx> 被拒绝。",
-    rejectedWithCause: "交易 <tx>{{hash}}</tx> 被拒绝。{{cause}}",
     unexpectedError: "出现错误，交易未发送。请稍后重试。",
     stillPending: "交易 <tx>{{hash}}</tx> 仍在确认中，请在浏览器中查看。",
   },

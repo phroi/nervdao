@@ -244,7 +244,6 @@ const en = {
     notSigned: "Not signed: {{error}}",
     expired: "Signing took too long. No transaction was sent. Check the new figures and try again.",
     rejected: "Transaction <tx>{{hash}}</tx> rejected.",
-    rejectedWithCause: "Transaction <tx>{{hash}}</tx> rejected. {{cause}}",
     unexpectedError: "Something went wrong. No transaction was sent. Try again later.",
     stillPending: "Transaction <tx>{{hash}}</tx> still confirming. Check it on the explorer.",
   },

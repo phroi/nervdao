@@ -30,10 +30,10 @@ export function useConvert() {
   const { showNotification, removeNotification } = useNotification();
   const { explorerTransaction } = useGetExplorerLink();
   // The hash shortened, so 66 characters don't fill the toast, and linked to the explorer.
-  const withTx = (key: string, hash: string, values: Record<string, string> = {}) => (
+  const withTx = (key: string, hash: string) => (
     <Trans
       i18nKey={key}
-      values={{ ...values, hash: truncateString(hash, 6, 4) }}
+      values={{ hash: truncateString(hash, 6, 4) }}
       components={{ tx: explorerTransaction(hash) }}
     />
   );
@@ -93,14 +93,13 @@ export function useConvert() {
         } else if (step.reason === "abandoned") {
           showNotification("error", withTx("ickbTx.abandoned", hash));
         } else if (step.reason === "rejected") {
-          // The cause's message is a sentence of its own, as it came, never stripped or reworded;
-          // logged too, since the message keeps only its text, not the node's raw reason.
+          // The cause's message is a sentence of its own, as it came: a message part, not an
+          // interpolation, which this app's i18n would parse as markup. Logged too, since the
+          // message keeps only its text, not the node's raw reason.
           if (step.cause) {
             console.error("iCKB transaction rejected:", step.cause);
-            showNotification("error", withTx("ickbTx.rejectedWithCause", hash, { cause: step.cause.message }));
-          } else {
-            showNotification("error", withTx("ickbTx.rejected", hash));
           }
+          showNotification("error", withTx("ickbTx.rejected", hash), step.cause?.message);
         } else {
           // A reason a new SDK adds fails the type check here, not as a rejection.
           step.reason satisfies never;
