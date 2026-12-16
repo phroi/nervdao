@@ -6,8 +6,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import React, { useEffect, useState } from "react";
 import CircularProgress from "./CircularProgress";
 import { useTranslation } from "react-i18next";
-import { useQueryClient } from "@tanstack/react-query";
-import { markSent } from "@/cores/ickb";
+import { refreshIckb } from "@/cores/ickb";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 interface DaoDetailModalProps {
@@ -48,7 +47,6 @@ export function DaoDepositDetailModal({
 
   const { index } = useGetExplorerLink();
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
 
   const signer = ccc.useSigner();
   const { showNotification, removeNotification } = useNotification();
@@ -97,7 +95,7 @@ export function DaoDepositDetailModal({
       );
     } finally {
       if (progressId) removeNotification(progressId);
-      markSent(queryClient);
+      refreshIckb();
       setIsSubmitting(false);
       setIsPending(false);
     }

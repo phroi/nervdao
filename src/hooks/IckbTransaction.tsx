@@ -2,10 +2,10 @@
 
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
-import { directionUnits, markSent, readMoment, setSend, startSend, useSend } from "@/cores/ickb";
+import { directionUnits, readMoment, refreshIckb, setSend, startSend, useSend } from "@/cores/ickb";
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
@@ -25,7 +25,6 @@ type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
  */
 export function useConvert() {
   const signer = ccc.useSigner();
-  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
   const { explorerTransaction } = useGetExplorerLink();
@@ -42,7 +41,7 @@ export function useConvert() {
     if (!signer) {
       return false;
     }
-    startSend(queryClient);
+    startSend();
     let progressId: string | undefined;
     // Shown once, at the sent step: every later pending step reads the same, so it doesn't
     // flicker every 10 s.
@@ -79,7 +78,7 @@ export function useConvert() {
             break;
           }
         } else if (step.reason === "inputs-pending") {
-          // Nothing was signed, but the build is dead: markSent below rebuilds it on a fresh
+          // Nothing was signed, but the build is dead: refreshIckb below rebuilds it on a fresh
           // read, which reads as this same wait until the other send settles.
           showNotification("info", t("ickbTxInfo.inputsPending"));
         } else if (step.reason === "not-signed") {
@@ -116,9 +115,9 @@ export function useConvert() {
       return false;
     } finally {
       if (progressId) removeNotification(progressId);
-      // Any end but a decline leaves the build spent or dead (markSent).
+      // Any end but a decline leaves the build spent or dead (refreshIckb).
       if (!declined) {
-        markSent(queryClient);
+        refreshIckb();
       }
       setSend({ busy: false, sent: false });
     }

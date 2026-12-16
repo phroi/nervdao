@@ -9,8 +9,7 @@ import { useGetExplorerLink } from "@/hooks/Explorer";
 import { useNotification } from "@/context/NotificationProvider";
 import { getClaimEpoch } from "@/utils/epoch";
 import { useTranslation } from "react-i18next";
-import { useQueryClient } from "@tanstack/react-query";
-import { markSent } from "@/cores/ickb";
+import { refreshIckb } from "@/cores/ickb";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 interface DaoWithdrawDetailModalProps {
@@ -46,7 +45,6 @@ export function DaoWithdrawDetailModal({
   const { index } = useGetExplorerLink();
   const signer = ccc.useSigner();
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
 
   const [createTime, setCreateTime] = useState<string>("");
   const [withdrawTime, setWithdrawTime] = useState<string>("");
@@ -149,7 +147,7 @@ export function DaoWithdrawDetailModal({
       );
     } finally {
       if (progressId) removeNotification(progressId);
-      markSent(queryClient);
+      refreshIckb();
       setIsSubmitting(false);
       setIsPending(false);
     }
@@ -160,7 +158,6 @@ export function DaoWithdrawDetailModal({
     dao,
     showNotification,
     removeNotification,
-    queryClient,
     t,
   ]);
 

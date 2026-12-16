@@ -2,8 +2,7 @@ import React, { useEffect, useState  } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { useNotification } from "@/context/NotificationProvider";
 import { useTranslation } from "react-i18next";
-import { useQueryClient } from "@tanstack/react-query";
-import { markSent } from "@/cores/ickb";
+import { refreshIckb } from "@/cores/ickb";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
@@ -18,7 +17,6 @@ const DepositForm: React.FC = () => {
   const signer = ccc.useSigner();
   const { showNotification, removeNotification } = useNotification();
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!signer) return;
@@ -114,7 +112,7 @@ const DepositForm: React.FC = () => {
       );
     } finally {
       if (progressId) removeNotification(progressId);
-      markSent(queryClient);
+      refreshIckb();
       setTransTbc(false);
       setDepositPending(false);
     }

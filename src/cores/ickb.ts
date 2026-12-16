@@ -91,7 +91,7 @@ export function identityKey(value: object | undefined): number {
  *   start. It cancels every iCKB state read, build and history read in flight, which restores
  *   each query's data from before it, and none starts while busy (the state query is disabled,
  *   the others skip), so nothing moves while the wallet signs or the network confirms.
- * - markSent, at any send's end, iCKB or not, moves `at`: a build on a read begun before it may
+ * - refreshIckb, at any send's end, iCKB or not, moves `at`: a build on a read begun before it may
  *   spend what the send spent, so the card keeps showing it, locked, and builds nothing until a
  *   read begun after arrives; the build on that read updates and unlocks the card in one step.
  *   Offline, or while reads fail, the card stays locked.
@@ -122,19 +122,32 @@ export function setSend(change: Partial<typeof idle>) {
   sendListeners.forEach((listener) => listener());
 }
 
-export function startSend(queryClient: QueryClient) {
+// The app-wide query cache, which layoutProvider creates and hands here, so a send ends with
+// refreshIckb() without reaching for the cache itself.
+let queryClient: QueryClient | undefined;
+
+export function setIckbQueryClient(client: QueryClient) {
+  queryClient = client;
+}
+
+export function startSend() {
   setSend({ busy: true, sent: false });
   for (const queryKey of [["ickbState"], ["ickbPreview"], ["ickbHistory"]]) {
-    void queryClient.cancelQueries({ queryKey });
+    void queryClient?.cancelQueries({ queryKey });
   }
 }
 
-export function markSent(queryClient: QueryClient) {
+/**
+ * Records the end of any send, iCKB or not, and reloads only the iCKB state: that state polls
+ * every 60 s, since its read is expensive, and would otherwise keep the iCKB cards locked on the
+ * send's spent build until the next poll.
+ */
+export function refreshIckb() {
   setSend({ at: ++moments });
   // Cancelled first: a read in flight began before the send, and invalidating alone lets a first
   // read, one without data yet, run on, leaving the cards to wait for the poll.
-  void queryClient.cancelQueries({ queryKey: ["ickbState"] });
-  void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
+  void queryClient?.cancelQueries({ queryKey: ["ickbState"] });
+  void queryClient?.invalidateQueries({ queryKey: ["ickbState"] });
 }
 
 function subscribeSends(listener: () => void) {

@@ -3,9 +3,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ickbStateOptions, markSent, useSend } from "@/cores/ickb";
+import { ickbStateOptions, refreshIckb, useSend } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
@@ -29,7 +29,6 @@ const Transfer: React.FC = () => {
   // iCKB is a plain xUDT (the SDK's "Use iCKB as a token"); its balance is the app's iCKB state,
   // read only while iCKB is chosen and no conversion sends (cores/ickb).
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
-  const queryClient = useQueryClient();
   const { busy } = useSend();
   const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: unit === "iCKB" && !busy });
   const ickbNative = ickbState?.ickbNative;
@@ -229,7 +228,7 @@ const Transfer: React.FC = () => {
       showNotification("error", formatError(error));
     } finally {
       if (progressId) removeNotification(progressId);
-      markSent(queryClient);
+      refreshIckb();
       setIsSubmitting(false);
       setIsPending(false);
     }

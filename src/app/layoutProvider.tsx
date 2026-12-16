@@ -7,6 +7,7 @@ import { CSSProperties, useEffect, useState } from "react";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ickb } from "@ickb/sdk";
+import { setIckbQueryClient } from "@/cores/ickb";
 
 interface ClientOption {
   name: string;
@@ -53,6 +54,8 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
     () => new QueryClient({ queryCache: new QueryCache({ onError: (error) => console.error(error) }) }),
   );
+  // In an effect, not the initializer: Strict Mode calls the initializer twice and keeps one.
+  useEffect(() => setIckbQueryClient(queryClient), [queryClient]);
 
   useEffect(() => {
     // Caches sized for the SDK's reads: a pool and an order book span more blocks and
