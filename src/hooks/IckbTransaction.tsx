@@ -10,6 +10,7 @@ import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
 import { useGetExplorerLink } from "@/hooks/Explorer";
+import { truncateString } from "@/utils/stringUtils";
 
 // How long the watch waits after the send before it unlocks the app. The SDK has no timeout of
 // its own: breaking its loop cancels.
@@ -27,23 +28,13 @@ export function useConvert() {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
-  const { index: explorer } = useGetExplorerLink();
+  const { explorerTransaction } = useGetExplorerLink();
   // The hash shortened, so 66 characters don't fill the toast, and linked to the explorer.
   const withTx = (key: string, hash: string, values: Record<string, string> = {}) => (
     <Trans
       i18nKey={key}
-      values={{ ...values, hash: `${hash.slice(0, 6)}…${hash.slice(-4)}` }}
-      components={{
-        tx: (
-          <a
-            href={`${explorer}/transaction/${hash}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            // Whole, so the toast's wrap-anywhere never splits the short hash.
-            className="underline whitespace-nowrap"
-          />
-        ),
-      }}
+      values={{ ...values, hash: truncateString(hash, 6, 4) }}
+      components={{ tx: explorerTransaction(hash) }}
     />
   );
 
