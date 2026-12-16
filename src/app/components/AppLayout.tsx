@@ -7,18 +7,13 @@ import Deposit from "./Deposit";
 import { icons, Menu, Globe, Check } from "lucide-react";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import Ickb from "./Ickb";
-import { Tooltip } from "react-tooltip";
-import { tooltipLook } from "./tooltipLook";
-import IckbInfo from "./IckbInfo";
-import { InfoIcon } from "./InfoIcon";
+import { IckbTitle } from "./IckbTitle";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from "@/i18n/config";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Transfer from "./Transfer";
 import { ccc } from "@ckb-ccc/connector-react";
-import { ickb } from "@ickb/sdk";
 import { ickbStateOptions, identityKey } from "@/cores/ickb";
-import { formatBalance } from "@/utils/stringUtils";
 import { useQuery } from "@tanstack/react-query";
 
 /** The nav's mark that some iCKB is Collectable: NervDAO's accent cyan, the active nav item's
@@ -39,31 +34,6 @@ function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?:
     <span className="relative flex">
       {iconName ? <img src={"/svg/icon-" + iconName + ".svg"} alt={iconName} className={iconName === "ickb" ? "w-8 h-8" : "w-7 h-7"} /> : <Icon className="w-7 h-7" />}
       {dot && <CollectableDot />}
-    </span>
-  );
-}
-
-/**
- * The pool's TVL and APY beside the title. TVL is compact, as a headline figure of 10^5 to 10^8
- * CKB reads best, with the page's two decimals; its tooltip gives the exact amount.
- */
-function IckbStats({ state, className }: { state: ickb.State; className: string }) {
-  const { t, i18n } = useTranslation();
-  const tvl = new Intl.NumberFormat(i18n.language, {
-    notation: "compact",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(ccc.fixedPointToString(state.poolCkb)));
-  const stat = (label: string, value: string, tooltip?: string) => (
-    <span className="flex items-baseline gap-2 whitespace-nowrap cursor-default" data-tooltip-id={tooltip}>
-      <span className="font-work-sans text-sm font-normal text-gray-400">{label}</span>
-      <span className="font-play font-bold text-xl text-white tabular-nums">{value}</span>
-    </span>
-  );
-  return (
-    <span className={`items-baseline gap-x-4 gap-y-1 flex-wrap ${className}`}>
-      {stat(t("ickbTvl.label"), `${tvl} CKB`, "tvl-tooltip")}
-      {stat(t("dashboardProfile.apy"), `~${state.apyPercent.toFixed(2)}%`)}
     </span>
   );
 }
@@ -163,26 +133,7 @@ const AppLayout: React.FC = () => {
       case "transfer":
         return t("common.transfer");
       case "ickb":
-        return <span className="flex items-center gap-x-4">
-          <span className="flex items-center gap-1">
-            iCKB
-            <InfoIcon
-              place="bottom-start"
-              info={IckbInfo({
-                whatIsIckb: t("ickbInfo.whatIsIckb"),
-                desc: t("ickbInfo.desc"),
-                fasterWithdrawals: t("ickbInfo.fasterWithdrawals"),
-                fasterWithdrawalsDesc: t("ickbInfo.fasterWithdrawalsDesc"),
-                greaterLiquidity: t("ickbInfo.greaterLiquidity"),
-                greaterLiquidityDesc: t("ickbInfo.greaterLiquidityDesc"),
-                learnMore: t("ickbInfo.learnMore"),
-              })}
-            />
-          </span>
-          {ickbState && (
-            <IckbStats state={ickbState} className="hidden lg:flex border-l border-white/20 pl-4" />
-          )}
-        </span>;
+        return <IckbTitle />;
       default:
         return currentPage.charAt(0).toUpperCase() + currentPage.slice(1);
     }
@@ -346,23 +297,8 @@ const AppLayout: React.FC = () => {
       </aside>
       <main className="flex-1 flex flex-col py-8 px-4 lg:px-8 overflow-auto">
         <Title languageSwitcher={<LanguageSwitcher />}>{getTitle()}</Title>
-        {/* Below lg the title row has no room for both figures beside the wallet and language
-            buttons. */}
-        {currentPage === "ickb" && ickbState && (
-          <IckbStats state={ickbState} className="flex lg:hidden -mt-1 mb-4" />
-        )}
         {renderContent()}
       </main>
-      {ickbState && (
-        <Tooltip
-          id="tvl-tooltip"
-          place="bottom-start"
-          {...tooltipLook}
-          style={{ ...tooltipLook.style, maxWidth: "20rem" }}
-        >
-          {t("ickbTvl.tooltip", { amount: formatBalance(ccc.fixedPointToString(ickbState.poolCkb)) })}
-        </Tooltip>
-      )}
     </div>
   );
 };
