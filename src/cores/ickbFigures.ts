@@ -1,4 +1,5 @@
 import { ccc } from "@ckb-ccc/connector-react";
+import { groupDigits } from "@/utils/stringUtils";
 
 /*
  * The iCKB page's figures, as the iCKB DApp's (interface/src/shared/figures.ts): thousands
@@ -40,21 +41,6 @@ export function twoDecimals(shannons: bigint): string {
 /** An exact amount, every decimal kept, its whole part grouped. */
 export function exactText(shannons: bigint): string {
   return groupDigits(ccc.fixedPointToString(shannons));
-}
-
-/** Thousands separators for a plain decimal string, as the amount field keeps it. */
-export function groupDigits(text: string): string {
-  // The whole part ends at the dot, or at the end without one.
-  const end = text.search(/\.|$/u);
-  const whole = text.slice(0, end);
-  let grouped = "";
-  for (let index = 0; index < whole.length; index += 1) {
-    if (index > 0 && (whole.length - index) % 3 === 0) {
-      grouped += ",";
-    }
-    grouped += whole.charAt(index);
-  }
-  return `${grouped}${text.slice(end)}`;
 }
 
 /** Where the caret lands in `shown` after `count` of its non-separator characters. */
