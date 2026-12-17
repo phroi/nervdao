@@ -191,7 +191,7 @@ const en = {
   ickbRequestInfo: {
     title: "What does a request do?",
     desc: "Via shows how it converts:",
-    tipDesc: "Each request also collects what is collectable, so you need not press Collect first.",
+    tipDesc: "Each request also collects what is collectable, so you don't need to press Collect first.",
   },
   ickbOrderInfo: {
     title: "What is listed here?",
