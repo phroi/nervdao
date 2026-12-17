@@ -181,11 +181,11 @@ const zh = {
   },
   ickbInfo: {
     whatIsIckb: "什么是 iCKB？",
-    desc: "iCKB 是 iCKB 协议汇集在 Nervos DAO 存款中的 CKB，以代币形式供您持有和转移。它持续获得 Nervos DAO 补偿，并可随时兑换回 CKB。",
+    desc: "iCKB 是存入 Nervos DAO 的 CKB，以代币形式供您持有和发送。它持续获得 Nervos DAO 补偿。",
     fasterWithdrawals: "无需等待 30 天：",
-    fasterWithdrawalsDesc: "通过临近可提取时间的池存款或机器人兑换回 CKB，无需等待您自己约 30 天的 Nervos DAO 周期。",
-    greaterLiquidity: "流动性更高：",
-    greaterLiquidityDesc: "随时使用或交易 iCKB 代币，不像传统锁定的 Nervos DAO 存款。",
+    fasterWithdrawalsDesc: "随时可兑换回 CKB，申请前即可看到所需时间。",
+    greaterLiquidity: "无需锁定：",
+    greaterLiquidityDesc: "可随时发送或交易 iCKB，而 Nervos DAO 存款会被锁定。",
     learnMore: "了解更多",
   },
   ickbRequestInfo: {

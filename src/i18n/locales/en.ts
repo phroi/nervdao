@@ -181,11 +181,11 @@ const en = {
   },
   ickbInfo: {
     whatIsIckb: "What is iCKB?",
-    desc: "iCKB is CKB pooled in Nervos DAO deposits by the iCKB protocol, as a token you can hold and move. It keeps earning Nervos DAO compensation, and converts back to CKB whenever you want.",
+    desc: "iCKB is CKB deposited in the Nervos DAO, as a token you can hold and send. It keeps earning Nervos DAO compensation.",
     fasterWithdrawals: "No 30-Day Wait: ",
-    fasterWithdrawalsDesc: "Convert back to CKB from a pool deposit close to its claim, or through a bot, instead of waiting through your own ~30-day Nervos DAO cycle.",
-    greaterLiquidity: "Greater Liquidity: ",
-    greaterLiquidityDesc: "Use or trade iCKB tokens anytime, unlike traditional locked Nervos DAO deposits.",
+    fasterWithdrawalsDesc: "Convert back to CKB whenever you want. You see how long it takes before you request.",
+    greaterLiquidity: "No Lock-Up: ",
+    greaterLiquidityDesc: "Send or trade iCKB at any time, while a Nervos DAO deposit stays locked.",
     learnMore: "Learn more",
   },
   ickbRequestInfo: {
