@@ -195,12 +195,13 @@ const en = {
   },
   ickbOrderInfo: {
     title: "What is listed here?",
-    desc: "Your conversions, each until you collect it; click one to see its transaction in the explorer. Each one is:",
+    desc: "Your ongoing conversions. Each stays here until you've collected all of it; click one to see it in the explorer.",
     tip: "Note",
     stateLabel: "{{state}}: ",
-    none: "Waits for a bot to fill it, or for its fixed time.",
-    some: "Collect takes the collectable part; the rest keeps converting.",
-    all: "All of it is collectable, including any part no bot would fill.",
+    tipDesc: "The CKB shown includes the cell space returned to you.",
+    none: "Still on its way. Ready shows about when.",
+    some: "Part of it can come into your wallet now; the rest keeps converting.",
+    all: "All of it can come into your wallet now. A part that didn't convert comes back as it was.",
   },
   ickbChart: {
     title: "<amount>{{amount}}</amount> <unit/> worth over time",

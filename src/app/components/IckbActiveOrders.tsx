@@ -37,6 +37,10 @@ const IckbActiveOrders: React.FC<{
             label: t("ickbOrderInfo.stateLabel", { state: t(`ickbOrderItem.${state}`) }),
             desc: t(`ickbOrderInfo.${state}`),
         })),
+        // The headline's CKB row is never zero while anything is collectable, since every
+        // collected cell returns its cell space; after a CKB to iCKB request that is the CKB.
+        tip: t("ickbOrderInfo.tip"),
+        tipDesc: t("ickbOrderInfo.tipDesc"),
     });
 
     return (
