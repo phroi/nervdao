@@ -186,7 +186,7 @@ const zh = {
     fasterWithdrawalsDesc: "随时可兑换回 CKB，申请前即可看到所需时间。",
     greaterLiquidity: "无需锁定：",
     greaterLiquidityDesc: "可随时发送或交易 iCKB，而 Nervos DAO 存款会被锁定。",
-    learnMore: "了解更多",
+    learnMore: "iCKB 的工作原理（英文）",
   },
   ickbRequestInfo: {
     title: "申请后会发生什么？",

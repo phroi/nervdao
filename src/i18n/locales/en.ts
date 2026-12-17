@@ -186,7 +186,7 @@ const en = {
     fasterWithdrawalsDesc: "Convert back to CKB whenever you want. You see how long it takes before you request.",
     greaterLiquidity: "No Lock-Up: ",
     greaterLiquidityDesc: "Send or trade iCKB at any time, while a Nervos DAO deposit stays locked.",
-    learnMore: "Learn more",
+    learnMore: "How iCKB works",
   },
   ickbRequestInfo: {
     title: "What happens after I request?",
