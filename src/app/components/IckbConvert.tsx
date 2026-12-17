@@ -23,6 +23,10 @@ const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
 // pasted run of digits can't push the headline out of its card. A 12th whole digit is dropped.
 const keptText = (raw: string) => sanitizeNumericInput(raw).replace(/^(\d{11})\d+/, "$1");
 
+// An amount cut to the two decimals shown, so Available is exactly the sum of the two parts its
+// tooltip shows, each cut the same way, and never above what is held.
+const floorCents = (shannons: bigint) => shannons - (shannons % BigInt(1_000_000));
+
 /** The direction tabs over one form, as the iCKB DApp's: a switch keeps the typed amount. */
 const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const [direction, setDirection] = useState<ickb.ConversionDirection>("ckb-to-ickb");
@@ -127,37 +131,37 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           );
         })}
       </div>
-      {/* What this tab spends: the wallet and what the request also collects, so MAX can exceed
-          the wallet. Both rows always show, so nothing moves when a conversion becomes ready;
-          gray, since the badges, the nav dot and "+ Collect" already flag that. */}
-      <div className="mb-2 space-y-1">
-        <div className="flex justify-between">
-          <span className="flex items-center text-gray-400">
-            {t("ickbForm.inWallet")}
-            {/* CKB only: the SDK's ckbNative counts the capacity of the wallet's iCKB cells, so
-                it reads above Transfer's Available CKB, which counts plain cells only. Built as
-                the Fee row's tooltip, so the two icons in this block look and open alike. */}
-            {isCkb && (
-              <>
-                <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id="in-wallet-tooltip" />
-                <Tooltip
-                  id="in-wallet-tooltip"
-                  place="bottom-start"
-                  {...tooltipLook}
-                  className="max-sm:[&>.react-tooltip-content-wrapper]:px-3!"
-                  style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
-                >
-                  <p className="text-sm sm:text-base">{t("ickbForm.inWalletCkbInfo")}</p>
-                </Tooltip>
-              </>
-            )}
-          </span>
-          <Amount value={figureText(native)} unit={inUnit} />
-        </div>
-        <div className="flex justify-between">
-          <span className="text-gray-400">{t("ickbOrderItem.all")}</span>
-          <Amount value={figureText(collectable)} unit={inUnit} />
-        </div>
+      {/* What this tab can spend, the wallet plus what the request also collects, which is why
+          MAX can exceed the wallet. One figure, since Collect's headline already shows the
+          collectable part; its tooltip splits it and says why both count, built as the Fee
+          row's, so the two icons look and open alike. Always there, in both tabs, so nothing
+          moves when a conversion becomes ready; gray, since the badges, the nav dot and
+          "+ Collect" already flag that. */}
+      <div className="mb-2 flex justify-between">
+        <span className="flex items-center text-gray-400">
+          {t("ickbForm.available")}
+          <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id="available-tooltip" />
+          <Tooltip
+            id="available-tooltip"
+            place="bottom-start"
+            {...tooltipLook}
+            className="max-sm:[&>.react-tooltip-content-wrapper]:px-3!"
+            style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
+          >
+            {/* The two amounts end on one edge; the sentences wrap within max-w-xs. */}
+            <div className="grid max-w-xs grid-cols-[auto_auto] gap-x-4 gap-y-1 text-sm sm:text-base tabular-nums text-white">
+              <span>{t("ickbForm.inWallet")}</span>
+              <span className="text-right whitespace-nowrap">{figureText(native)} {inUnit}</span>
+              {/* CKB only: the SDK's ckbNative counts the capacity of the wallet's iCKB cells, so
+                  it reads above Transfer's Available CKB, which counts plain cells only. */}
+              {isCkb && <span className="col-span-2 -mt-1 text-gray-400">{t("ickbForm.inWalletCkbInfo")}</span>}
+              <span>{t("ickbOrderItem.all")}</span>
+              <span className="text-right whitespace-nowrap">{figureText(collectable)} {inUnit}</span>
+              <span className="col-span-2 mt-1">{t("ickbForm.availableInfo")}</span>
+            </div>
+          </Tooltip>
+        </span>
+        <Amount value={figureText(floorCents(native) + floorCents(collectable))} unit={inUnit} />
       </div>
       {/* The field is this row, not the input: the unit and MAX sit beside the input, whatever
           their width (MAX is four characters in Chinese), so a long amount scrolls inside it
