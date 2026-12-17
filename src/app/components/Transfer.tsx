@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ickbStateOptions, refreshIckb, useSend } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
-import { sanitizeNumericInput } from "@/utils/stringUtils";
+import { groupDigits, sanitizeNumericInput } from "@/utils/stringUtils";
 import { formatError } from "@/utils/errorUtils";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
@@ -264,7 +264,7 @@ const Transfer: React.FC = () => {
           ))}
         </div>
         <p className="text-gray-400 mb-2">{t(unit === "CKB" ? "transferForm.availableCkb" : "transferForm.availableIckb")}</p>
-        <p className="text-3xl font-bold font-play mb-6">{unit === "CKB" ? balance : ickbAvailable} {unit}</p>
+        <p className="text-3xl font-bold font-play mb-6">{groupDigits(unit === "CKB" ? balance : ickbAvailable)} {unit}</p>
 
         <label className="block text-gray-400 mb-2" htmlFor="recipient-address">
           {t("transferForm.recipientAddress")}
@@ -322,12 +322,12 @@ const Transfer: React.FC = () => {
 
         <div className="flex justify-between border-t border-white/20 pt-4 mt-5">
           <span>{t("transferForm.transactionFee")}</span>
-          <span>{transactionFee} CKB</span>
+          <span>{groupDigits(transactionFee)} CKB</span>
         </div>
         {unit === "iCKB" && (
           <div className="flex justify-between gap-4 mt-2 text-gray-400">
             <span>{t("transferForm.cellSpace")}</span>
-            <span className="whitespace-nowrap">{cellSpace} CKB</span>
+            <span className="whitespace-nowrap">{groupDigits(cellSpace)} CKB</span>
           </div>
         )}
 
