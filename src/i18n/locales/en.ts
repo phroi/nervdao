@@ -143,7 +143,7 @@ const en = {
   },
   ickbForm: {
     stateError: "Couldn't load your balances. Retrying...",
-    availableInfo: "Each request also collects what is collectable, so you can convert both.",
+    availableInfo: "A request can use your converted funds too, with no need to collect them first.",
     inWallet: "In wallet",
     inWalletCkbInfo: "Includes the CKB held in your iCKB cells",
   },
