@@ -17,19 +17,10 @@ export function formatBalance(balanceStr: string): string {
   return groupDigits(number.toFixed(2));
 }
 
-/** Thousands separators for the whole part of a plain decimal string; the rest stays as is. */
+/** Thousands separators for the whole part of a decimal string; sign, decimals and non-numbers stay as is. */
 export function groupDigits(text: string): string {
-  // The whole part ends at the dot, or at the end without one.
-  const end = text.search(/\.|$/u);
-  const whole = text.slice(0, end);
-  let grouped = "";
-  for (let index = 0; index < whole.length; index += 1) {
-    if (index > 0 && (whole.length - index) % 3 === 0) {
-      grouped += ",";
-    }
-    grouped += whole.charAt(index);
-  }
-  return `${grouped}${text.slice(end)}`;
+  // Only up to the dot: the same lookahead over the decimals would group them too.
+  return text.replace(/^[^.]*/, (whole) => whole.replace(/\B(?=(\d{3})+$)/g, ","));
 }
 
 /**
