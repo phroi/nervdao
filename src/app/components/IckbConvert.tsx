@@ -10,6 +10,7 @@ import { caretAfter, exactText, figureText, twoDecimals } from "@/cores/ickbFigu
 import { directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
+import { CollectableDot } from "./IckbCollectableDot";
 import { Amount } from "./Amount";
 import { IckbRateChart } from "./IckbRateChart";
 import { IckbDirection, IckbUnit } from "./IckbUnit";
@@ -135,17 +136,15 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           MAX can exceed the wallet. One figure, since Collect's headline already shows the
           collectable part, and no word: "Available" is what Transfer calls a smaller amount, and
           the shared words keep it off both parts. A wallet icon labels it instead, right over
-          the field's unit and MAX, where a balance is looked for, and carries the nav's dot
-          while part of the figure is still to collect; its unit has its icon, as every figure
+          the field's unit and MAX, where a balance is looked for, and carries the collectable
+          dot, since a request collects what is ready too; its unit has its icon, as every figure
           of the page. A screen reader hears the two parts' names; the tooltip splits the figure
           and says why both count, built as the Fee row's. Always there, in both tabs, so
           nothing moves when a conversion becomes ready. */}
       <div className="mb-2 flex items-center justify-end gap-1.5">
         <span className="relative flex text-gray-400">
           <Wallet aria-hidden size={18} />
-          {collectable > ccc.Zero && (
-            <span aria-hidden className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-cyan-500 ring-2 ring-gray-800" />
-          )}
+          <CollectableDot className="-top-1 -right-1 ring-gray-800" />
         </span>
         <span className="sr-only">
           {t("ickbForm.inWallet")} + {t("ickbOrderItem.all")}

@@ -7,6 +7,7 @@ import Deposit from "./Deposit";
 import { icons, Menu, Globe, Check } from "lucide-react";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import Ickb from "./Ickb";
+import { CollectableDot } from "./IckbCollectableDot";
 import { IckbTitle } from "./IckbTitle";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from "@/i18n/config";
@@ -16,24 +17,13 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickbStateOptions, identityKey } from "@/cores/ickb";
 import { useQuery } from "@tanstack/react-query";
 
-/** The nav's mark that some iCKB is Collectable: NervDAO's accent cyan, the active nav item's
- *  border, ringed in the nav's background so it stands off the icon's top-right corner. */
-function CollectableDot() {
-  return (
-    <span
-      aria-hidden
-      className="absolute top-0 right-0 w-2 h-2 rounded-full bg-cyan-500 ring-2 ring-gray-950"
-    />
-  );
-}
-
 function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?: string; dot?: boolean }) {
   const Icon = icons[icon];
   return (
     // flex, so the inline image adds no line-box gap and the icon sits where it did.
     <span className="relative flex">
       {iconName ? <img src={"/svg/icon-" + iconName + ".svg"} alt={iconName} className={iconName === "ickb" ? "w-8 h-8" : "w-7 h-7"} /> : <Icon className="w-7 h-7" />}
-      {dot && <CollectableDot />}
+      {dot && <CollectableDot className="top-0 right-0 ring-gray-950" />}
     </span>
   );
 }
@@ -220,7 +210,7 @@ const AppLayout: React.FC = () => {
                 className="w-8 h-8 cursor-pointer"
                 onClick={() => setIsOpen(!isOpen)}
               />
-              {ickbNote && !isOpen && <CollectableDot />}
+              {ickbNote && !isOpen && <CollectableDot className="top-0 right-0 ring-gray-950" />}
             </span>
           </div>
         </div>
