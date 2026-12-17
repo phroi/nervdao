@@ -94,8 +94,7 @@ function NavItemMobile({
   );
 }
 
-// The pages a URL hash opens, so a link such as ickb.org's to "/#ickb" lands on the iCKB tab; any
-// other hash, or none, opens the Dashboard as before, and is left as it is.
+// The pages a URL hash opens; any other hash, or none, opens the Dashboard and is left as it is.
 const PAGES = ["dashboard", "deposit", "transfer", "ickb"];
 const pageOfHash = () => {
   const page = location.hash.slice(1);
@@ -107,13 +106,14 @@ const onHashChange = (change: () => void) => {
 };
 
 const AppLayout: React.FC = () => {
-  // The page is the URL's hash, so the address is shareable and an edited hash switches it. Shown
-  // only with a wallet, AppLayout is never server-rendered, so no Dashboard flashes first; the
-  // server snapshot only keeps the old default should that change.
+  // The page is the URL hash, so a link or reload opens it. AppLayout renders only once a wallet
+  // is connected, so it is never server-rendered and its first render already reads the hash.
   const currentPage = useSyncExternalStore(onHashChange, pageOfHash, () => "dashboard");
-  // Replaced, not pushed, so Back leaves the app. location.replace fires hashchange, unlike
-  // history.replaceState, so the URL stays the only state.
-  const setCurrentPage = (page: string) => location.replace(`#${page}`);
+  // Setting location.hash, not history.pushState: it also fires hashchange, so the URL stays the
+  // only state. Pushed, so Back returns to the previous tab.
+  const setCurrentPage = (page: string) => {
+    location.hash = page;
+  };
   const [isOpen, setIsOpen] = useState(false);
   const { index } = useGetExplorerLink();
   const { t, i18n } = useTranslation();

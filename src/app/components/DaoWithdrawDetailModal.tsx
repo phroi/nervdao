@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { ccc } from "@ckb-ccc/connector-react";
 import { groupDigits, truncateString } from "@/utils/stringUtils";
-import { formatError } from "@/utils/errorUtils";
+import { clearCacheOnUnknownInput, formatError } from "@/utils/errorUtils";
 import Link from "next/link";
 import CircularProgress from "./CircularProgress";
 import { useGetExplorerLink } from "@/hooks/Explorer";
@@ -132,7 +132,9 @@ export function DaoWithdrawDetailModal({
 
       await tx.completeInputsByCapacity(signer);
       await tx.completeFeeChangeToOutput(signer, 0);
-      const result = await signer.sendTransaction(tx);
+      const result = await signer
+        .sendTransaction(tx)
+        .catch(clearCacheOnUnknownInput(signer.client));
       progressId = showNotification(
         "progress",
         t("notifications.pendingTransaction")

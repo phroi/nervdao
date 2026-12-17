@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { ickbStateOptions, refreshIckb, useSend } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { groupDigits, sanitizeNumericInput } from "@/utils/stringUtils";
-import { formatError } from "@/utils/errorUtils";
+import { clearCacheOnUnknownInput, formatError } from "@/utils/errorUtils";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 const Transfer: React.FC = () => {
@@ -209,7 +209,9 @@ const Transfer: React.FC = () => {
     let progressId: string | undefined;
     try {
       const tx = await buildTransaction();
-      const txHash = await signer.sendTransaction(tx);
+      const txHash = await signer
+        .sendTransaction(tx)
+        .catch(clearCacheOnUnknownInput(signer.client));
       progressId = showNotification(
         "progress",
         t("notifications.pendingTransaction"),

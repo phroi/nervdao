@@ -33,9 +33,9 @@ export function groupDigits(text: string): string {
 }
 
 /**
- * Sanitizes an amount field's text, as the iCKB DApp's sanitizeAmountText: digits and the first
- * dot stay, leading zeros go but the one before a dot, decimals past the 8th, CKB's and iCKB's
- * precision, are cut, and a leading dot gains a zero ("." → "0.", ".5" → "0.5").
+ * Sanitizes the text of an amount field: digits and the first dot stay, leading zeros go but a zero
+ * whole part keeps one, decimals past the 8th, the precision of CKB, are cut and a leading dot
+ * gains a zero ("." → "0.", ".5" → "0.5").
  */
 export function sanitizeNumericInput(raw: string): string {
   const [whole = "", ...decimals] = raw.replace(/[^0-9.]/g, "").split(".");

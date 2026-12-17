@@ -1,7 +1,7 @@
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { useNotification } from "@/context/NotificationProvider";
 import { groupDigits, truncateString } from "@/utils/stringUtils";
-import { formatError } from "@/utils/errorUtils";
+import { clearCacheOnUnknownInput, formatError } from "@/utils/errorUtils";
 import { ccc } from "@ckb-ccc/connector-react";
 import React, { useEffect, useState } from "react";
 import CircularProgress from "./CircularProgress";
@@ -80,7 +80,9 @@ export function DaoDepositDetailModal({
       );
       await tx.completeInputsByCapacity(signer);
       await tx.completeFeeBy(signer);
-      const result = await signer.sendTransaction(tx);
+      const result = await signer
+        .sendTransaction(tx)
+        .catch(clearCacheOnUnknownInput(signer.client));
       progressId = showNotification(
         "progress",
         t("notifications.pendingTransaction")

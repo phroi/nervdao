@@ -4,7 +4,7 @@ import { useNotification } from "@/context/NotificationProvider";
 import { useTranslation } from "react-i18next";
 import { refreshIckb } from "@/cores/ickb";
 import { groupDigits, sanitizeNumericInput } from "@/utils/stringUtils";
-import { formatError } from "@/utils/errorUtils";
+import { clearCacheOnUnknownInput, formatError } from "@/utils/errorUtils";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 const DepositForm: React.FC = () => {
@@ -97,7 +97,9 @@ const DepositForm: React.FC = () => {
       tx.outputs[0].capacity = ccc.fixedPointFrom(amount);
       await tx.completeInputsByCapacity(signer);
       await tx.completeFeeBy(signer);
-      const txHash = await signer.sendTransaction(tx);
+      const txHash = await signer
+        .sendTransaction(tx)
+        .catch(clearCacheOnUnknownInput(signer.client));
       progressId = showNotification(
         "progress",
         t("notifications.pendingTransaction")
