@@ -4,22 +4,21 @@ import { queryOptions, skipToken, useQuery, type QueryClient } from "@tanstack/r
 import { useSyncExternalStore } from "react";
 import { Box, createLucideIcon, type LucideIcon } from "lucide-react";
 
-/**
- * Each direction drawn as what it yields: iCKB as Lucide's droplet with a shine arc in its lower
- * left, so it has inner detail as the CKB cube has edges.
- */
+/** iCKB's icon: Lucide's droplet with a shine arc in its lower left, so it has inner detail as
+ *  the CKB cube has edges. */
 const DropletShine = createLucideIcon("droplet-shine", [
   ["path", { d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z", key: "drop" }],
   ["path", { d: "M8.5 15a3.5 3.5 0 0 0 3.5 3.5", key: "shine" }],
 ]);
 
-export const directionIcons: Record<ickb.ConversionDirection, LucideIcon> = {
-  "ckb-to-ickb": DropletShine,
-  "ickb-to-ckb": Box,
-};
+export type Unit = "CKB" | "iCKB";
+
+/** Each asset's icon, shown beside its own name: a direction drawn as what it yields put the
+ *  droplet next to the word "CKB", which read as swapped. */
+export const unitIcons: Record<Unit, LucideIcon> = { CKB: Box, iCKB: DropletShine };
 
 /** Each direction's units: what it spends, then what it yields. */
-export const directionUnits: Record<ickb.ConversionDirection, readonly [string, string]> = {
+export const directionUnits: Record<ickb.ConversionDirection, readonly [Unit, Unit]> = {
   "ckb-to-ickb": ["CKB", "iCKB"],
   "ickb-to-ckb": ["iCKB", "CKB"],
 };

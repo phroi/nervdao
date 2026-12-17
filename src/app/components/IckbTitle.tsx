@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Tooltip } from "react-tooltip";
 import { useTranslation } from "react-i18next";
 import { ickbStateOptions } from "@/cores/ickb";
-import { formatBalance } from "@/utils/stringUtils";
+import { figureText } from "@/cores/ickbFigures";
 import IckbInfo from "./IckbInfo";
 import { InfoIcon } from "./InfoIcon";
 import { tooltipLook } from "./tooltipLook";
@@ -41,7 +41,7 @@ export function IckbStats({ state, className }: { state: ickb.State; className: 
           {...tooltipLook}
           style={{ ...tooltipLook.style, maxWidth: "20rem" }}
         >
-          {t("ickbTvl.tooltip", { amount: formatBalance(ccc.fixedPointToString(state.poolCkb)) })}
+          {t("ickbTvl.tooltip", { amount: figureText(state.poolCkb) })}
         </Tooltip>,
         document.body,
       )}

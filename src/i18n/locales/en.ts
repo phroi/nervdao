@@ -138,8 +138,8 @@ const en = {
     recentDeposits: "Recent Deposits",
   },
   ickbDirection: {
-    "ckb-to-ickb": "CKB to iCKB",
-    "ickb-to-ckb": "iCKB to CKB",
+    "ckb-to-ickb": "<ckb/> to <ickb/>",
+    "ickb-to-ckb": "<ickb/> to <ckb/>",
   },
   ickbForm: {
     stateError: "Couldn't load your balances. Retrying...",
@@ -153,7 +153,6 @@ const en = {
     completed: "Completed",
   },
   ickbRequest: {
-    rate: "Rate",
     receive: "You'll receive",
     request: "Request conversion",
     enterAmount: "Enter an amount",
@@ -203,8 +202,8 @@ const en = {
     all: "All of it is collectable, including any part no bot would fill.",
   },
   ickbChart: {
-    title: "{{amount}} {{unit}} worth over time",
-    inUnit: "in {{unit}}",
+    title: "<amount>{{amount}}</amount> <unit/> worth over time",
+    inUnit: "in <unit/>",
     captionIckb: "iCKB earns Nervos DAO compensation, so 1 iCKB is worth a little more CKB every day.",
     captionCkb: "iCKB earns Nervos DAO compensation, so 1 CKB buys a little less iCKB every day.",
   },
@@ -234,7 +233,6 @@ const en = {
     insufficientCapacity: "Not enough CKB left for the fee and cell space",
     inputsPending: "Waiting for your previous transaction...",
     previewLoading: "Preparing...",
-    cellSpaceBack: "Cell space, back now",
   },
   ickbTx: {
     pending: "Transaction <tx>{{hash}}</tx> sent. Waiting for confirmation...",

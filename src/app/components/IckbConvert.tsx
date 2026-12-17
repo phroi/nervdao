@@ -5,17 +5,23 @@ import { Info } from "lucide-react";
 import { Tooltip } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { useTranslation } from "react-i18next";
-import { formatBalance, sanitizeNumericInput } from "@/utils/stringUtils";
-import { directionIcons, directionUnits, formatTime, readyIn } from "@/cores/ickb";
+import { sanitizeNumericInput } from "@/utils/stringUtils";
+import { caretAfter, exactText, figureText, groupDigits, twoDecimals } from "@/cores/ickbFigures";
+import { directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { Amount } from "./Amount";
 import { IckbRateChart } from "./IckbRateChart";
+import { IckbDirection, IckbUnit } from "./IckbUnit";
 
 // The preview completes a real transaction, so it follows the amount only once typing settles.
 const PREVIEW_SETTLE_MS = 300;
 
 const directions = ["ckb-to-ickb", "ickb-to-ckb"] as const;
+
+// At most 11 whole digits, past any real amount (CKB's whole supply is tens of billions), so a
+// pasted run of digits can't push the headline out of its card. A 12th whole digit is dropped.
+const keptText = (raw: string) => sanitizeNumericInput(raw).replace(/^(\d{11})\d+/, "$1");
 
 /** The direction tabs over one form, as the iCKB DApp's: a switch keeps the typed amount. */
 const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
@@ -50,11 +56,22 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   // MAX follows the newest state: a new amount gets a new build anyway.
   const convertible = isCkb ? live.ckbConvertible : live.ickbConvertible;
   // Quotes at the SDK's default order fee; zero is unrepresentable and quotes nothing.
-  const rate = ickb.quoteConversion(state.exchangeRatio, direction, ccc.One);
   const quote = ickb.quoteConversion(state.exchangeRatio, direction, amount);
 
+  // The field shows the digits grouped, as the iCKB DApp's; the raw text never holds the commas.
+  // A character appearing or vanishing mid-string would throw the caret to the end, so once the
+  // synchronous re-render has set the grouped value, the caret goes back after as many kept
+  // characters as it followed: a dropped letter leaves it where it was. A microtask runs before
+  // paint.
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setText(sanitizeNumericInput(e.target.value));
+    const { target } = e;
+    const { value, selectionStart } = target;
+    const count = keptText(value.slice(0, selectionStart ?? value.length)).length;
+    setText(keptText(value));
+    queueMicrotask(() => {
+      const position = caretAfter(target.value, count);
+      target.setSelectionRange(position, position);
+    });
   };
 
   // Cleared only once it went through, so a failed send can be retried; the settled amount too,
@@ -88,10 +105,10 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   return (
     <>
       {/* A segmented control: the selected tab as NervDAO's raised header buttons with their
-          hover glow, on a darker track; the other answers hover as those buttons do. */}
-      <div role="tablist" className="flex gap-1 p-1 mb-6 font-play bg-gray-900 border border-white/10 rounded-lg">
+          hover glow, on a darker track; the other answers hover as those buttons do. A size down
+          under 360px, where the Chinese labels with both icons overflowed the card. */}
+      <div role="tablist" className="flex gap-1 p-1 mb-4 font-play bg-gray-900 border border-white/10 rounded-lg">
         {directions.map((tab) => {
-          const Icon = directionIcons[tab];
           const isSelected = tab === direction;
           return (
             <button
@@ -100,47 +117,20 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               role="tab"
               aria-selected={isSelected}
               disabled={locked}
-              className={`basis-1/2 h-12 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-sm sm:text-base rounded-md transition duration-200 ${isSelected
+              className={`basis-1/2 h-12 flex items-center justify-center text-sm max-[359px]:text-xs sm:text-base rounded-md transition duration-200 ${isSelected
                 ? "bg-btn-gradient text-gray-800 font-bold shadow-[0_0_8px_0_rgba(71,255,246,0.4)]"
                 : "text-gray-400 enabled:hover:text-white enabled:hover:bg-white/10 disabled:opacity-50"}`}
               onClick={() => setDirection(tab)}
             >
-              <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-              {t(`ickbDirection.${tab}`)}
+              <IckbDirection direction={tab} />
             </button>
           );
         })}
       </div>
-      <div className="relative flex items-center mb-2">
-        <input
-          className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-24 sm:pr-28 placeholder:text-gray-300"
-          type="text"
-          inputMode="decimal"
-          value={text}
-          onChange={handleAmountChange}
-          readOnly={locked}
-          // "0", as the iCKB DApp's: the empty button already says "Enter an amount".
-          placeholder="0"
-        />
-        {/* The spent unit beside MAX, so the field shows the direction. gray-300 and teal-400, a
-            shade lighter than NervDAO's, which fell under AA on the field's tints. */}
-        <span className="absolute right-0 p-3 flex items-baseline gap-2 sm:gap-3">
-          <span className="text-sm sm:text-base text-gray-300">{inUnit}</span>
-          {/* Gone when MAX is zero, as the iCKB DApp's, since it would only fill "0". */}
-          {convertible > ccc.Zero && (
-            <span
-              className={locked ? "text-gray-300" : "text-teal-400 cursor-pointer"}
-              onClick={() => !locked && setText(ccc.fixedPointToString(convertible))}
-            >
-              {t("common.max")}
-            </span>
-          )}
-        </span>
-      </div>
       {/* What this tab spends: the wallet and what the request also collects, so MAX can exceed
           the wallet. Both rows always show, so nothing moves when a conversion becomes ready;
           gray, since the badges, the nav dot and "+ Collect" already flag that. */}
-      <div className="mb-4 space-y-1">
+      <div className="mb-2 space-y-1">
         <div className="flex justify-between">
           <span className="flex items-center text-gray-400">
             {t("ickbForm.inWallet")}
@@ -162,31 +152,90 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               </>
             )}
           </span>
-          <Amount value={formatBalance(ccc.fixedPointToString(native))} unit={inUnit} />
+          <Amount value={figureText(native)} unit={inUnit} />
         </div>
         <div className="flex justify-between">
           <span className="text-gray-400">{t("ickbOrderItem.all")}</span>
-          <Amount value={formatBalance(ccc.fixedPointToString(collectable))} unit={inUnit} />
+          <Amount value={figureText(collectable)} unit={inUnit} />
         </div>
       </div>
-      <div className="border-t border-white/20 pt-4 space-y-2">
+      {/* The field is this row, not the input: the unit and MAX sit beside the input, whatever
+          their width (MAX is four characters in Chinese), so a long amount scrolls inside it
+          rather than under them. The row takes the border and tints globals.css gives every
+          input, hover over focus for the border and focus over hover for the tint, and the
+          input loses its own, which needs the important mark against those unlayered rules. */}
+      <div className="flex items-center rounded border border-transparent bg-white/5 focus-within:border-[color:var(--border-focus)] hover:border-[color:var(--border-hover)] hover:not-focus-within:bg-white/10">
+        <input
+          className="min-w-0 flex-1 border-0! bg-transparent p-3 pr-0 text-left text-base placeholder:text-gray-300"
+          type="text"
+          inputMode="decimal"
+          value={groupDigits(text)}
+          onChange={handleAmountChange}
+          readOnly={locked}
+          // "0", as the iCKB DApp's: the empty button already says "Enter an amount".
+          placeholder="0"
+        />
+        {/* The spent unit beside MAX, so the field shows the direction. gray-300 and teal-400, a
+            shade lighter than NervDAO's, which fell under AA on the field's tints. */}
+        <span className="flex shrink-0 items-baseline gap-2 p-3 sm:gap-3">
+          <IckbUnit unit={inUnit} className="text-sm sm:text-base text-gray-300" />
+          {/* Gone when MAX is zero, as the iCKB DApp's, since it would only fill "0". */}
+          {convertible > ccc.Zero && (
+            <span
+              className={locked ? "text-gray-300" : "text-teal-400 cursor-pointer"}
+              onClick={() => !locked && setText(ccc.fixedPointToString(convertible))}
+            >
+              {t("common.max")}
+            </span>
+          )}
+        </span>
+      </div>
+      {/* The outcome, between the field that sets it and the button that requests it: centred as
+          the amount of NervDAO's DAO modals, under its label. pt-4 pb-3 look equal, since the
+          figure's line leaves more under its baseline than the label's over its caps. Dimmed
+          while there is no amount, as a placeholder. A size down under 390px, where a seven-digit
+          figure wrapped, and as Collect's headline, which cannot wrap. */}
+      <p className="pt-4 pb-3 text-center">
+        <span className="block text-gray-400">{t("ickbRequest.receive")}</span>
+        <span className={`block text-3xl max-[389px]:text-2xl font-bold font-play tabular-nums ${amount === ccc.Zero ? "text-gray-500" : ""}`}>
+          ≈{twoDecimals(quote.ok ? quote.convertedAmount : ccc.Zero)} <IckbUnit unit={outUnit} />
+        </span>
+      </p>
+      <button
+        onClick={handleSubmit}
+        className="flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
+        // No amount has no build: converting zero would only collect, which Collect owns.
+        disabled={locked || !conversion}
+      >
+        {buttonText}
+      </button>
+      {/* Right after the button, so the action stays above the fold on a phone too: the chart
+          shows how the figure above came about, and the request's own terms close the card. */}
+      <div className="mt-6">
+        <IckbRateChart
+          direction={direction}
+          amount={amount}
+        />
+      </div>
+      <div className="mt-3 border-t border-white/20 pt-3 space-y-2">
         <div className="flex justify-between">
-          <span>{t("ickbRequest.rate")}</span>
-          <Amount
-            // Two decimals, as the iCKB DApp's rate and the terminology's "1 CKB ≈ 0.83 iCKB".
-            value={`1 ${inUnit} ≈ ${rate.ok ? formatBalance(ccc.fixedPointToString(rate.convertedAmount)) : "-"}`}
-            unit={outUnit}
-          />
+          <span>{t("ickbTxInfo.ready")}</span>
+          {conversion ? (
+            <span title={formatTime(conversion.readyAt)}>{readyIn(conversion.readyAt, i18n.language) ?? t("ickbOrderItem.anyMoment")}</span>
+          ) : (
+            <Amount value="..." unit="" />
+          )}
         </div>
         <div className="flex justify-between">
-          <span>{t("ickbRequest.receive")}</span>
-          <Amount
-            value={`≈${formatBalance(ccc.fixedPointToString(quote.ok ? quote.convertedAmount : ccc.Zero))}`}
-            unit={outUnit}
-          />
+          <span>{t("ickbTxInfo.via")}</span>
+          {conversion ? (
+            <span>{t(`ickbTxInfo.via-${conversion.conversionKind}`)}</span>
+          ) : (
+            <Amount value="..." unit="" />
+          )}
         </div>
-        {/* Every row is always there, "..." until this amount's build exists, so the button never
-            moves. Fee is exact, since two decimals would hide the network part; its tooltip
+        {/* Every row is always there, "..." until this amount's build exists, so the card never
+            jumps. Fee is exact, since two decimals would hide the network part; its tooltip
             splits it and adds the cell space, no row since it comes back when collected. */}
         <div className="flex justify-between">
           <span className="flex items-center">
@@ -215,7 +264,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                   {i > 0 && <span className="hidden sm:block" />}
                   <span>{t(`ickbTxInfo.${label}`)}</span>
                   <span className="text-right">
-                    {value === undefined ? "..." : `${ccc.fixedPointToString(value)} CKB`}
+                    {value === undefined ? "..." : `${exactText(value)} CKB`}
                   </span>
                 </React.Fragment>
               ))}
@@ -227,39 +276,10 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             </div>
           </Tooltip>
           <Amount
-            value={conversion ? ccc.fixedPointToString(conversion.conversionFee + conversion.networkFee) : "..."}
+            value={conversion ? exactText(conversion.conversionFee + conversion.networkFee) : "..."}
             unit={conversion ? "CKB" : ""}
           />
         </div>
-        <div className="flex justify-between">
-          <span>{t("ickbTxInfo.via")}</span>
-          {conversion ? (
-            <span>{t(`ickbTxInfo.via-${conversion.conversionKind}`)}</span>
-          ) : (
-            <Amount value="..." unit="" />
-          )}
-        </div>
-        <div className="flex justify-between">
-          <span>{t("ickbTxInfo.ready")}</span>
-          {conversion ? (
-            <span title={formatTime(conversion.readyAt)}>{readyIn(conversion.readyAt, i18n.language) ?? t("ickbOrderItem.anyMoment")}</span>
-          ) : (
-            <Amount value="..." unit="" />
-          )}
-        </div>
-      </div>
-      <button
-        onClick={handleSubmit}
-        className="mt-4 flex h-12 w-full items-center justify-center px-4 text-center leading-tight rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
-        // No amount has no build: converting zero would only collect, which Collect owns.
-        disabled={locked || !conversion}
-      >
-        {buttonText}
-      </button>
-      {/* After the button, as the iCKB DApp's, so the action stays above the fold; in the card,
-          so nothing unnumbered sits between "1 Request" and "2 Collect" on a phone. */}
-      <div className="mt-6 border-t border-white/20 pt-4">
-        <IckbRateChart direction={direction} amount={amount} />
       </div>
     </>
   );

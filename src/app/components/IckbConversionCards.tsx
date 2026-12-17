@@ -1,15 +1,14 @@
-import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
 import { useGetExplorerLink } from "@/hooks/Explorer";
-import { ageOf, directionIcons, directionUnits, formatTime, readyIn } from "@/cores/ickb";
-import { formatBalance } from "@/utils/stringUtils";
-
-const amountOf = (amount: bigint) => formatBalance(ccc.fixedPointToString(amount));
+import { ageOf, directionUnits, formatTime, readyIn } from "@/cores/ickb";
+import { IckbDirection } from "./IckbUnit";
+import { figureText } from "@/cores/ickbFigures";
 
 /**
  * Both cards' top line: direction, then a status with its date on hover, which wraps to the left
- * edge where both do not fit, as justify-between starts a line's only item.
+ * edge where both do not fit, as justify-between starts a line's only item. A size down under
+ * 390px: with both icons, the longer ages wrapped on some cards of a list and not on others.
  */
 function ConversionTopLine({
   direction,
@@ -20,14 +19,9 @@ function ConversionTopLine({
   status?: string;
   title?: string;
 }) {
-  const { t } = useTranslation();
-  const Icon = directionIcons[direction];
   return (
-    <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm text-gray-400">
-      <span className="flex items-center gap-1 whitespace-nowrap">
-        <Icon className="w-4 h-4" />
-        {t(`ickbDirection.${direction}`)}
-      </span>
+    <div className="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-sm max-[389px]:text-xs text-gray-400">
+      <IckbDirection direction={direction} stacked />
       {status && (
         <span className="whitespace-nowrap" title={title}>
           {status}
@@ -73,7 +67,7 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
       />
       <div className="mt-1 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
         <span className="font-play text-lg font-bold text-white tabular-nums">
-          {amountOf(amount)} {directionUnits[direction][0]}
+          {figureText(amount)} {directionUnits[direction][0]}
         </span>
         <span className={`whitespace-nowrap px-2 py-0.5 rounded text-xs ${badgeColor}`}>
           {t(`ickbOrderItem.${collectable}`)}
@@ -109,7 +103,7 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
         title={formatTime(createdAt)}
       />
       <div className="mt-0.5 font-play font-bold text-gray-300 tabular-nums">
-        {amountOf(amount)} {directionUnits[direction][0]}
+        {figureText(amount)} {directionUnits[direction][0]}
       </div>
     </a>
   );

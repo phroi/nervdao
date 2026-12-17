@@ -138,8 +138,8 @@ const zh = {
     recentDeposits: "最近存款",
   },
   ickbDirection: {
-    "ckb-to-ickb": "CKB 兑换 iCKB",
-    "ickb-to-ckb": "iCKB 兑换 CKB",
+    "ckb-to-ickb": "<ckb/> 兑换 <ickb/>",
+    "ickb-to-ckb": "<ickb/> 兑换 <ckb/>",
   },
   ickbForm: {
     stateError: "无法加载您的余额，正在重试……",
@@ -153,7 +153,6 @@ const zh = {
     completed: "已完成",
   },
   ickbRequest: {
-    rate: "汇率",
     receive: "您将获得",
     request: "申请兑换",
     enterAmount: "输入金额",
@@ -203,8 +202,8 @@ const zh = {
     all: "全部可领取，包括没有机器人会成交的部分。",
   },
   ickbChart: {
-    title: "{{amount}} {{unit}} 的历史价值",
-    inUnit: "以 {{unit}} 计",
+    title: "<amount>{{amount}}</amount> <unit/> 的历史价值",
+    inUnit: "以 <unit/> 计",
     captionIckb: "iCKB 赚取 Nervos DAO 补偿，因此 1 iCKB 每天可换得的 CKB 都会多一点。",
     captionCkb: "iCKB 赚取 Nervos DAO 补偿，因此 1 CKB 每天可换得的 iCKB 都会少一点。",
   },
@@ -234,7 +233,6 @@ const zh = {
     insufficientCapacity: "剩余 CKB 不足以支付手续费和单元空间",
     inputsPending: "正在等待您的上一笔交易……",
     previewLoading: "准备中……",
-    cellSpaceBack: "单元空间，现在返还",
   },
   ickbTx: {
     pending: "交易 <tx>{{hash}}</tx> 已发送，等待确认……",

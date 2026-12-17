@@ -9,6 +9,7 @@ import { directionUnits, readMoment, refreshIckb, setSend, startSend, useSend } 
 import type { TFunction } from "i18next";
 import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
+import { exactText } from "@/cores/ickbFigures";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { truncateString } from "@/utils/stringUtils";
 
@@ -194,7 +195,7 @@ export function failureLabel(
   switch (built.reason) {
     case "amount-too-small":
       return t("ickbTxInfo.amountTooSmall", {
-        minimum: ccc.fixedPointToString(built.minimum),
+        minimum: exactText(built.minimum),
         unit: directionUnits[direction][0],
       });
     case "insufficient-ckb":
@@ -208,7 +209,7 @@ export function failureLabel(
       // wallet's own buys still filling take the whole limit, and only their fills free it.
       const max = roundDownToTwoDigits(shown.state.ckbConvertible);
       return max > BigInt(0)
-        ? t("ickbTxInfo.exceedsBuyLimit", { max: ccc.fixedPointToString(max) })
+        ? t("ickbTxInfo.exceedsBuyLimit", { max: exactText(max) })
         : t("ickbTxInfo.waitForOwnBuys");
     }
     case "nothing-to-collect":

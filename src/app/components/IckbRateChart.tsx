@@ -1,14 +1,15 @@
 import { useId, useMemo } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { directionUnits } from "@/cores/ickb";
+import { IckbUnit } from "./IckbUnit";
 
 // The plot's coordinate box; the SVG stretches it to the card's width, its stroke unscaled.
 const W = 400;
 const H = 120;
 
-const MAX_SHANNONS = (BigInt(1) << BigInt(64)) - BigInt(1);
+const unitLook = "font-play text-lg font-bold text-white";
 
 /**
  * The typed amount's worth in the other asset from genesis to now, the header's APY as a trend:
@@ -30,9 +31,9 @@ export function IckbRateChart({
   const [inUnit, outUnit] = directionUnits[direction];
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
 
-  // At least 1, so an empty field shows 1; at most a cell's u64 of shannons, as the DApp's
-  // clampShannons, so an amount past MAX, which the field allows, cannot widen the marks' column.
-  const scale = Number(ccc.fixedPointToString(ccc.numMin(ccc.numMax(amount, ccc.One), MAX_SHANNONS)));
+  // At least 1, so an empty field shows 1. The field's 11-digit cap keeps it far below a cell's
+  // u64 of shannons, so the marks stay real figures.
+  const scale = Number(ccc.fixedPointToString(ccc.numMax(amount, ccc.One)));
 
   const view = useMemo(() => {
     const samples = ickb
@@ -73,10 +74,23 @@ export function IckbRateChart({
 
   return (
     <figure>
-      {/* A step below the card's heading; the unit and marks gray-300, to read on gray-800. */}
-      <figcaption className="mb-4 flex items-baseline justify-between gap-4">
-        <h4 className="text-lg font-play font-bold">{t("ickbChart.title", { amount: view.amountText, unit: inUnit })}</h4>
-        <span className="text-sm sm:text-base text-gray-300">{t("ickbChart.inUnit", { unit: outUnit })}</span>
+      {/* The request's own conversion, read in the tab's order: the spent unit, then the received
+          one. The amount and the two units, each unit behind its icon as on the tab, are its only
+          bright words, at the weight of the headline's: they say what the numbers are. The rest and the marks
+          gray-300, to read on gray-800. Below sm the title takes a line to itself and never
+          breaks, and the unit goes under it, over the marks it labels: side by side they did not
+          fit a phone, and "over time" dropped to a line of its own. */}
+      <figcaption className="mb-4 flex flex-col gap-x-4 text-gray-300 sm:flex-row sm:items-baseline sm:justify-between">
+        <h4 className="whitespace-nowrap">
+          <Trans
+            i18nKey="ickbChart.title"
+            values={{ amount: view.amountText }}
+            components={{ amount: <span className={unitLook} />, unit: <IckbUnit unit={inUnit} className={unitLook} /> }}
+          />
+        </h4>
+        <span className="self-end whitespace-nowrap sm:self-auto">
+          <Trans i18nKey="ickbChart.inUnit" components={{ unit: <IckbUnit unit={outUnit} className={unitLook} /> }} />
+        </span>
       </figcaption>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
         {/* The plot stretches; its marks and dot are HTML, so text and the dot never stretch. */}
@@ -133,7 +147,9 @@ export function IckbRateChart({
           ))}
         </div>
       </div>
-      <p className="mt-2 text-sm text-gray-400">{t(isCkb ? "ickbChart.captionCkb" : "ickbChart.captionIckb")}</p>
+      <p className="mt-2 text-sm text-gray-400">
+        {t(isCkb ? "ickbChart.captionCkb" : "ickbChart.captionIckb")}
+      </p>
     </figure>
   );
 }

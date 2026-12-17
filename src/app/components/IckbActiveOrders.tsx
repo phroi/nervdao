@@ -6,7 +6,9 @@ import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTran
 import { Amount } from "./Amount";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";
+import { exactText, figureText } from "@/cores/ickbFigures";
 import { IckbStep } from "./IckbStep";
+import { IckbUnit } from "./IckbUnit";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 /** "2 Collect": `preview` is the collection's build (IckbForm) and `state` its read. */
@@ -50,32 +52,49 @@ const IckbActiveOrders: React.FC<{
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
                     </div>
                 }
-                {/* What the collection returns beyond the cards and costs, as NervDAO shows every
-                    fee before signing; always there, so the card never jumps. sm:px-2 matches the
-                    Request card's p-6 columns. A collection pays no conversion fee, only this one. */}
-                <div className="mt-4 space-y-2 sm:px-2">
-                    <div className="flex justify-between">
-                        <span>{t("ickbTxInfo.cellSpaceBack")}</span>
-                        <Amount
-                            value={built?.ok ? ccc.fixedPointToString(state.cellSpaceCollectable) : noFigure}
-                            unit={built?.ok ? "CKB" : ""}
-                        />
-                    </div>
-                    <div className="flex justify-between">
-                        <span>{t("ickbTxInfo.networkFee")}</span>
-                        <Amount
-                            value={built?.ok ? ccc.fixedPointToString(built.networkFee) : noFigure}
-                            unit={built?.ok ? "CKB" : ""}
-                        />
-                    </div>
-                </div>
+                {/* What Collect brings into the wallet, as Request's "You'll receive": centred under
+                    its label, between the conversions it comes from and the button. One row per
+                    asset, CKB first, so two figures never read as one, and both always there, so
+                    the button never moves. A row at zero is dimmed: iCKB whenever only CKB comes
+                    back, and CKB only with nothing to collect, since every collectable cell returns
+                    its cell space, which the CKB includes. */}
+                <p className="pt-4 pb-3 text-center">
+                    <span className="block text-gray-400">{t("ickbOrderItem.all")}</span>
+                    {/* A centred two-column grid, figures right-aligned and units left-aligned, so the
+                        decimal points, the icons and the names each line up across the two rows. It
+                        cannot wrap, so under 390px, where two seven-digit amounts overflowed the card,
+                        it steps down a size, as Request's headline does to match. */}
+                    <span className="inline-grid grid-cols-[auto_auto] items-baseline gap-x-3 text-3xl max-[389px]:text-2xl font-bold font-play tabular-nums">
+                        {([["CKB", state.ckbCollectable], ["iCKB", state.ickbCollectable]] as const).map(([unit, amount]) => {
+                            const dim = amount === ccc.Zero ? "text-gray-500" : "";
+                            return (
+                                <React.Fragment key={unit}>
+                                    <span className={`text-right ${dim}`}>{figureText(amount)}</span>
+                                    <IckbUnit unit={unit} className={`justify-self-start ${dim}`} />
+                                </React.Fragment>
+                            );
+                        })}
+                    </span>
+                </p>
                 <button
-                    className="mt-4 flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
+                    className="flex h-12 w-full items-center justify-center rounded-lg bg-btn-gradient font-bold text-body-2 text-gray-800 transition duration-200 hover:bg-btn-gradient-hover disabled:opacity-50 disabled:hover:bg-btn-gradient"
                     onClick={collect}
                     disabled={locked || !built?.ok}
                 >
                     {buttonText}
                 </button>
+                {/* Under the button, as Request's: a collection pays no conversion fee, only this one.
+                    Always there, so the card never jumps; sm:px-2 matches the Request card's p-6
+                    columns. */}
+                <div className="mt-4 space-y-2 sm:px-2">
+                    <div className="flex justify-between">
+                        <span>{t("ickbTxInfo.networkFee")}</span>
+                        <Amount
+                            value={built?.ok ? exactText(built.networkFee) : noFigure}
+                            unit={built?.ok ? "CKB" : ""}
+                        />
+                    </div>
+                </div>
             </div>
     )
 }
