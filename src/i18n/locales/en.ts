@@ -176,7 +176,7 @@ const en = {
   ickbHistoryOrders: {
     none: "No completed conversions yet",
     showMore: "Show more",
-    info: "Your conversions once fully collected; until then they are in Collect. Ordered by request, newest first. Click one to see its transaction in the explorer.",
+    info: "Conversions you've fully collected. Click one to see it in the explorer.",
     requestedAgo: "Requested: {{age}}",
   },
   ickbInfo: {
