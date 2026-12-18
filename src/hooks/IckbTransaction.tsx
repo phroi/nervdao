@@ -203,7 +203,11 @@ export function failureLabel(
     case "insufficient-ickb":
       return t("ickbTxInfo.insufficientIckb");
     case "exceeds-one-transaction":
-      return t("ickbTxInfo.tooBigForOne");
+      // iCKB Max is exactly the bound the SDK checks, so it names the bound, rounded down so
+      // it still holds.
+      return t("ickbTxInfo.exceedsOneTransaction", {
+        max: exactText(roundDownToTwoDigits(shown.state.ickbConvertible)),
+      });
     case "exceeds-buy-limit": {
       // Max stops at the buy limit and always builds, so it names the bound. At zero, the
       // wallet's own buys still filling take the whole limit, and only their fills free it.
