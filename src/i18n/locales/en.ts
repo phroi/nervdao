@@ -214,6 +214,9 @@ const en = {
     label: "TVL",
     tooltip: "Total value locked: {{amount}} CKB in the iCKB pool's Nervos DAO deposits, compensation included",
   },
+  ickbApy: {
+    tooltip: "iCKB earns the same yearly rate as a Nervos DAO deposit.",
+  },
   ickbTxInfo: {
     via: "Via",
     "via-order": "Bot",

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useQuery } from "@tanstack/react-query";
+import { Info } from "lucide-react";
 import { Tooltip } from "react-tooltip";
 import { useTranslation } from "react-i18next";
 import { ickbStateOptions } from "@/cores/ickb";
@@ -17,34 +18,41 @@ import { tooltipLook } from "./tooltipLook";
  */
 export function IckbStats({ state, className }: { state: ickb.State; className: string }) {
   const { t, i18n } = useTranslation();
-  const tooltipId = useId();
+  const id = useId();
   const tvl = new Intl.NumberFormat(i18n.language, {
     notation: "compact",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(ccc.fixedPointToString(state.poolCkb)));
-  const stat = (label: string, value: string, tooltip?: string) => (
-    <span className="flex items-baseline gap-2 whitespace-nowrap cursor-default" data-tooltip-id={tooltip}>
-      <span className="font-work-sans text-sm font-normal text-gray-400">{label}</span>
+  // Opens on click, as InfoIcon's, so a tap opens it on a phone. Its text names the icon too.
+  const stat = (key: string, label: string, value: string, tooltip: string) => (
+    <span className="flex items-baseline gap-2 whitespace-nowrap">
+      <span className="flex items-center gap-1 font-work-sans text-sm font-normal text-gray-400">
+        {label}
+        <button type="button" aria-label={tooltip} data-tooltip-id={id + key}>
+          <Info aria-hidden size={16} className="cursor-pointer" />
+        </button>
+      </span>
       <span className="font-play font-bold text-xl text-white tabular-nums">{value}</span>
+      {/* In the body, as InfoIcon's: inside the title it would take the heading's font. */}
+      {createPortal(
+        <Tooltip
+          id={id + key}
+          openOnClick
+          place="bottom-start"
+          {...tooltipLook}
+          style={{ ...tooltipLook.style, maxWidth: "min(20rem, calc(100vw - 16px))" }}
+        >
+          {tooltip}
+        </Tooltip>,
+        document.body,
+      )}
     </span>
   );
   return (
     <span className={`items-baseline gap-x-4 gap-y-1 flex-wrap ${className}`}>
-      {stat(t("ickbTvl.label"), `${tvl} CKB`, tooltipId)}
-      {stat(t("dashboardProfile.apy"), `~${state.apyPercent.toFixed(2)}%`)}
-      {/* In the body, as InfoIcon's: inside the title it would take the heading's font. */}
-      {createPortal(
-        <Tooltip
-          id={tooltipId}
-          place="bottom-start"
-          {...tooltipLook}
-          style={{ ...tooltipLook.style, maxWidth: "20rem" }}
-        >
-          {t("ickbTvl.tooltip", { amount: figureText(state.poolCkb) })}
-        </Tooltip>,
-        document.body,
-      )}
+      {stat("tvl", t("ickbTvl.label"), `${tvl} CKB`, t("ickbTvl.tooltip", { amount: figureText(state.poolCkb) }))}
+      {stat("apy", t("dashboardProfile.apy"), `~${state.apyPercent.toFixed(2)}%`, t("ickbApy.tooltip"))}
     </span>
   );
 }

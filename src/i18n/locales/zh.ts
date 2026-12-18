@@ -214,6 +214,9 @@ const zh = {
     label: "TVL",
     tooltip: "总锁仓量：iCKB 池的 Nervos DAO 存款共 {{amount}} CKB，含补偿",
   },
+  ickbApy: {
+    tooltip: "持有 iCKB 的收益率与直接存入 Nervos DAO 相同。",
+  },
   ickbTxInfo: {
     via: "兑换方式",
     "via-order": "机器人",

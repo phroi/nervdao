@@ -14,11 +14,13 @@ const Ickb: React.FC = () => {
   return (
     <>
       {/* Below lg the title row has no room for both figures beside the wallet and language
-          buttons, so they take a row under it, held at its height while loading. */}
-      {state ? <IckbStats state={state} className="flex lg:hidden -mt-1 mb-4" /> : !isError && (
-        <div className="flex lg:hidden -mt-1 mb-4 h-7 items-center gap-x-4 animate-pulse">
-          <div className="h-5 w-40 rounded bg-gray-800" />
-          <div className="h-5 w-24 rounded bg-gray-800" />
+          buttons, so they take a row under it, held at its height while loading. Below sm
+          they stack: side by side they wrap at some widths and in some languages only, which
+          a loading row of fixed height could not match. */}
+      {state ? <IckbStats state={state} className="flex flex-col sm:flex-row lg:hidden -mt-1 mb-4" /> : !isError && (
+        <div className="flex flex-col sm:flex-row lg:hidden -mt-1 mb-4 gap-x-4 gap-y-1 animate-pulse">
+          <div className="my-1 h-5 w-40 rounded bg-gray-800" />
+          <div className="my-1 h-5 w-24 rounded bg-gray-800" />
         </div>
       )}
       <div className="flex flex-col flex-grow lg:flex-row lg:items-stretch gap-6 2xl:grid 2xl:grid-cols-3 2xl:items-start">
