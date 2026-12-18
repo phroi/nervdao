@@ -206,12 +206,12 @@ const zh = {
   ickbChart: {
     title: "<amount>{{amount}}</amount> <unit/> 的历史价值",
     inUnit: "以 <unit/> 计",
-    captionIckb: "iCKB 赚取 Nervos DAO 补偿，因此 1 iCKB 每天可换得的 CKB 都会多一点。",
-    captionCkb: "iCKB 赚取 Nervos DAO 补偿，因此 1 CKB 每天可换得的 iCKB 都会少一点。",
+    captionIckb: "iCKB 获得 Nervos DAO 补偿，因此 1 iCKB 每天可换得的 CKB 都会多一点。",
+    captionCkb: "iCKB 获得 Nervos DAO 补偿，因此 1 CKB 每天可换得的 iCKB 都会少一点。",
   },
   ickbTvl: {
     label: "TVL",
-    tooltip: "iCKB 池在 Nervos DAO 中的存款持有 {{amount}} CKB，含补偿",
+    tooltip: "总锁仓量：iCKB 池的 Nervos DAO 存款共 {{amount}} CKB，含补偿",
   },
   ickbTxInfo: {
     via: "方式",
@@ -222,7 +222,7 @@ const zh = {
     previewUnavailable: "无法准备交易，正在重试……",
     fee: "手续费",
     networkFee: "网络手续费",
-    conversionFee: "兑换费",
+    conversionFee: "兑换手续费",
     cellSpace: "单元空间",
     cellSpaceNote: "领取时返还",
     ready: "就绪",

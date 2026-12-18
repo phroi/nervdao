@@ -211,7 +211,7 @@ const en = {
   },
   ickbTvl: {
     label: "TVL",
-    tooltip: "{{amount}} CKB held by the iCKB pool's Nervos DAO deposits, compensation included",
+    tooltip: "Total value locked: {{amount}} CKB in the iCKB pool's Nervos DAO deposits, compensation included",
   },
   ickbTxInfo: {
     via: "Via",
