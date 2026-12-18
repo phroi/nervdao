@@ -97,7 +97,7 @@ export function DaoDepositDetailModal({
       );
     } finally {
       if (progressId) removeNotification(progressId);
-      refreshIckb();
+      if (progressId) refreshIckb();
       setIsSubmitting(false);
       setIsPending(false);
     }

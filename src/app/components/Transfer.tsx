@@ -249,7 +249,7 @@ const Transfer: React.FC = () => {
       showNotification("error", formatError(error));
     } finally {
       if (progressId) removeNotification(progressId);
-      refreshIckb();
+      if (progressId) refreshIckb();
       setIsSubmitting(false);
       setIsPending(false);
     }

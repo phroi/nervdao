@@ -79,7 +79,8 @@ export function identityKey(value: object | undefined): number {
  *   from before it, and none starts while busy (the state query is disabled, the build skips), so
  *   no figure the send depends on moves while the wallet signs or the network confirms. Completed's
  *   history stays live: it shows only past conversions, and its Show more keeps working.
- * - refreshIckb, at any send's end, iCKB or not, moves `at`: a build on a read begun before it may
+ * - refreshIckb, at the end of any send that went out, or of an iCKB conversion not declined,
+ *   whose build is then spent or dead, moves `at`: a build on a read begun before it may
  *   spend what the send spent, so the card keeps showing it, locked, and builds nothing until a
  *   read begun after arrives; the build on that read updates and unlocks the card in one step.
  *   Offline, or while reads fail, the card stays locked.
@@ -124,9 +125,9 @@ export function startSend() {
 }
 
 /**
- * Records the end of any send, iCKB or not, and reloads only the iCKB state: its read is
- * expensive, so only the iCKB page polls it, every 60 s, and the iCKB cards would otherwise stay
- * locked on the send's spent build until the next poll.
+ * Records a send's end, as above, and reloads only the iCKB state: its read is expensive, so only
+ * the iCKB page polls it, every 60 s, and the iCKB cards would otherwise stay locked on the send's
+ * spent build until the next poll.
  */
 export function refreshIckb() {
   setSend({ at: ++moments });

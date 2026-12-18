@@ -114,7 +114,7 @@ const DepositForm: React.FC = () => {
       );
     } finally {
       if (progressId) removeNotification(progressId);
-      refreshIckb();
+      if (progressId) refreshIckb();
       setTransTbc(false);
       setDepositPending(false);
     }
