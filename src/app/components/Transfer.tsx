@@ -71,12 +71,12 @@ const Transfer: React.FC = () => {
   const buildTransaction = useCallback(async () => {
     if (!signer) throw new Error(t("transferForm.walletUnavailable"));
     const recipient = await getRecipient();
-    const value = ccc.fixedPointFrom(amount);
-    // "0." or "0.0" pass the text guards; a zero iCKB send would still move a cell's CKB.
-    if (value === ccc.Zero) {
-      throw new Error(t("transferForm.amountRequired"));
-    }
     if (unit === "iCKB") {
+      const value = ccc.fixedPointFrom(amount);
+      // "0." or "0.0" pass the text guards; a zero iCKB send would still move a cell's CKB.
+      if (value === ccc.Zero) {
+        throw new Error(t("transferForm.amountRequired"));
+      }
       // Short of iCKB, completeInputsByUdt throws ErrorTransactionInsufficientCoin, shown below.
       const tx = ccc.Transaction.default();
       // No capacity given: CCC fills the cell's occupied size, CKB the recipient receives with
@@ -93,10 +93,11 @@ const Transfer: React.FC = () => {
       await tx.completeFeeBy(signer);
       return tx;
     }
-    const output = ccc.CellOutput.from({ capacity: value, lock: recipient.script });
+    const capacity = ccc.fixedPointFrom(amount);
+    const output = ccc.CellOutput.from({ capacity, lock: recipient.script });
     const minimalCapacity = ccc.fixedPointFrom(output.occupiedSize);
 
-    if (value < minimalCapacity) {
+    if (capacity < minimalCapacity) {
       throw new Error(
         t("transferForm.minimumAmount", {
           amount: ccc.fixedPointToString(minimalCapacity),
@@ -112,12 +113,14 @@ const Transfer: React.FC = () => {
 
   // Debounce transaction building to validate the recipient/amount and estimate the fee before sending.
   useEffect(() => {
-    setTransactionFee("-");
-    setCellSpace("-");
     if (!signer || !address.trim() || !amount || amount === "0") {
+      setTransactionFee("-");
+      setCellSpace("-");
       return;
     }
 
+    setTransactionFee("-");
+    setCellSpace("-");
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {

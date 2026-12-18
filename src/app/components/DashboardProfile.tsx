@@ -153,7 +153,7 @@ const DashboardProfile: React.FC<{
       ))}
        
       <div
-        className="bg-brand-to-green relative rounded-lg p-3 pr-5 cursor-pointer"
+        className="bg-brand-to-green relative rounded-lg p-3 pr-5 mb-2 cursor-pointer"
         onClick={() => setCurrentPage("deposit")}
         role="button"
         tabIndex={0}
