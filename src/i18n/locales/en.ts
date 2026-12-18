@@ -196,7 +196,7 @@ const en = {
   },
   ickbOrderInfo: {
     title: "What is listed here?",
-    desc: "Your ongoing conversions. Each stays here until you've collected all of it; click one to see it in the explorer.",
+    desc: "Your ongoing conversions. Each stays here until you've collected all of it; a new request also collects whatever is collectable. Click one to see it in the explorer.",
     tip: "Note",
     stateLabel: "{{state}}: ",
     tipDesc: "The CKB shown includes the cell space returned to you.",
