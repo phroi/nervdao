@@ -6,7 +6,7 @@ import { InfoIcon } from "./InfoIcon";
 /**
  * A phase card's heading, its number in a cyan disc as the Nervos DAO cards' Deposited badge;
  * screen readers hear "Step n: name". Collect's disc carries the collectable dot, which the nav
- * and the convertible figure show too: here it sits by the word that says what it is for.
+ * shows too: here it sits by the word that says what it is for.
  * Without `info` while the page's state loads, as the skeleton's headings.
  */
 export function IckbStep({
