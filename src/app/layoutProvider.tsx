@@ -5,9 +5,9 @@ import { NotificationProvider } from "@/context/NotificationProvider";
 import Notification from "@/app/components/Notification";
 import { CSSProperties, useEffect, useState } from "react";
 import { I18nProvider } from "@/i18n/I18nProvider";
-import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { ickb } from "@ickb/sdk";
-import { setIckbQueryClient } from "@/cores/ickb";
+import { queryClient } from "@/cores/ickb";
 
 interface ClientOption {
   name: string;
@@ -49,13 +49,6 @@ function LoadingScreen() {
 
 export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const [clientOptions, setClientOptions] = useState<ClientOption[]>();
-  // One query cache for the whole app, so the dashboard and the iCKB page share one state read.
-  // A failed read shows fixed words; its error goes to the console, once after its retries.
-  const [queryClient] = useState(
-    () => new QueryClient({ queryCache: new QueryCache({ onError: (error) => console.error(error) }) }),
-  );
-  // In an effect, not the initializer: Strict Mode calls the initializer twice and keeps one.
-  useEffect(() => setIckbQueryClient(queryClient), [queryClient]);
 
   useEffect(() => {
     // Caches sized for the SDK's reads: a pool and an order book span more blocks and

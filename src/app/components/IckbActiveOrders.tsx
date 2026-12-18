@@ -3,7 +3,6 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { IckbOngoingCard } from "./IckbConversionCards";
 import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
-import { Amount } from "./Amount";
 import IckbOrderInfo from "./IckbOrderInfo";
 import { useTranslation } from "react-i18next";
 import { exactText, figureText } from "@/cores/ickbFigures";
@@ -37,8 +36,6 @@ const IckbActiveOrders: React.FC<{
             label: t("ickbOrderInfo.stateLabel", { state: t(`ickbOrderItem.${state}`) }),
             desc: t(`ickbOrderInfo.${state}`),
         })),
-        // The headline's CKB row is never zero while anything is collectable, since every
-        // collected cell returns its cell space; after a CKB to iCKB request that is the CKB.
         tip: t("ickbOrderInfo.tip"),
         tipDesc: t("ickbOrderInfo.tipDesc"),
     });
@@ -56,18 +53,12 @@ const IckbActiveOrders: React.FC<{
                         <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
                     </div>
                 }
-                {/* What Collect brings into the wallet, as Request's "You'll receive": centred under
-                    its label, between the conversions it comes from and the button. One row per
-                    asset, CKB first, so two figures never read as one, and both always there, so
-                    the button never moves. A row at zero is dimmed: iCKB whenever only CKB comes
-                    back, and CKB only with nothing to collect, since every collectable cell returns
-                    its cell space, which the CKB includes. */}
+                {/* One row per asset, so two figures never read as one, both always there so the
+                    button never moves. */}
                 <p className="pt-4 pb-3 text-center">
                     <span className="block text-gray-400">{t("ickbOrderItem.all")}</span>
-                    {/* A centred two-column grid, figures right-aligned and units left-aligned, so the
-                        decimal points, the icons and the names each line up across the two rows. It
-                        cannot wrap, so under 390px, where two seven-digit amounts overflowed the card,
-                        it steps down a size, as Request's headline does to match. */}
+                    {/* It cannot wrap, so a size down under 390px, where two seven-digit amounts
+                        would overflow the card. */}
                     <span className="inline-grid grid-cols-[auto_auto] items-baseline gap-x-3 text-3xl max-[389px]:text-2xl font-bold font-play tabular-nums">
                         {([["CKB", state.ckbCollectable], ["iCKB", state.ickbCollectable]] as const).map(([unit, amount]) => {
                             const dim = amount === ccc.Zero ? "text-gray-500" : "";
@@ -93,10 +84,9 @@ const IckbActiveOrders: React.FC<{
                 <div className="mt-4 space-y-2 sm:px-2">
                     <div className="flex justify-between">
                         <span>{t("ickbTxInfo.networkFee")}</span>
-                        <Amount
-                            value={built?.ok ? exactText(built.networkFee) : noFigure}
-                            unit={built?.ok ? "CKB" : ""}
-                        />
+                        <span className="whitespace-nowrap tabular-nums">
+                            {built?.ok ? `${exactText(built.networkFee)} CKB` : noFigure}
+                        </span>
                     </div>
                 </div>
             </div>

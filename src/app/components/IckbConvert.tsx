@@ -10,7 +10,6 @@ import { caretAfter, exactText, figureText, twoDecimals } from "@/cores/ickbFigu
 import { directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { failureLabel, useConversionPreview, useConvert } from "@/hooks/IckbTransaction";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
-import { Amount } from "./Amount";
 import { IckbRateChart } from "./IckbRateChart";
 import { IckbDirection, IckbUnit } from "./IckbUnit";
 
@@ -97,17 +96,14 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     if (amount === ccc.Zero) {
       return t("ickbRequest.enterAmount");
     }
-    // A build that cannot go ahead says why on the button it disables, so no line is reserved.
     // Every request also collects what is ready, unsaid: no choice hangs on it, and "+ Collect"
-    // read as collecting the new conversion too. What it collects moves to Completed.
+    // would read as collecting the new conversion too.
     return failureLabel(t, shown, direction) ?? t("ickbRequest.request");
   })();
 
   return (
     <>
-      {/* A segmented control: the selected tab as NervDAO's raised header buttons with their
-          hover glow, on a darker track; the other answers hover as those buttons do. A size down
-          under 360px, where the Chinese labels with both icons overflowed the card. */}
+      {/* A size down under 360px, where the Chinese labels with both icons overflow the card. */}
       <div role="tablist" className="flex gap-1 p-1 mb-4 font-play bg-gray-900 border border-white/10 rounded-lg">
         {directions.map((tab) => {
           const isSelected = tab === direction;
@@ -128,14 +124,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           );
         })}
       </div>
-      {/* What this tab can spend, the wallet plus what the request also collects, which is why
-          MAX can exceed the wallet. One figure, since Collect's headline already shows the
-          collectable part, and no word: "Available" is what Transfer calls a smaller amount, and
-          the shared words keep it off both parts. A wallet icon labels it instead, right over
-          the field's unit and MAX, where a balance is looked for; its unit has its icon, as every
-          figure of the page. No collectable dot here: the Collect step carries it. A screen reader hears the two parts' names; the tooltip splits the figure
-          and says why both count, built as the Fee row's. Always there, in both tabs, so
-          nothing moves when a conversion becomes ready. */}
+      {/* What this tab can spend: the wallet plus what the request also collects, which is why
+          MAX can exceed the wallet. A wallet icon, not "Available", which Transfer uses for a
+          smaller amount. */}
       <div className="mb-2 flex items-center justify-end gap-1.5">
         <Wallet aria-hidden size={18} className="text-gray-400" />
         <span className="sr-only">
@@ -196,11 +187,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           )}
         </span>
       </div>
-      {/* The outcome, between the field that sets it and the button that requests it: centred as
-          the amount of NervDAO's DAO modals, under its label. pt-4 pb-3 look equal, since the
-          figure's line leaves more under its baseline than the label's over its caps. Dimmed
-          while there is no amount, as a placeholder. A size down under 390px, where a seven-digit
-          figure wrapped, and as Collect's headline, which cannot wrap. */}
+      {/* pt-4 pb-3 look equal: the figure's line leaves more under its baseline than the label's
+          over its caps. A size down under 390px, where a seven-digit figure would wrap. */}
       <p className="pt-4 pb-3 text-center">
         <span className="block text-gray-400">{t("ickbRequest.receive")}</span>
         <span className={`block text-3xl max-[389px]:text-2xl font-bold font-play tabular-nums ${amount === ccc.Zero ? "text-gray-500" : ""}`}>
@@ -229,7 +217,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           {conversion ? (
             <span title={formatTime(conversion.readyAt)}>{readyIn(conversion.readyAt, i18n.language) ?? t("ickbOrderItem.anyMoment")}</span>
           ) : (
-            <Amount value="..." unit="" />
+            <span>...</span>
           )}
         </div>
         <div className="flex justify-between">
@@ -237,7 +225,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           {conversion ? (
             <span>{t(`ickbTxInfo.via-${conversion.conversionKind}`)}</span>
           ) : (
-            <Amount value="..." unit="" />
+            <span>...</span>
           )}
         </div>
         {/* Every row is always there, "..." until this amount's build exists, so the card never
@@ -281,10 +269,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
               )}
             </div>
           </Tooltip>
-          <Amount
-            value={conversion ? exactText(conversion.conversionFee + conversion.networkFee) : "..."}
-            unit={conversion ? "CKB" : ""}
-          />
+          <span className="whitespace-nowrap tabular-nums">
+            {conversion ? `${exactText(conversion.conversionFee + conversion.networkFee)} CKB` : "..."}
+          </span>
         </div>
       </div>
     </>

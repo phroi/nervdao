@@ -1,21 +1,9 @@
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { queryOptions, skipToken, useQuery, type QueryClient } from "@tanstack/react-query";
+import { QueryCache, QueryClient, queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import { Box, createLucideIcon, type LucideIcon } from "lucide-react";
-
-/** iCKB's icon: Lucide's droplet with a shine arc in its lower left, so it has inner detail as
- *  the CKB cube has edges. */
-const DropletShine = createLucideIcon("droplet-shine", [
-  ["path", { d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z", key: "drop" }],
-  ["path", { d: "M8.5 15a3.5 3.5 0 0 0 3.5 3.5", key: "shine" }],
-]);
 
 export type Unit = "CKB" | "iCKB";
-
-/** Each asset's icon, shown beside its own name: a direction drawn as what it yields put the
- *  droplet next to the word "CKB", which read as swapped. */
-export const unitIcons: Record<Unit, LucideIcon> = { CKB: Box, iCKB: DropletShine };
 
 /** Each direction's units: what it spends, then what it yields. */
 export const directionUnits: Record<ickb.ConversionDirection, readonly [Unit, Unit]> = {
@@ -40,7 +28,7 @@ function unitOf(ms: number): [number, Intl.RelativeTimeFormatUnit] {
 }
 
 /**
- * "in 3 days" until Ready, rounded up as the iCKB DApp's timeUntilMaturity; undefined once past.
+ * "in 3 days" until Ready, rounded up; undefined once past.
  * From the clock, since the SDK's state carries no tip time; the state's poll re-renders it.
  */
 export function readyIn(at: Date, language: string): string | undefined {
@@ -122,18 +110,16 @@ export function setSend(change: Partial<typeof idle>) {
   sendListeners.forEach((listener) => listener());
 }
 
-// The app-wide query cache, which layoutProvider creates and hands here, so a send ends with
-// refreshIckb() without reaching for the cache itself.
-let queryClient: QueryClient | undefined;
-
-export function setIckbQueryClient(client: QueryClient) {
-  queryClient = client;
-}
+// One cache for the whole app, so the dashboard and the iCKB page share one state read. A failed
+// read shows fixed words; its error goes to the console, once after its retries.
+export const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: (error) => console.error(error) }),
+});
 
 export function startSend() {
   setSend({ busy: true, sent: false });
   for (const queryKey of [["ickbState"], ["ickbPreview"]]) {
-    void queryClient?.cancelQueries({ queryKey });
+    void queryClient.cancelQueries({ queryKey });
   }
 }
 
@@ -146,8 +132,8 @@ export function refreshIckb() {
   setSend({ at: ++moments });
   // Cancelled first: a read in flight began before the send, and invalidating alone lets a first
   // read, one without data yet, run on, leaving the cards to wait for the poll.
-  void queryClient?.cancelQueries({ queryKey: ["ickbState"] });
-  void queryClient?.invalidateQueries({ queryKey: ["ickbState"] });
+  void queryClient.cancelQueries({ queryKey: ["ickbState"] });
+  void queryClient.invalidateQueries({ queryKey: ["ickbState"] });
 }
 
 function subscribeSends(listener: () => void) {
@@ -173,7 +159,7 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
           return state;
         }
       : skipToken,
-    // A minute, as the iCKB DApp; a screen opening on a younger read shows it without reading.
+    // A minute, as the iCKB DApp's poll; a screen opening on a younger read shows it without reading.
     staleTime: 60_000,
   });
 }

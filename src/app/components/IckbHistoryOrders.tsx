@@ -25,10 +25,8 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     // Ongoing conversions can take places in the read, so it covers them and a page still fills.
     const ongoing = state.positions.length;
     const { data, isError, isPlaceholderData } = useQuery({
-        // Keyed by Collect's read (IckbForm), which also covers `ongoing`. Read once Collect's
-        // build lands, it runs ahead of the state by the read and the build: a conversion another
-        // device commits in that gap shows as completed until Collect moves on. Polled on its own,
-        // it could run a minute ahead.
+        // Keyed by Collect's read (IckbForm), not polled on its own, so it stays at most one read
+        // ahead of the state rather than a minute.
         queryKey: ["ickbHistory", readMoment(state), limit],
         staleTime: Infinity,
         queryFn: signer

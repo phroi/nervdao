@@ -5,11 +5,7 @@ import { ageOf, directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { IckbDirection } from "./IckbUnit";
 import { figureText } from "@/cores/ickbFigures";
 
-/**
- * Both cards' top line: direction, then a status with its date on hover, which wraps to the left
- * edge where both do not fit, as justify-between starts a line's only item. A size down under
- * 390px: with both icons, the longer ages wrapped on some cards of a list and not on others.
- */
+/** Both cards' top line. A size down under 390px, so ages wrap alike across a list's cards. */
 function ConversionTopLine({
   direction,
   status,

@@ -74,12 +74,6 @@ export function IckbRateChart({
 
   return (
     <figure>
-      {/* The request's own conversion, read in the tab's order: the spent unit, then the received
-          one. The amount and the two units, each unit behind its icon as on the tab, are its only
-          bright words, at the weight of the headline's: they say what the numbers are. The rest and the marks
-          gray-300, to read on gray-800. Below sm the title takes a line to itself and never
-          breaks, and the unit goes under it, over the marks it labels: side by side they did not
-          fit a phone, and "over time" dropped to a line of its own. */}
       <figcaption className="mb-4 flex flex-col gap-x-4 text-gray-300 sm:flex-row sm:items-baseline sm:justify-between">
         <h4 className="whitespace-nowrap">
           <Trans
