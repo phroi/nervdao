@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { useTranslation } from "react-i18next";
@@ -31,6 +31,9 @@ const Transfer: React.FC = () => {
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
   const [ickbBalance, setIckbBalance] = useState<ccc.Num>();
   const ickbAvailable = ickbBalance !== undefined ? ccc.fixedPointToString(ickbBalance) : "-";
+  // The tab shown now: a CKB Max that finishes after a switch must not fill the iCKB amount.
+  const unitNow = useRef(unit);
+  unitNow.current = unit;
 
   const refreshBalance = useCallback(async () => {
     if (!signer) return;
@@ -203,6 +206,7 @@ const Transfer: React.FC = () => {
       });
       await tx.completeInputsAll(signer);
       await tx.completeFeeChangeToOutput(signer, 0);
+      if (unitNow.current !== "CKB") return;
       const maxAmount = ccc.fixedPointToString(tx.outputs[0].capacity);
       setAmount(maxAmount);
       setAmountError("");
