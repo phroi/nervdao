@@ -52,7 +52,7 @@ export function IckbStats({ state, className }: { state: ickb.State; className: 
 /** The iCKB page's title: its name and info, and from lg the pool's figures beside them. */
 export function IckbTitle() {
   const { t } = useTranslation();
-  // Watches the state the iCKB page polls without fetching, which would double the reads.
+  // Watches the state the iCKB page polls without fetching: that page owns its reads.
   const { data: state } = useQuery({ ...ickbStateOptions(ccc.useSigner()), enabled: false });
   return (
     <span className="flex items-center gap-x-4">

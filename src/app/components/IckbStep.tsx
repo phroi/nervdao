@@ -12,10 +12,13 @@ import { InfoIcon } from "./InfoIcon";
 export function IckbStep({
   n,
   info,
+  dot,
   className,
 }: {
   n: 1 | 2 | 3;
   info?: React.JSX.Element;
+  /** Whether something is collectable. */
+  dot?: boolean;
   className: string;
 }) {
   const { t } = useTranslation();
@@ -23,7 +26,7 @@ export function IckbStep({
     <h3 className={`flex items-center gap-2 font-play text-xl font-bold ${className}`}>
       <span aria-hidden className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-900 text-sm text-cyan-400">
         {n}
-        {n === 2 && <CollectableDot className="-top-0.5 -right-0.5 ring-gray-900" />}
+        {dot && <CollectableDot className="-top-0.5 -right-0.5 ring-gray-900" />}
       </span>
       <span className="sr-only">{t("ickbStep.step", { n })}:</span>
       {t(`ickbStep.${(["request", "collect", "completed"] as const)[n - 1]}`)}

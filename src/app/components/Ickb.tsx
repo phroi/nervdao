@@ -7,7 +7,7 @@ import { useIckbState } from "@/cores/ickb";
 import { IckbStats } from "./IckbTitle";
 
 const Ickb: React.FC = () => {
-  const { data: state, isError } = useIckbState();
+  const { data: state, isError } = useIckbState(true);
   const { t } = useTranslation();
   // A grid from 2xl, so IckbForm's three columns come out equal: as flex items the form card,
   // the only one with its own padding, ended up that much wider.

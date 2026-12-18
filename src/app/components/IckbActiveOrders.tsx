@@ -45,7 +45,7 @@ const IckbActiveOrders: React.FC<{
 
     return (
             <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-                <IckbStep n={2} info={info} className="mb-4" />
+                <IckbStep n={2} info={info} dot={state.hasCollectable} className="mb-4" />
                 {state.positions.length > 0 ?
                     <div className="grid gap-2">
                         {state.positions.map((position) => (

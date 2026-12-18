@@ -7,7 +7,8 @@ import { formatBalance, groupDigits, truncateAddress } from "@/utils/stringUtils
 import { useDaoDeposits, useDaoRedeems } from "@/hooks/DaoCollect";
 import SkeletonLoader from "./SkeletonLoader";
 import { User } from "lucide-react";
-import { useIckbState } from "@/cores/ickb";
+import { useQuery } from "@tanstack/react-query";
+import { ickbStateOptions } from "@/cores/ickb";
 import { useTranslation } from "react-i18next";
 
 const DashboardProfile: React.FC<{
@@ -16,7 +17,8 @@ const DashboardProfile: React.FC<{
   const { t } = useTranslation();
   const [balance, setBalance] = useState<string>("");
   const [address, setAddress] = useState<string>("");
-  const { data: ickbState } = useIckbState();
+  // Watches the state AppLayout reads without fetching, which would read again on each visit.
+  const { data: ickbState } = useQuery({ ...ickbStateOptions(ccc.useSigner()), enabled: false });
   const apy = ickbState ? `~${ickbState.apyPercent.toFixed(2)}%` : "-";
   const [isLoadingBalance, setIsLoadingBalance] = useState(true);
   const {

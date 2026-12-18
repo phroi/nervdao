@@ -138,9 +138,9 @@ export function startSend() {
 }
 
 /**
- * Records the end of any send, iCKB or not, and reloads only the iCKB state: that state polls
- * every 60 s, since its read is expensive, and would otherwise keep the iCKB cards locked on the
- * send's spent build until the next poll.
+ * Records the end of any send, iCKB or not, and reloads only the iCKB state: its read is
+ * expensive, so only the iCKB page polls it, every 60 s, and the iCKB cards would otherwise stay
+ * locked on the send's spent build until the next poll.
  */
 export function refreshIckb() {
   setSend({ at: ++moments });
@@ -174,11 +174,16 @@ export function ickbStateOptions(signer: ccc.Signer | undefined) {
         }
       : skipToken,
     // A minute, as the iCKB DApp; a screen opening on a younger read shows it without reading.
-    refetchInterval: 60_000,
     staleTime: 60_000,
   });
 }
 
-export function useIckbState() {
-  return useQuery({ ...ickbStateOptions(ccc.useSigner()), enabled: !useSend().busy });
+// `poll` only on the iCKB page, where a user waits on the state; elsewhere it is read on load,
+// on a tab shown after a minute and after a send, so a stale nav dot costs no reads.
+export function useIckbState(poll = false) {
+  return useQuery({
+    ...ickbStateOptions(ccc.useSigner()),
+    enabled: !useSend().busy,
+    refetchInterval: poll && 60_000,
+  });
 }

@@ -14,8 +14,7 @@ import { SUPPORTED_LANGUAGES, SupportedLanguage } from "@/i18n/config";
 import LanguageSwitcher from "./LanguageSwitcher";
 import Transfer from "./Transfer";
 import { ccc } from "@ckb-ccc/connector-react";
-import { ickbStateOptions, identityKey } from "@/cores/ickb";
-import { useQuery } from "@tanstack/react-query";
+import { identityKey, useIckbState } from "@/cores/ickb";
 
 function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?: string; dot?: boolean }) {
   const Icon = icons[icon];
@@ -108,9 +107,8 @@ const AppLayout: React.FC = () => {
   const { index } = useGetExplorerLink();
   const { t, i18n } = useTranslation();
   const signer = ccc.useSigner();
-  // Watches the state the Dashboard and iCKB page poll without fetching, which would double the
-  // reads; elsewhere the dot shows the last read.
-  const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: false });
+  // Read here, not polled, so the dot shows on whichever page the app opens; the iCKB page polls.
+  const { data: ickbState } = useIckbState();
   const ickbNote = ickbState?.hasCollectable ? t("ickbOrderItem.all") : undefined;
   const currentLang = (Object.keys(SUPPORTED_LANGUAGES).includes(i18n.language) ? i18n.language : "en") as SupportedLanguage;
 
