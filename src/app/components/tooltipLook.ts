@@ -1,10 +1,16 @@
 /**
- * The look and trigger every iCKB tooltip shares: it opens on click or tap, as NervDAO's own
- * tooltip in AppLayout does. react-tooltip 6 dropped data-tooltip-html, so each tooltip takes its
+ * The look and trigger every iCKB tooltip shares. It opens and closes on click, not hover: a tap
+ * opens and closes it on touch, it never covers the form by accident, and a link in the title's
+ * info stays reachable. react-tooltip 6 dropped data-tooltip-html, so each tooltip takes its
  * content as children of its own <Tooltip>.
  */
 export const tooltipLook = {
   openOnClick: true,
+  // A second click on the icon closes it.
+  closeEvents: { click: true },
+  // react-tooltip 6.0.13 replaces its defaults with any closeEvents or globalCloseEvents given,
+  // so the click outside it closes on is restated here.
+  globalCloseEvents: { escape: true, clickOutsideAnchor: true },
   opacity: 1,
   border: "1px solid #FFFFFF33",
   style: {

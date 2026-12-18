@@ -10,17 +10,26 @@ import { IckbModal } from "./IckbModal";
  * a modal on a phone. Both render in the body, so a heading the icon sits in neither styles
  * their text nor holds their blocks.
  */
-export function InfoIcon({ info, place }: { info: React.JSX.Element; place: PlacesType }) {
+export function InfoIcon({
+  info,
+  label,
+  place,
+}: {
+  info: React.JSX.Element;
+  /** The button's name, for the keyboard and screen readers. */
+  label: string;
+  place: PlacesType;
+}) {
   const id = useId();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <a className="hidden sm:flex" data-tooltip-id={id}>
-        <Info className="w-5 h-5 cursor-pointer" />
-      </a>
-      <a className="flex sm:hidden" onClick={() => setOpen(true)}>
-        <Info className="w-5 h-5 cursor-pointer" />
-      </a>
+      <button type="button" aria-label={label} className="hidden sm:flex" data-tooltip-id={id}>
+        <Info aria-hidden className="w-5 h-5 cursor-pointer" />
+      </button>
+      <button type="button" aria-label={label} className="flex sm:hidden" onClick={() => setOpen(true)}>
+        <Info aria-hidden className="w-5 h-5 cursor-pointer" />
+      </button>
       {createPortal(
         <>
           <Tooltip id={id} clickable place={place} {...tooltipLook}>

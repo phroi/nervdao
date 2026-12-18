@@ -65,6 +65,7 @@ export function IckbTitle() {
         iCKB
         <InfoIcon
           place="bottom-start"
+          label={t("ickbInfo.whatIsIckb")}
           info={IckbInfo({
             whatIsIckb: t("ickbInfo.whatIsIckb"),
             desc: t("ickbInfo.desc"),

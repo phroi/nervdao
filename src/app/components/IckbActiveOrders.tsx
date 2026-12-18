@@ -28,8 +28,9 @@ const IckbActiveOrders: React.FC<{
         failureLabel(t, shown, "ckb-to-ickb") ?? t("ickbActiveOrders.collect")
     );
     // The heading's info: each badge state under the badge's own label, so the two agree.
+    const title = t("ickbOrderInfo.title");
     const info = IckbOrderInfo({
-        title: t("ickbOrderInfo.title"),
+        title,
         desc: t("ickbOrderInfo.desc"),
         states: (["none", "some", "all"] as const).map((state) => ({
             state,
@@ -42,7 +43,7 @@ const IckbActiveOrders: React.FC<{
 
     return (
         <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
-            <IckbStep n={2} info={info} dot={state.hasCollectable} className="mb-4" />
+            <IckbStep n={2} info={{ label: title, content: info }} dot={state.hasCollectable} className="mb-4" />
             {state.positions.length > 0 ?
                 <div className="grid gap-2">
                     {state.positions.map((position) => (

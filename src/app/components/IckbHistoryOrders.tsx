@@ -59,10 +59,13 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
             <IckbStep
                 n={3}
-                info={IckbOrderInfo({
-                    title: t("ickbOrderInfo.title"),
-                    desc: t("ickbHistoryOrders.info"),
-                })}
+                info={{
+                    label: t("ickbOrderInfo.title"),
+                    content: IckbOrderInfo({
+                        title: t("ickbOrderInfo.title"),
+                        desc: t("ickbHistoryOrders.info"),
+                    }),
+                }}
                 className="mb-4"
             />
             {isLoading ? <IckbCompletedRowsSkeleton /> : entries.length > 0 ? <>

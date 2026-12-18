@@ -11,7 +11,8 @@ export function IckbStep({
   className,
 }: {
   n: 1 | 2 | 3;
-  info?: React.JSX.Element;
+  /** The info its icon opens, named for the keyboard and screen readers by `label`. */
+  info?: { label: string; content: React.JSX.Element };
   /** Whether something is collectable. */
   dot?: boolean;
   className: string;
@@ -26,7 +27,7 @@ export function IckbStep({
       <span className="sr-only">{t("ickbStep.step", { n })}:</span>
       {t(`ickbStep.${(["request", "collect", "completed"] as const)[n - 1]}`)}
       {/* Request's heading sits beside the sidebar, so its tooltip opens rightward. */}
-      {info && <InfoIcon info={info} place={n === 1 ? "bottom-start" : "bottom"} />}
+      {info && <InfoIcon info={info.content} label={info.label} place={n === 1 ? "bottom-start" : "bottom"} />}
     </h3>
   );
 }
