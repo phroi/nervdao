@@ -4,7 +4,7 @@ import { ccc } from "@ckb-ccc/connector-react";
 import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { readMoment } from "@/cores/ickb";
 import { IckbCompletedCard } from "./IckbConversionCards";
-import SkeletonLoader from "./SkeletonLoader";
+import { IckbCompletedRowsSkeleton } from "./IckbSkeleton";
 import { useTranslation } from "react-i18next";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
@@ -47,10 +47,8 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
         // a new signer remounts the page.
         placeholderData: keepPreviousData,
     });
-    // The state's skeleton on the first read, so the empty text shows only for an empty history.
-    if (data === undefined && !isError) {
-        return <SkeletonLoader showHeader={false} itemCount={3} />;
-    }
+    // Skeleton rows on the first read, so the empty text shows only for an empty history.
+    const isLoading = data === undefined && !isError;
     const ongoingHashes = new Set(state.positions.map((position) => position.txHash));
     const completed = (data?.entries ?? []).filter((entry) => !ongoingHashes.has(entry.txHash));
     const entries = completed.slice(0, limit);
@@ -69,7 +67,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 })}
                 className="mb-4"
             />
-            {entries.length > 0 ? <>
+            {isLoading ? <IckbCompletedRowsSkeleton /> : entries.length > 0 ? <>
                 <div className="grid gap-2">
                     {entries.map((entry) => <IckbCompletedCard key={entry.txHash} entry={entry} />)}
                 </div>
