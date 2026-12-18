@@ -97,13 +97,10 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
     if (amount === ccc.Zero) {
       return t("ickbRequest.enterAmount");
     }
-    const request = t("ickbRequest.request");
     // A build that cannot go ahead says why on the button it disables, so no line is reserved.
-    // Every request also collects what is ready; the button says so in the two phases' words.
-    return (
-      failureLabel(t, shown, direction) ??
-      (state.hasCollectable ? `${request} + ${t("ickbActiveOrders.collect")}` : request)
-    );
+    // Every request also collects what is ready, unsaid: no choice hangs on it, and "+ Collect"
+    // read as collecting the new conversion too. What it collects moves to Completed.
+    return failureLabel(t, shown, direction) ?? t("ickbRequest.request");
   })();
 
   return (
