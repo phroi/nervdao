@@ -96,7 +96,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         <ButtonLoadingContent>{t(lockedLabel)}</ButtonLoadingContent>
       );
     }
-    // Tested on the amount the button is disabled by, so "0", "0." or a MAX of nothing say it too.
+    // Tested on the amount the button is disabled by, so "0" or "0." say it too.
     if (amount === ccc.Zero) {
       return t("ickbRequest.enterAmount");
     }

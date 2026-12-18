@@ -23,7 +23,7 @@ const Info = styled.div`
         padding:5px 0
     }
     /* Each state in its badge's color: purple while converting, emerald once some is ready.
-       NervDAO's config redefines purple, which leaves no CSS variable, so its 400 is spelled. */
+       NervDAO's config redefines purple, which leaves no CSS variable, so the color is spelled. */
     li.none::marker, li.none strong{
         /* purple-300, a step lighter than the badge's 400: on the list's lighter ground the 400
            measured 4.47:1, under WCAG AA's 4.5. */
