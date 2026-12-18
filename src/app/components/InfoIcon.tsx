@@ -23,7 +23,7 @@ export function InfoIcon({ info, place }: { info: React.JSX.Element; place: Plac
       </a>
       {createPortal(
         <>
-          <Tooltip id={id} openOnClick clickable place={place} {...tooltipLook}>
+          <Tooltip id={id} clickable place={place} {...tooltipLook}>
             {info}
           </Tooltip>
           {open && <IckbModal isOpen onClose={() => setOpen(false)} infos={info} />}

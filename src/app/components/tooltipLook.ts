@@ -1,8 +1,10 @@
 /**
- * The look every NervDAO tooltip shares. react-tooltip 6 dropped data-tooltip-html, so each
- * tooltip takes its content as children of its own <Tooltip>.
+ * The look and trigger every iCKB tooltip shares: it opens on click or tap, as NervDAO's own
+ * tooltip in AppLayout does. react-tooltip 6 dropped data-tooltip-html, so each tooltip takes its
+ * content as children of its own <Tooltip>.
  */
 export const tooltipLook = {
+  openOnClick: true,
   opacity: 1,
   border: "1px solid #FFFFFF33",
   style: {

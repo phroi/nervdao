@@ -3,7 +3,7 @@ import { Info } from "lucide-react";
 
 /**
  * The icon a plain-text tooltip opens from. A button, so the keyboard reaches it and `label`
- * names it; react-tooltip opens a hover tooltip on a tap too.
+ * names it.
  */
 export function TooltipIcon({ id, label }: { id: string; label: string }) {
   return (
