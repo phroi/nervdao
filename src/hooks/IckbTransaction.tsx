@@ -203,5 +203,5 @@ export function failureLabel(
 function roundToTwoDigits(amount: bigint, up: boolean): bigint {
   // BigInt(10), not a literal: the ES2017 target has none.
   const unit = BigInt(10) ** BigInt(Math.max(amount.toString().length - 2, 0));
-  return ((amount + (up ? unit - ccc.One : ccc.Zero)) / unit) * unit;
+  return ((amount + (up ? unit - BigInt(1) : ccc.Zero)) / unit) * unit;
 }
