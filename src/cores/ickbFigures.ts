@@ -15,25 +15,26 @@ function exactDecimal(shannons: bigint): `${number}` {
   return ccc.fixedPointToString(shannons) as `${number}`;
 }
 
-// A balance rounds toward zero, so a figure the user types back never exceeds what is held.
 const balanceFormat = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
   roundingMode: "trunc",
 });
 
-/** A balance or a held amount: two decimals, thousands grouped, never above the amount. */
+/**
+ * A balance or a held amount: two decimals, thousands grouped, rounded toward zero, so a figure
+ * the user types back never exceeds what is held.
+ */
 export function figureText(shannons: bigint): string {
   return balanceFormat.format(exactDecimal(shannons));
 }
 
-// An estimate rounds half up, the default: it is no promise of a lower bound.
 const estimateFormat = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
-/** An estimate: two decimals, thousands grouped, rounded half up. */
+/** An estimate: two decimals, thousands grouped, rounded half up (the default): no lower bound. */
 export function twoDecimals(shannons: bigint): string {
   return estimateFormat.format(exactDecimal(shannons));
 }
