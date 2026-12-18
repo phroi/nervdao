@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { CollectableDot } from "./IckbCollectableDot";
 import { InfoIcon } from "./InfoIcon";
 
-/** A phase card's heading; without `info` while the page's state loads. */
 export function IckbStep({
   n,
   info,
@@ -11,9 +10,7 @@ export function IckbStep({
   className,
 }: {
   n: 1 | 2 | 3;
-  /** The info its icon opens, named for the keyboard and screen readers by `label`. */
   info?: { label: string; content: React.JSX.Element };
-  /** Whether something is collectable. */
   dot?: boolean;
   className: string;
 }) {

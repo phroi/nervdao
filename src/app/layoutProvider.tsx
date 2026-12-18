@@ -51,8 +51,7 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
   const [clientOptions, setClientOptions] = useState<ClientOption[]>();
 
   useEffect(() => {
-    // Caches sized for the SDK's reads: a pool and an order book span more blocks and
-    // transactions than CCC's default cache holds.
+    // A pool and an order book span more blocks and transactions than CCC's default cache holds.
     const owner = ccc.OwnerAggregated.from([
       ccc.ClientPublicTestnet.open({ cache: new ccc.ClientCacheMemory(...ickb.CACHE_SIZES) }),
       ccc.ClientPublicMainnet.open({ cache: new ccc.ClientCacheMemory(...ickb.CACHE_SIZES) }),

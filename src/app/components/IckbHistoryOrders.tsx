@@ -10,30 +10,26 @@ import { ButtonLoadingContent } from "./ButtonLoadingContent";
 import { IckbStep } from "./IckbStep";
 import IckbOrderInfo from "./IckbOrderInfo";
 
-// Five cards, and five more per click, as the Dashboard's Recent Transactions.
+// As the Dashboard's Recent Transactions.
 const PAGE_SIZE = 5;
 
 /**
- * "3 Completed": done conversions, newest first. The history lists ongoing ones too, under their
- * Collect card's txHash, so they are skipped at render against `state`, Collect's read, as the
- * SDK's docs advise: a filter on the fetched page would show one sent in between as completed.
+ * The history lists ongoing conversions too, skipped at render against `state` as the SDK's docs
+ * advise: a filter on the fetched page would show one sent in between as completed.
  */
 const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
     const signer = ccc.useSigner();
     const { t } = useTranslation();
     const [limit, setLimit] = React.useState(PAGE_SIZE);
-    // Ongoing conversions can take places in the read, so it covers them and a page still fills.
     const ongoing = state.positions.length;
     const { data, isError, isPlaceholderData } = useQuery({
-        // Keyed by Collect's read (IckbForm), not polled on its own, so it stays at most one read
-        // ahead of the state rather than a minute.
+        // Keyed by the state's read, not polled, so it stays at most one read ahead of the state.
         queryKey: ["ickbHistory", readMoment(state), limit],
         staleTime: Infinity,
         queryFn: signer
             ? async () => {
                 const entries: ickb.HistoryEntry[] = [];
-                // One entry past the page and the ongoing ones tells whether to offer more;
-                // breaking stops the reads.
+                // One entry past the page and the ongoing ones tells whether there is more.
                 for await (const entry of ickb.readHistory(signer)) {
                     entries.push(entry);
                     if (entries.length > limit + ongoing) break;
@@ -41,18 +37,15 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                 return { entries, limit };
             }
             : skipToken,
-        // A longer page keeps the shorter one shown while it loads; never another wallet's, since
-        // a new signer remounts the page.
+        // Never another wallet's: a new signer remounts the page.
         placeholderData: keepPreviousData,
     });
-    // Skeleton rows on the first read, so the empty text shows only for an empty history.
     const isLoading = data === undefined && !isError;
     const ongoingHashes = new Set(state.positions.map((position) => position.txHash));
     const completed = (data?.entries ?? []).filter((entry) => !ongoingHashes.has(entry.txHash));
     const entries = completed.slice(0, limit);
-    // Exact, since the read holds one entry more than the page and the ongoing ones.
     const hasMore = completed.length > limit;
-    // Only a longer page shows loading; a same-page refetch keeps its cards as they are.
+    // A same-page refetch shows no loading.
     const isGrowing = isPlaceholderData && data !== undefined && data.limit < limit;
 
     return (
@@ -73,7 +66,6 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     {entries.map((entry) => <IckbCompletedCard key={entry.txHash} entry={entry} />)}
                 </div>
                 {hasMore ? (
-                    // Fixed height and self-start keep the card still while the spinner shows.
                     <button
                         className="self-start h-6 mt-4 text-cyan-400 enabled:hover:underline"
                         onClick={() => setLimit(limit + PAGE_SIZE)}

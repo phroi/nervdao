@@ -22,24 +22,21 @@ const Info = styled.div`
     li{
         padding:5px 0
     }
-    /* Each state in its badge's color: purple while converting, emerald once some is ready.
-       NervDAO's config redefines purple, which leaves no CSS variable, so the color is spelled. */
+    /* NervDAO's config redefines purple, which leaves no CSS variable. */
     li.none::marker, li.none strong{
-        /* purple-300, a step lighter than the badge's 400: on the list's lighter ground the 400
-           measured 4.47:1, under WCAG AA's 4.5. */
+        /* purple-300: the badge's 400 measured 4.47:1 here, under WCAG AA's 4.5. */
         color: #aa95ff;
     }
     li.some::marker, li.all::marker, li.all strong{
         color: var(--color-emerald-400);
     }
-    /* Partially collectable as its badge: Converting's purple fading into Collectable's emerald. */
     li.some strong{
         background-image: linear-gradient(90deg, #aa95ff, var(--color-emerald-400));
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
     }
-    /* A request's ways to convert, in the accent cyan (NervDAO's configured cyan-400). */
+    /* NervDAO's configured cyan-400. */
     li.way::marker, li.way strong{
         color: #47fff6;
     }
@@ -67,7 +64,6 @@ const Info = styled.div`
 interface IckbOrderInfoProps {
     title: string;
     desc: string;
-    /** Labelled items; the tone is the li's class, colored above. */
     states?: { state: "none" | "some" | "all" | "way"; label: string; desc: string }[];
     tip?: string;
     tipDesc?: string;

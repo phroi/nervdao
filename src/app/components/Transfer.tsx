@@ -25,9 +25,8 @@ const Transfer: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState(false);
-  // iCKB is a plain xUDT: the SDK supplies only its type script, ickb.UDT, and CCC reads and
-  // sends its cells as any xUDT's. Kept to that on purpose, as an example for apps that hold or
-  // send iCKB without converting it:
+  // Plain xUDT handling with only ickb.UDT from the SDK, on purpose, as an example for apps that
+  // hold or send iCKB without converting it:
   // https://github.com/ickb/stack/tree/master/sdk#use-ickb-as-a-token
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
   const [ickbBalance, setIckbBalance] = useState<ccc.Num>();
@@ -44,8 +43,8 @@ const Transfer: React.FC = () => {
 
   const refreshIckbBalance = useCallback(async () => {
     if (!signer) return;
-    // The search completeInputsByUdt makes, so MAX is exactly what a send can spend. The length
-    // range makes the type match exact; the filter alone matches a prefix.
+    // completeInputsByUdt's search, so MAX is exactly what a send can spend. The length range makes
+    // the type match exact; the filter alone matches a prefix.
     const size = ickb.UDT.occupiedSize;
     let sum = ccc.Zero;
     for await (const { outputData } of signer.findCells(
@@ -73,18 +72,15 @@ const Transfer: React.FC = () => {
     const recipient = await getRecipient();
     if (unit === "iCKB") {
       const value = ccc.fixedPointFrom(amount);
-      // "0." or "0.0" pass the text guards; a zero iCKB send would still move a cell's CKB.
+      // "0." passes the text guards; a zero iCKB send would still move a cell's CKB.
       if (value === ccc.Zero) {
         throw new Error(t("transferForm.amountRequired"));
       }
-      // Short of iCKB, completeInputsByUdt throws ErrorTransactionInsufficientCoin, shown below.
       const tx = ccc.Transaction.default();
-      // No capacity given: CCC fills the cell's occupied size, CKB the recipient receives with
-      // the iCKB, shown as the cell space row.
+      // No capacity: CCC fills the occupied size, CKB the recipient receives with the iCKB.
       tx.addOutput({ lock: recipient.script, type: ickb.UDT }, ccc.numLeToBytes(value, 16));
       await tx.addCellDepsOfKnownScripts(signer.client, ccc.KnownScript.XUdt);
       await tx.completeInputsByUdt(signer, ickb.UDT);
-      // The iCKB the inputs hold beyond the amount goes back to the sender; none after MAX.
       const change = (await tx.getInputsUdtBalance(signer.client, ickb.UDT)) - tx.getOutputsUdtBalance(ickb.UDT);
       if (change > ccc.Zero) {
         const { script: lock } = await signer.getRecommendedAddressObj();
@@ -141,8 +137,6 @@ const Transfer: React.FC = () => {
         try {
           await getRecipient();
           const message = formatError(error);
-          // iCKB: too little iCKB, or too little spare CKB for the iCKB cells (a partial send
-          // needs one for the change) and the fee, each in the iCKB page's words.
           setAmountError(
             unit === "iCKB" && error instanceof ccc.ErrorTransactionInsufficientCoin
               ? t("ickbTxInfo.insufficientIckb")
@@ -264,7 +258,6 @@ const Transfer: React.FC = () => {
         <h2 className="text-2xl font-play font-bold mb-4">
           {t(unit === "CKB" ? "transferForm.sendCkb" : "transferForm.sendIckb")}
         </h2>
-        {/* The iCKB page's direction tabs, as a choice of what to send. */}
         <div role="tablist" className="flex gap-1 p-1 mb-6 font-play bg-gray-900 border border-white/10 rounded-lg">
           {(["CKB", "iCKB"] as const).map((u) => (
             <button

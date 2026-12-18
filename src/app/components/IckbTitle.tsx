@@ -12,10 +12,6 @@ import { InfoIcon } from "./InfoIcon";
 import { tooltipLook } from "./tooltipLook";
 import { TooltipIcon } from "./TooltipIcon";
 
-/**
- * The pool's TVL and APY. TVL is compact, as a headline figure of 10^5 to 10^8 CKB reads best,
- * with the page's two decimals; its tooltip gives the exact amount.
- */
 export function IckbStats({ state, className }: { state: ickb.State; className: string }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -24,7 +20,6 @@ export function IckbStats({ state, className }: { state: ickb.State; className: 
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(ccc.fixedPointToString(state.poolCkb)));
-  // The tooltip's text names its icon too.
   const stat = (key: string, label: string, value: string, tooltip: string) => (
     <span className="flex items-baseline gap-2 whitespace-nowrap">
       <span className="flex items-center gap-1 font-work-sans text-sm font-normal text-gray-400">
@@ -32,7 +27,7 @@ export function IckbStats({ state, className }: { state: ickb.State; className: 
         <TooltipIcon id={id + key} label={tooltip} />
       </span>
       <span className="font-play font-bold text-xl text-white tabular-nums">{value}</span>
-      {/* In the body, as InfoIcon's: inside the title it would take the heading's font. */}
+      {/* In the body: inside the title it would take the heading's font. */}
       {createPortal(
         <Tooltip
           id={id + key}
@@ -54,10 +49,9 @@ export function IckbStats({ state, className }: { state: ickb.State; className: 
   );
 }
 
-/** The iCKB page's title: its name and info, and from lg the pool's figures beside them. */
 export function IckbTitle() {
   const { t } = useTranslation();
-  // Watches the state the iCKB page polls without fetching: that page owns its reads.
+  // Watched without fetching: the iCKB page owns its reads.
   const { data: state } = useQuery({ ...ickbStateOptions(ccc.useSigner()), enabled: false });
   return (
     <span className="flex items-center gap-x-4">

@@ -19,7 +19,6 @@ import { identityKey, useIckbState } from "@/cores/ickb";
 function NavIcon({ icon, iconName, dot }: { icon: keyof typeof icons; iconName?: string; dot?: boolean }) {
   const Icon = icons[icon];
   return (
-    // flex, so the inline image adds no line-box gap and the icon sits where it did.
     <span className="relative flex">
       {iconName ? <img src={"/svg/icon-" + iconName + ".svg"} alt={iconName} className={iconName === "ickb" ? "w-8 h-8" : "w-7 h-7"} /> : <Icon className="w-7 h-7" />}
       {dot && <CollectableDot className="top-0 right-0 ring-gray-950" />}
@@ -40,7 +39,6 @@ function NavItem({
   label: string;
   isActive?: boolean;
   onClick?: () => void;
-  /** A status read with the label and marked by the dot. */
   note?: string;
 }) {
   return (
@@ -107,7 +105,7 @@ const AppLayout: React.FC = () => {
   const { index } = useGetExplorerLink();
   const { t, i18n } = useTranslation();
   const signer = ccc.useSigner();
-  // Read here, not polled, so the dot shows on whichever page the app opens; the iCKB page polls.
+  // Read here, so the dot shows on whichever page the app opens.
   const { data: ickbState } = useIckbState();
   const ickbNote = ickbState?.hasCollectable ? t("ickbOrderItem.all") : undefined;
   const currentLang = (Object.keys(SUPPORTED_LANGUAGES).includes(i18n.language) ? i18n.language : "en") as SupportedLanguage;
@@ -136,7 +134,7 @@ const AppLayout: React.FC = () => {
       case "transfer":
         return <Transfer />;
       case "ickb":
-        // Keyed by signer: its held preview and typed amount belong to one account.
+        // Keyed by signer: its preview and typed amount belong to one account.
         return <Ickb key={identityKey(signer)} />;
     }
   };
@@ -202,7 +200,6 @@ const AppLayout: React.FC = () => {
         <div className="mx-4 py-2 flex justify-between items-center">
           <img src="./svg/plain-icon.svg" alt="logo" className="w-10 h-10" />
           <div className="flex items-center gap-2">
-            {/* Phones hide the nav behind this button: it carries the dot while the menu is closed. */}
             <span className="relative flex">
               <Menu
                 className="w-8 h-8 cursor-pointer"

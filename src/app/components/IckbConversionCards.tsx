@@ -5,7 +5,6 @@ import { ageOf, directionUnits, formatTime, readyIn } from "@/cores/ickb";
 import { IckbDirection } from "./IckbUnit";
 import { figureText } from "@/cores/ickbFigures";
 
-/** Both cards' top line. A size down under 390px, so ages wrap alike across a list's cards. */
 function ConversionTopLine({
   direction,
   status,
@@ -27,24 +26,20 @@ function ConversionTopLine({
   );
 }
 
-/** A conversion in "2 Collect", at full emphasis with its live state. */
 export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
   const { txHash, direction, amount, collectable, progress } = position;
-  // Purple while all of it is on its way, emerald once all of it can be collected; partially
-  // collectable fades from one into the other, its text emerald as the part Collect takes.
   const badgeColor = {
     none: "bg-purple-900 text-purple-400",
     some: "bg-linear-to-r from-purple-900 to-emerald-900 text-emerald-400",
     all: "bg-emerald-900 text-emerald-400",
   }[collectable];
-  // Ready goes once all of it is collectable. The bar stays, full in the Collectable colour, so
-  // every card keeps one shape: the SDK counts a collectable part as done.
+  // The bar stays: the SDK counts a collectable part as done.
   const ready = position.collectable === "all" ? undefined : position;
 
   return (
-    // The Dashboard tiles' fill; hover rings rather than lightens it, so dim text keeps contrast.
+    // Hover rings rather than lightens, so dim text keeps contrast.
     <a
       href={`${index}/transaction/${txHash}`}
       target="_blank"
@@ -79,7 +74,6 @@ export function IckbOngoingCard({ position }: { position: ickb.Position }) {
   );
 }
 
-/** A conversion in "3 Completed": quieter, keeping only what identifies it. */
 export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
   const { t, i18n } = useTranslation();
   const { index } = useGetExplorerLink();
@@ -91,8 +85,7 @@ export function IckbCompletedCard({ entry }: { entry: ickb.HistoryEntry }) {
       rel="noopener noreferrer"
       className="block bg-gray-800/50 rounded-lg px-3 py-2 transition-shadow hover:ring-1 hover:ring-white/20"
     >
-      {/* The request's time, not the completion's, which the history does not carry: labelled
-          so, as under "Completed" a bare "11h ago" would read as when it completed. */}
+      {/* The request's time, labelled: the history carries no completion time. */}
       <ConversionTopLine
         direction={direction}
         status={t("ickbHistoryOrders.requestedAgo", { age: ageOf(createdAt, i18n.language) })}

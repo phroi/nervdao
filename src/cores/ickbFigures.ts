@@ -1,16 +1,10 @@
 import { ccc } from "@ckb-ccc/connector-react";
 import { groupDigits } from "@/utils/stringUtils";
 
-/*
- * The iCKB page's figures, as the iCKB DApp's (interface/src/shared/figures.ts): thousands
- * grouped and two decimals, in one format for every language, so a figure and the amount field
- * group alike. NervDAO's own pages keep formatBalance.
- */
+// One format for every language, so a figure and the amount field group alike.
 
-/**
- * CCC's exact decimal string, typed for Intl, which formats a numeric string as written rather
- * than through a double that cannot hold eight decimals of a large amount.
- */
+// Intl formats a numeric string as written, not through a double that cannot hold eight decimals
+// of a large amount.
 function exactDecimal(shannons: bigint): `${number}` {
   return ccc.fixedPointToString(shannons) as `${number}`;
 }
@@ -21,10 +15,7 @@ const balanceFormat = new Intl.NumberFormat("en-US", {
   roundingMode: "trunc",
 });
 
-/**
- * A balance or a held amount: two decimals, thousands grouped, rounded toward zero, so a figure
- * the user types back never exceeds what is held.
- */
+/** Rounded toward zero, so a figure the user types back never exceeds what is held. */
 export function figureText(shannons: bigint): string {
   return balanceFormat.format(exactDecimal(shannons));
 }
@@ -34,17 +25,15 @@ const estimateFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
-/** An estimate: two decimals, thousands grouped, rounded half up (the default): no lower bound. */
+/** An estimate, so rounded half up. */
 export function twoDecimals(shannons: bigint): string {
   return estimateFormat.format(exactDecimal(shannons));
 }
 
-/** An exact amount, every decimal kept, its whole part grouped. */
 export function exactText(shannons: bigint): string {
   return groupDigits(ccc.fixedPointToString(shannons));
 }
 
-/** Where the caret lands in `shown` after `count` of its non-separator characters. */
 export function caretAfter(shown: string, count: number): number {
   let seen = 0;
   for (let index = 0; index < shown.length; index += 1) {

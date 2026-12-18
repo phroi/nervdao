@@ -5,18 +5,11 @@ import { Trans, useTranslation } from "react-i18next";
 import { directionUnits } from "@/cores/ickb";
 import { IckbUnit } from "./IckbUnit";
 
-// The plot's coordinate box; the SVG stretches it to the card's width, its stroke unscaled.
 const W = 400;
 const H = 120;
 
 const unitLook = "font-play text-lg font-bold text-white";
 
-/**
- * The typed amount's worth in the other asset from genesis to now, the header's APY as a trend:
- * the SDK's modelled curve (`worthCurve`, within 0.04% on mainnet), scaled as the iCKB DApp's
- * chart. Its title and marks are compact, so the end value gives the magnitude "You'll receive"
- * states exactly.
- */
 export function IckbRateChart({
   direction,
   amount,
@@ -31,8 +24,8 @@ export function IckbRateChart({
   const [inUnit, outUnit] = directionUnits[direction];
   const chain = client.addressPrefix === "ckb" ? "mainnet" : "testnet";
 
-  // At least 1, so an empty field shows 1. The field's 11-digit cap keeps it far below a cell's
-  // u64 of shannons, so the marks stay real figures.
+  // The field's 11-digit cap keeps this far below a cell's u64 of shannons, so the marks stay
+  // real figures.
   const scale = Number(ccc.fixedPointToString(ccc.numMax(amount, ccc.One)));
 
   const view = useMemo(() => {
@@ -45,9 +38,8 @@ export function IckbRateChart({
     const px = (x: number) => ((x - minX) / (maxX - minX)) * W;
     const py = (y: number) => H - ((y - minY) / (maxY - minY)) * H;
     const line = samples.map((s) => `${px(s.x)},${py(s.y)}`).join(" ");
-    // The marks share one number of decimals, so right-aligned they line up digit by digit.
-    // Three significant digits as the DApp; four in zh, which groups by 万 and so prints
-    // 1,000 to 9,999 without a suffix: three would show 2345 as a plain, silently rounded 2350.
+    // Four in zh, which groups by 万 and prints 1,000 to 9,999 without a suffix: three would show
+    // 2345 as a plain, silently rounded 2350.
     const compact = new Intl.NumberFormat(i18n.language, {
       notation: "compact",
       maximumSignificantDigits: i18n.language === "zh" ? 4 : 3,
@@ -87,7 +79,7 @@ export function IckbRateChart({
         </span>
       </figcaption>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
-        {/* The plot stretches; its marks and dot are HTML, so text and the dot never stretch. */}
+        {/* The marks and dot are HTML, so they don't stretch with the plot. */}
         <div className="relative h-28">
           <svg
             viewBox={`0 0 ${W} ${H}`}

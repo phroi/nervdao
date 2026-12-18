@@ -10,7 +10,6 @@ import { IckbStep } from "./IckbStep";
 import { IckbUnit } from "./IckbUnit";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
-/** "2 Collect": `preview` is the collection's build (IckbForm) and `state` its read. */
 const IckbActiveOrders: React.FC<{
     state: ickb.State;
     preview: ReturnType<typeof useConversionPreview>;
@@ -19,15 +18,12 @@ const IckbActiveOrders: React.FC<{
     const convert = useConvert();
     const built = shown?.built;
     const collect = () => built?.ok && convert(built);
-    // A row without its figure: "..." only while the build is on its way, "-" with none coming.
     const noFigure = shown ? "-" : "...";
     const buttonText = locked ? (
-        // As Request's reads, so a phone shows the wait where the action started.
         <ButtonLoadingContent>{t(lockedLabel)}</ButtonLoadingContent>
     ) : (
         failureLabel(t, shown, "ckb-to-ickb") ?? t("ickbActiveOrders.collect")
     );
-    // The heading's info: each badge state under the badge's own label, so the two agree.
     const title = t("ickbOrderInfo.title");
     const info = IckbOrderInfo({
         title,
@@ -54,12 +50,8 @@ const IckbActiveOrders: React.FC<{
                     <p className="text-gray-400">{t("ickbActiveOrders.noActiveOrders")}</p>
                 </div>
             }
-            {/* One row per asset, so two figures never read as one, both always there so the
-                button never moves. */}
             <p className="pt-4 pb-3 text-center">
                 <span className="block text-gray-400">{t("ickbOrderItem.all")}</span>
-                {/* It cannot wrap, so a size down under 390px, where two seven-digit amounts
-                    would overflow the card. */}
                 <span className="inline-grid grid-cols-[auto_auto] items-baseline gap-x-3 text-3xl max-[389px]:text-2xl font-bold font-play tabular-nums">
                     {([["CKB", state.ckbCollectable], ["iCKB", state.ickbCollectable]] as const).map(([unit, amount]) => {
                         const dim = amount === ccc.Zero ? "text-gray-500" : "";
@@ -79,9 +71,6 @@ const IckbActiveOrders: React.FC<{
             >
                 {buttonText}
             </button>
-            {/* Under the button, as Request's: a collection pays no conversion fee, only this one.
-                Always there, so the card never jumps; sm:px-2 matches the Request card's p-6
-                columns. */}
             <div className="mt-4 space-y-2 sm:px-2">
                 <div className="flex justify-between">
                     <span>{t("ickbTxInfo.networkFee")}</span>

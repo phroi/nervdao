@@ -5,18 +5,13 @@ import { Tooltip, type PlacesType } from "react-tooltip";
 import { tooltipLook } from "./tooltipLook";
 import { IckbModal } from "./IckbModal";
 
-/**
- * An info icon opening `info`: a tooltip from sm, clickable so a link in it can be followed, and
- * a modal on a phone. Both render in the body, so a heading the icon sits in neither styles
- * their text nor holds their blocks.
- */
+// Rendered in the body, so a heading the icon sits in neither styles nor holds them.
 export function InfoIcon({
   info,
   label,
   place,
 }: {
   info: React.JSX.Element;
-  /** The button's name, for the keyboard and screen readers. */
   label: string;
   place: PlacesType;
 }) {

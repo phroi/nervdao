@@ -1,11 +1,8 @@
 import React from "react";
 import { IckbStep } from "./IckbStep";
 
-// Each line of text is a bar inside a box of that text's line height, so the skeleton keeps the
-// real card's height; controls keep their own shells.
 const bar = "rounded bg-gray-700";
 
-/** Completed's rows, shaped as IckbCompletedCard, while the history's first read loads. */
 export function IckbCompletedRowsSkeleton() {
   return (
     <div className="grid gap-2 animate-pulse">
@@ -24,10 +21,6 @@ export function IckbCompletedRowsSkeleton() {
   );
 }
 
-/**
- * IckbForm's three cards while the page's state loads: the same shells and columns, so nothing
- * moves when it arrives. The headings are real, without their info; the rest pulses.
- */
 export function IckbFormSkeleton() {
   return (
     <>
@@ -41,7 +34,6 @@ export function IckbFormSkeleton() {
             <div className="mb-2 flex h-6 items-center justify-end">
               <div className={`h-4 w-36 ${bar}`} />
             </div>
-            {/* The amount field: its input's p-3 line and the 1px border on each side. */}
             <div className="h-[50px] rounded bg-white/5" />
             <div className="flex flex-col items-center pt-4 pb-3">
               <div className="flex h-6 items-center">
@@ -52,8 +44,6 @@ export function IckbFormSkeleton() {
               </div>
             </div>
             <div className="h-12 rounded-lg bg-gray-700" />
-            {/* The chart: its title, the unit under it below sm, the plot with its years, and two
-                lines of caption. */}
             <div className="mt-6 mb-4 flex flex-col sm:flex-row sm:justify-between">
               <div className="flex h-7 items-center">
                 <div className={`h-5 w-48 ${bar}`} />
@@ -82,7 +72,6 @@ export function IckbFormSkeleton() {
         <div className="bg-gray-900 rounded-lg p-4 flex flex-col">
           <IckbStep n={2} className="mb-4" />
           <div className="animate-pulse">
-            {/* The box that says nothing is converting, the commonest case. */}
             <div className="h-14 rounded-lg bg-gray-800" />
             <div className="flex flex-col items-center pt-4 pb-3">
               <div className="flex h-6 items-center">
