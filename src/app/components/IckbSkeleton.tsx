@@ -11,7 +11,7 @@ export function IckbCompletedRowsSkeleton() {
     <div className="grid gap-2 animate-pulse">
       {[0, 1, 2].map((i) => (
         <div key={i} className="rounded-lg bg-gray-800/50 px-3 py-2">
-          <div className="flex h-5 items-center justify-between">
+          <div className="flex h-5 max-[389px]:h-4 items-center justify-between">
             <div className={`h-3 w-28 ${bar}`} />
             <div className={`h-3 w-32 ${bar}`} />
           </div>
@@ -47,7 +47,7 @@ export function IckbFormSkeleton() {
               <div className="flex h-6 items-center">
                 <div className={`h-4 w-24 ${bar}`} />
               </div>
-              <div className="flex h-9 items-center">
+              <div className="flex h-9 max-[389px]:h-8 items-center">
                 <div className={`h-7 w-44 ${bar}`} />
               </div>
             </div>
@@ -62,7 +62,7 @@ export function IckbFormSkeleton() {
                 <div className={`h-5 w-16 ${bar}`} />
               </div>
             </div>
-            <div className="h-36 rounded bg-white/5" />
+            <div className="h-[140px] sm:h-36 rounded bg-white/5" />
             <div className="mt-2 space-y-2 py-1">
               <div className={`h-3 w-full ${bar}`} />
               <div className={`h-3 w-2/3 ${bar}`} />
@@ -88,10 +88,10 @@ export function IckbFormSkeleton() {
               <div className="flex h-6 items-center">
                 <div className={`h-4 w-24 ${bar}`} />
               </div>
-              <div className="flex h-9 items-center">
+              <div className="flex h-9 max-[389px]:h-8 items-center">
                 <div className={`h-7 w-44 ${bar}`} />
               </div>
-              <div className="flex h-9 items-center">
+              <div className="flex h-9 max-[389px]:h-8 items-center">
                 <div className={`h-7 w-36 ${bar}`} />
               </div>
             </div>
