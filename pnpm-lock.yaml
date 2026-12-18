@@ -11,9 +11,6 @@ importers:
       '@ckb-ccc/connector-react':
         specifier: 2.3.1
         version: 2.3.1(@types/react@19.3.3)(react-native-webrtc@124.0.8(react-native@0.87.1(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.3.1)))(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
-      '@ckb-ccc/core':
-        specifier: 1.24.0
-        version: 1.24.0(typescript@6.0.3)(zod@4.6.7)
       '@ickb/sdk':
         specifier: 9003.0.0
         version: 9003.0.0(@ckb-ccc/core@1.24.0(typescript@6.0.3)(zod@4.6.7))
