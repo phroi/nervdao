@@ -175,6 +175,7 @@ const en = {
   },
   ickbHistoryOrders: {
     none: "No completed conversions yet",
+    error: "Couldn't load your completed conversions. Retrying...",
     showMore: "Show more",
     info: "Conversions you've fully collected. Click one to see it in the explorer.",
     requestedAgo: "Requested: {{age}}",

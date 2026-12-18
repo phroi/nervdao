@@ -175,6 +175,7 @@ const zh = {
   },
   ickbHistoryOrders: {
     none: "暂无已完成的兑换",
+    error: "无法加载已完成的兑换，正在重试……",
     showMore: "显示更多",
     info: "您已全部领取的兑换。点击可在浏览器中查看。",
     requestedAgo: "申请：{{age}}",

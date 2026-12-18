@@ -89,7 +89,7 @@ const IckbHistoryOrders: React.FC<{ state: ickb.State }> = ({ state }) => {
                     </button>
                 ) : undefined}</>
                 : <div className="flex flex-grow items-center justify-center bg-gray-800 rounded-lg p-4">
-                    <p className="text-gray-400">{t(isError ? "ickbForm.stateError" : "ickbHistoryOrders.none")}</p>
+                    <p className="text-gray-400">{t(isError ? "ickbHistoryOrders.error" : "ickbHistoryOrders.none")}</p>
                 </div>}
         </div>
     )
