@@ -143,7 +143,7 @@ const zh = {
   },
   ickbForm: {
     stateError: "无法加载您的余额，正在重试……",
-    availableInfo: "申请时也可直接使用已兑换的资金，无需先领取。",
+    availableInfo: "申请时两者都可使用，无需先领取。",
     inWallet: "钱包中",
     inWalletCkbInfo: "包含您 iCKB 单元中持有的 CKB",
   },
