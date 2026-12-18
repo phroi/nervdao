@@ -195,7 +195,7 @@ export function failureLabel(
   switch (built.reason) {
     case "amount-too-small":
       return t("ickbTxInfo.amountTooSmall", {
-        minimum: exactText(built.minimum),
+        minimum: exactText(roundToTwoDigits(built.minimum, true)),
         unit: directionUnits[direction][0],
       });
     case "insufficient-ckb":
@@ -206,12 +206,12 @@ export function failureLabel(
       // iCKB Max is exactly the bound the SDK checks, so it names the bound, rounded down so
       // it still holds.
       return t("ickbTxInfo.exceedsOneTransaction", {
-        max: exactText(roundDownToTwoDigits(shown.state.ickbConvertible)),
+        max: exactText(roundToTwoDigits(shown.state.ickbConvertible, false)),
       });
     case "exceeds-buy-limit": {
       // Max stops at the buy limit and always builds, so it names the bound. At zero, the
       // wallet's own buys still filling take the whole limit, and only their fills free it.
-      const max = roundDownToTwoDigits(shown.state.ckbConvertible);
+      const max = roundToTwoDigits(shown.state.ckbConvertible, false);
       return max > BigInt(0)
         ? t("ickbTxInfo.exceedsBuyLimit", { max: exactText(max) })
         : t("ickbTxInfo.waitForOwnBuys");
@@ -228,9 +228,9 @@ export function failureLabel(
   }
 }
 
-/** Rounds down to two significant digits, so Max reads as a round figure and still holds. */
-function roundDownToTwoDigits(amount: bigint): bigint {
+/** Two significant digits, a minimum rounded up and a Max down, so the figure reads round and holds. */
+function roundToTwoDigits(amount: bigint, up: boolean): bigint {
   // BigInt(10), not a literal: the ES2017 target has none.
   const unit = BigInt(10) ** BigInt(Math.max(amount.toString().length - 2, 0));
-  return (amount / unit) * unit;
+  return ((amount + (up ? unit - BigInt(1) : BigInt(0))) / unit) * unit;
 }
