@@ -3,9 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ickbStateOptions, refreshIckb, useSend } from "@/cores/ickb";
+import { refreshIckb } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { groupDigits, sanitizeNumericInput } from "@/utils/stringUtils";
 import { clearCacheOnUnknownInput, formatError } from "@/utils/errorUtils";
@@ -26,13 +25,11 @@ const Transfer: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState(false);
-  // iCKB is a plain xUDT (the SDK's "Use iCKB as a token"); its balance is the app's iCKB state,
-  // read only while iCKB is chosen and no conversion sends (cores/ickb).
+  // iCKB is a plain xUDT (the SDK's "Use iCKB as a token"): the SDK supplies only its type
+  // script, ickb.UDT, and CCC reads and sends its cells as any xUDT's.
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
-  const { busy } = useSend();
-  const { data: ickbState } = useQuery({ ...ickbStateOptions(signer), enabled: unit === "iCKB" && !busy });
-  const ickbNative = ickbState?.ickbNative;
-  const ickbAvailable = ickbNative !== undefined ? ccc.fixedPointToString(ickbNative) : "-";
+  const [ickbBalance, setIckbBalance] = useState<ccc.Num>();
+  const ickbAvailable = ickbBalance !== undefined ? ccc.fixedPointToString(ickbBalance) : "-";
 
   const refreshBalance = useCallback(async () => {
     if (!signer) return;
@@ -42,6 +39,25 @@ const Transfer: React.FC = () => {
   useEffect(() => {
     refreshBalance().catch(() => setBalance("-"));
   }, [refreshBalance]);
+
+  const refreshIckbBalance = useCallback(async () => {
+    if (!signer) return;
+    // The search completeInputsByUdt makes, so MAX is exactly what a send can spend. The length
+    // range makes the type match exact; the filter alone matches a prefix.
+    const size = ickb.UDT.occupiedSize;
+    let sum = ccc.Zero;
+    for await (const { outputData } of signer.findCells(
+      { script: ickb.UDT, scriptLenRange: [size, size + 1], outputDataLenRange: [16, 0xffffffff] },
+      true,
+    )) {
+      sum += ccc.udtBalanceFrom(outputData);
+    }
+    setIckbBalance(sum);
+  }, [signer]);
+
+  useEffect(() => {
+    if (unit === "iCKB") refreshIckbBalance().catch(() => setIckbBalance(undefined));
+  }, [refreshIckbBalance, unit]);
 
   const getRecipient = useCallback(async () => {
     if (!address.trim()) {
@@ -162,7 +178,7 @@ const Transfer: React.FC = () => {
     const value = sanitizeNumericInput(event.target.value);
     if (unit === "iCKB") {
       // The fee is paid in CKB, so all of the iCKB can go.
-      setAmountError(ickbNative !== undefined && ccc.fixedPointFrom(value) > ickbNative ? t("ickbTxInfo.insufficientIckb") : "");
+      setAmountError(ickbBalance !== undefined && ccc.fixedPointFrom(value) > ickbBalance ? t("ickbTxInfo.insufficientIckb") : "");
     } else if (balance !== "-" && Number(value) >= Number(balance)) {
       setAmountError(t("transferForm.insufficientBalanceWithFee"));
     } else {
@@ -226,6 +242,7 @@ const Transfer: React.FC = () => {
       setTransactionFee("-");
       setShowMaxBalanceHint(false);
       await refreshBalance();
+      if (unit === "iCKB") await refreshIckbBalance();
     } catch (error) {
       showNotification("error", formatError(error));
     } finally {
