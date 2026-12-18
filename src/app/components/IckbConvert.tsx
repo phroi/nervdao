@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
-import { Info, Wallet } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { Tooltip } from "react-tooltip";
-import { tooltipLook } from "./tooltipLook";
+import { amountsTooltipLook } from "./tooltipLook";
+import { TooltipIcon } from "./TooltipIcon";
 import { useTranslation } from "react-i18next";
 import { groupDigits, sanitizeNumericInput } from "@/utils/stringUtils";
 import { caretAfter, exactText, figureText, twoDecimals } from "@/cores/ickbFigures";
@@ -50,6 +51,9 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
   const built = shown?.built;
   // A Request has an amount, so its build is a conversion, never a collection.
   const conversion = built?.ok && built.conversionKind !== "collect-only" ? built : undefined;
+  // A row without its figure: "..." only while this amount's build is on its way, as Collect's,
+  // "-" with none coming.
+  const noFigure = amount === ccc.Zero || shown ? "-" : "...";
 
   const isCkb = direction === "ckb-to-ickb";
   const [inUnit, outUnit] = directionUnits[direction];
@@ -135,14 +139,8 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
         <span className="whitespace-nowrap tabular-nums">
           {figureText(floorCents(native) + floorCents(collectable))} <IckbUnit unit={inUnit} />
         </span>
-        <Info size={16} className="cursor-pointer text-gray-400" data-tooltip-id="available-tooltip" />
-        <Tooltip
-          id="available-tooltip"
-          place="bottom-end"
-          {...tooltipLook}
-          className="max-sm:[&>.react-tooltip-content-wrapper]:px-3!"
-          style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
-        >
+        <TooltipIcon id="available-tooltip" label={t("ickbForm.availableInfo")} />
+        <Tooltip id="available-tooltip" place="bottom-end" {...amountsTooltipLook}>
           {/* The two amounts end on one edge; the sentences wrap within max-w-xs. */}
           <div className="grid max-w-xs grid-cols-[auto_auto] gap-x-4 gap-y-1 text-sm sm:text-base tabular-nums text-white">
             <span>{t("ickbForm.inWallet")}</span>
@@ -217,7 +215,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           {conversion ? (
             <span title={formatTime(conversion.readyAt)}>{readyIn(conversion.readyAt, i18n.language) ?? t("ickbOrderItem.anyMoment")}</span>
           ) : (
-            <span>...</span>
+            <span>{noFigure}</span>
           )}
         </div>
         <div className="flex justify-between">
@@ -225,27 +223,18 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
           {conversion ? (
             <span>{t(`ickbTxInfo.via-${conversion.conversionKind}`)}</span>
           ) : (
-            <span>...</span>
+            <span>{noFigure}</span>
           )}
         </div>
-        {/* Every row is always there, "..." until this amount's build exists, so the card never
-            jumps. Fee is exact, since two decimals would hide the network part; its tooltip
-            splits it and adds the cell space, no row since it comes back when collected. */}
+        {/* Every row is always there, so the card never jumps. Fee is exact, since two decimals
+            would hide the network part; its tooltip splits it and adds the cell space, no row
+            since it comes back when collected. */}
         <div className="flex justify-between">
-          <span className="flex items-center">
+          <span className="flex items-center gap-1">
             {t("ickbTxInfo.fee")}
-            <Info size={16} className="ml-1 cursor-pointer" data-tooltip-id="fee-tooltip" />
+            <TooltipIcon id="fee-tooltip" label={t("ickbTxInfo.fee")} />
           </span>
-          <Tooltip
-            id="fee-tooltip"
-            place="bottom-start"
-            {...tooltipLook}
-            // react-tooltip 6 pads its content wrapper, not the tooltip, and its CSS is unlayered,
-            // so the phone padding targets the wrapper and needs the important mark.
-            className="max-sm:[&>.react-tooltip-content-wrapper]:px-3!"
-            // Capped at the screen, for long amounts on a phone.
-            style={{ ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" }}
-          >
+          <Tooltip id="fee-tooltip" place="bottom-start" {...amountsTooltipLook}>
             {/* The cell-space note takes a third column from sm, so the amounts end on one edge;
                 on a phone it goes under its amount. */}
             <div className="grid grid-cols-[auto_auto] sm:grid-cols-[auto_auto_auto] gap-x-2 sm:gap-x-4 gap-y-1 text-sm sm:text-base tabular-nums whitespace-nowrap">
@@ -258,7 +247,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
                   {i > 0 && <span className="hidden sm:block" />}
                   <span>{t(`ickbTxInfo.${label}`)}</span>
                   <span className="text-right">
-                    {value === undefined ? "..." : `${exactText(value)} CKB`}
+                    {value === undefined ? noFigure : `${exactText(value)} CKB`}
                   </span>
                 </React.Fragment>
               ))}
@@ -270,7 +259,7 @@ const IckbConvert: React.FC<{ state: ickb.State }> = ({ state: live }) => {
             </div>
           </Tooltip>
           <span className="whitespace-nowrap tabular-nums">
-            {conversion ? `${exactText(conversion.conversionFee + conversion.networkFee)} CKB` : "..."}
+            {conversion ? `${exactText(conversion.conversionFee + conversion.networkFee)} CKB` : noFigure}
           </span>
         </div>
       </div>

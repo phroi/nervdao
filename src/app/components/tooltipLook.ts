@@ -14,3 +14,13 @@ export const tooltipLook = {
     zIndex: 10,
   },
 } as const;
+
+/** The look of a tooltip of amounts, which a phone must fit whole. */
+export const amountsTooltipLook = {
+  ...tooltipLook,
+  // react-tooltip 6 pads its content wrapper, not the tooltip, and its CSS is unlayered, so the
+  // phone padding targets the wrapper and needs the important mark.
+  className: "max-sm:[&>.react-tooltip-content-wrapper]:px-3!",
+  // Capped at the screen, for long amounts on a phone.
+  style: { ...tooltipLook.style, maxWidth: "calc(100vw - 16px)" },
+} as const;
