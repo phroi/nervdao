@@ -13,12 +13,14 @@ import { exactText } from "@/cores/ickbFigures";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { truncateString } from "@/utils/stringUtils";
 
-// The SDK's watch has no timeout of its own; breaking its loop cancels it.
-const WATCH_LIMIT_MS = 10 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
 
 type Built = Extract<ickb.ConversionTransactionResult, { ok: true }>;
 
-/** True once committed or still pending at the watch limit; false keeps the amount for a retry. */
+/**
+ * True once committed; false keeps the amount for a retry.
+ * Watched to the end: breaking out would skip the SDK's cache cleanup on a later rejection.
+ */
 export function useConvert() {
   const signer = ccc.useSigner();
   const { t } = useTranslation();
@@ -63,10 +65,10 @@ export function useConvert() {
             console.warn("iCKB transaction retrying:", step.cause);
           }
           progress(hash);
-          if (Date.now() - sentAt >= WATCH_LIMIT_MS) {
-            showNotification("warning", withTx("ickbTx.stillPending", hash));
-            wentThrough = true;
-            break;
+          // The SDK steps every 10 s; past the first minute, holding each step a minute sets the
+          // pace, since the SDK then waits only what is left of its 10 s.
+          if (Date.now() - sentAt >= MINUTE_MS) {
+            await ccc.sleep(MINUTE_MS);
           }
         } else if (step.reason === "inputs-pending") {
           // Nothing was signed, but the build is dead: refreshIckb below rebuilds it.

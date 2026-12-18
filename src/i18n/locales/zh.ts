@@ -249,7 +249,6 @@ const zh = {
     expired: "签名超时，交易未发送。请核对最新数额后重试。",
     rejected: "交易 <tx>{{hash}}</tx> 被拒绝。",
     unexpectedError: "出现错误，交易未发送。请稍后重试。",
-    stillPending: "交易 <tx>{{hash}}</tx> 仍在确认中，请在浏览器中查看。",
   },
   notifications: {
     invalidRedeem: "未知错误，无效的赎回",

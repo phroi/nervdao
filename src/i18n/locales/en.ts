@@ -249,7 +249,6 @@ const en = {
     expired: "Signing took too long. No transaction was sent. Check the new figures and try again.",
     rejected: "Transaction <tx>{{hash}}</tx> rejected.",
     unexpectedError: "Something went wrong. No transaction was sent. Try again later.",
-    stillPending: "Transaction <tx>{{hash}}</tx> still confirming. Check it on the explorer.",
   },
   notifications: {
     invalidRedeem: "Unknown error, invalid redeem",
