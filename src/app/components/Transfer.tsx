@@ -25,8 +25,10 @@ const Transfer: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [showMaxBalanceHint, setShowMaxBalanceHint] = useState(false);
-  // iCKB is a plain xUDT (the SDK's "Use iCKB as a token"): the SDK supplies only its type
-  // script, ickb.UDT, and CCC reads and sends its cells as any xUDT's.
+  // iCKB is a plain xUDT: the SDK supplies only its type script, ickb.UDT, and CCC reads and
+  // sends its cells as any xUDT's. Kept to that on purpose, as an example for apps that hold or
+  // send iCKB without converting it:
+  // https://github.com/ickb/stack/tree/master/sdk#use-ickb-as-a-token
   const [unit, setUnit] = useState<"CKB" | "iCKB">("CKB");
   const [ickbBalance, setIckbBalance] = useState<ccc.Num>();
   const ickbAvailable = ickbBalance !== undefined ? ccc.fixedPointToString(ickbBalance) : "-";
