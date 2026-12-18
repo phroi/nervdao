@@ -17,7 +17,9 @@ const DashboardProfile: React.FC<{
   const { t } = useTranslation();
   const [balance, setBalance] = useState<string>("");
   const [address, setAddress] = useState<string>("");
-  // Watches the state AppLayout reads without fetching, which would read again on each visit.
+  // The DAO APY comes from the iCKB state, as beside the iCKB title, so both show one number:
+  // iCKB earns exactly the DAO compensation, and a 7-day average here would differ in the
+  // second decimal. Watched without fetching: AppLayout reads it, a visit would read again.
   const { data: ickbState } = useQuery({ ...ickbStateOptions(ccc.useSigner()), enabled: false });
   const apy = ickbState ? `~${ickbState.apyPercent.toFixed(2)}%` : "-";
   const [isLoadingBalance, setIsLoadingBalance] = useState(true);
