@@ -23,8 +23,7 @@
     "react-dom": "^19.2.8",
     "react-i18next": "^18.0.3",
     "react-tooltip": "^6.0.8",
-    "styled-components": "^6.5.2",
-    "tailwindcss-pseudo-elements": "^2.0.0"
+    "styled-components": "^6.5.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

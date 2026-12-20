@@ -3,7 +3,7 @@
 import { ccc } from "@ckb-ccc/connector-react";
 import { ickb } from "@ickb/sdk";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useNotification } from "@/context/NotificationProvider";
 import { directionUnits, readMoment, refreshIckb, setSend, startSend, useSend } from "@/cores/ickb";
 import type { TFunction } from "i18next";
@@ -11,7 +11,6 @@ import { ButtonLoadingContent } from "@/app/components/ButtonLoadingContent";
 import { formatError } from "@/utils/errorUtils";
 import { exactText } from "@/cores/ickbFigures";
 import { useGetExplorerLink } from "@/hooks/Explorer";
-import { truncateString } from "@/utils/stringUtils";
 
 const MINUTE_MS = 60 * 1000;
 
@@ -25,14 +24,7 @@ export function useConvert() {
   const signer = ccc.useSigner();
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
-  const { explorerTransaction } = useGetExplorerLink();
-  const withTx = (key: string, hash: string) => (
-    <Trans
-      i18nKey={key}
-      values={{ hash: truncateString(hash, 6, 4) }}
-      components={{ tx: explorerTransaction(hash) }}
-    />
-  );
+  const { withTx } = useGetExplorerLink();
 
   return async (built: Built) => {
     if (!signer) {

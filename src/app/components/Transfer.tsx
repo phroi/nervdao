@@ -8,6 +8,7 @@ import { refreshIckb } from "@/cores/ickb";
 import { useNotification } from "@/context/NotificationProvider";
 import { groupDigits, sanitizeNumericInput } from "@/utils/stringUtils";
 import { clearCacheOnUnknownInput, formatError } from "@/utils/errorUtils";
+import { useGetExplorerLink } from "@/hooks/Explorer";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
 const Transfer: React.FC = () => {
@@ -15,6 +16,7 @@ const Transfer: React.FC = () => {
   const { client } = ccc.useCcc();
   const { t } = useTranslation();
   const { showNotification, removeNotification } = useNotification();
+  const { withTx } = useGetExplorerLink();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [balance, setBalance] = useState("-");
@@ -35,32 +37,51 @@ const Transfer: React.FC = () => {
   const unitNow = useRef(unit);
   unitNow.current = unit;
 
+  // The wallet connected now and the newest balance read: a read that finishes after a wallet
+  // switch, or after a newer read started, must not replace the balance shown. A send that
+  // confirms after a switch skips its read, so it cannot outdate the new wallet's read.
+  const signerNow = useRef(signer);
+  signerNow.current = signer;
+  const lastRead = useRef(0);
+  const lastIckbRead = useRef(0);
+
   const refreshBalance = useCallback(async () => {
-    if (!signer) return;
-    setBalance(ccc.fixedPointToString(await signer.getBalance()));
+    if (!signer || signerNow.current !== signer) return;
+    const read = ++lastRead.current;
+    const next = await signer
+      .getBalance()
+      .then((balance) => ccc.fixedPointToString(balance), () => "-");
+    if (signerNow.current === signer && lastRead.current === read) setBalance(next);
   }, [signer]);
 
   useEffect(() => {
-    refreshBalance().catch(() => setBalance("-"));
+    void refreshBalance();
   }, [refreshBalance]);
 
   const refreshIckbBalance = useCallback(async () => {
-    if (!signer) return;
-    // completeInputsByUdt's search, so MAX is exactly what a send can spend. The length range makes
-    // the type match exact; the filter alone matches a prefix.
-    const size = ickb.UDT.occupiedSize;
-    let sum = ccc.Zero;
-    for await (const { outputData } of signer.findCells(
-      { script: ickb.UDT, scriptLenRange: [size, size + 1], outputDataLenRange: [16, 0xffffffff] },
-      true,
-    )) {
-      sum += ccc.udtBalanceFrom(outputData);
+    if (!signer || signerNow.current !== signer) return;
+    const read = ++lastIckbRead.current;
+    let next: ccc.Num | undefined;
+    try {
+      // completeInputsByUdt's search, so MAX is exactly what a send can spend. The length range
+      // makes the type match exact; the filter alone matches a prefix.
+      const size = ickb.UDT.occupiedSize;
+      let sum = ccc.Zero;
+      for await (const { outputData } of signer.findCells(
+        { script: ickb.UDT, scriptLenRange: [size, size + 1], outputDataLenRange: [16, 0xffffffff] },
+        true,
+      )) {
+        sum += ccc.udtBalanceFrom(outputData);
+      }
+      next = sum;
+    } catch {
+      next = undefined;
     }
-    setIckbBalance(sum);
+    if (signerNow.current === signer && lastIckbRead.current === read) setIckbBalance(next);
   }, [signer]);
 
   useEffect(() => {
-    if (unit === "iCKB") refreshIckbBalance().catch(() => setIckbBalance(undefined));
+    if (unit === "iCKB") void refreshIckbBalance();
   }, [refreshIckbBalance, unit]);
 
   const getRecipient = useCallback(async () => {
@@ -181,7 +202,7 @@ const Transfer: React.FC = () => {
     if (unit === "iCKB") {
       // The fee is paid in CKB, so all of the iCKB can go.
       setAmountError(ickbBalance !== undefined && ccc.fixedPointFrom(value) > ickbBalance ? t("ickbTxInfo.insufficientIckb") : "");
-    } else if (balance !== "-" && Number(value) >= Number(balance)) {
+    } else if (balance !== "-" && ccc.fixedPointFrom(value) >= ccc.fixedPointFrom(balance)) {
       setAmountError(t("transferForm.insufficientBalanceWithFee"));
     } else {
       setAmountError("");
@@ -191,7 +212,9 @@ const Transfer: React.FC = () => {
   };
 
   const handleMax = async () => {
-    if (!signer) return;
+    // The end of a send clears the amount, so the amount stays fixed until then rather than lose
+    // a draft typed meanwhile.
+    if (!signer || isSubmitting) return;
     if (unit === "iCKB") {
       if (ickbAvailable !== "-") setAmount(ickbAvailable);
       setAmountError("");
@@ -226,28 +249,37 @@ const Transfer: React.FC = () => {
 
     setIsSubmitting(true);
     let progressId: string | undefined;
+    let txHash: string | undefined;
     try {
       const tx = await buildTransaction();
-      const txHash = await signer
+      txHash = await signer
         .sendTransaction(tx)
         .catch(clearCacheOnUnknownInput(signer.client));
       progressId = showNotification(
         "progress",
-        t("notifications.pendingTransaction"),
+        withTx("notifications.pendingTransaction", txHash),
       );
       setIsPending(true);
       await signer.client.waitTransaction(txHash);
-      showNotification(
-        "success",
-        t("transferForm.transferSuccess", { hash: txHash }),
-      );
+      showNotification("success", withTx("notifications.committed", txHash));
       setAmount("");
       setTransactionFee("-");
       setShowMaxBalanceHint(false);
-      await refreshBalance();
-      if (unit === "iCKB") await refreshIckbBalance();
+      // Not awaited: the transfer is already confirmed, so a failed or slow balance read must neither
+      // report it as failed nor keep the form in progress.
+      void refreshBalance();
+      if (unit === "iCKB") void refreshIckbBalance();
     } catch (error) {
-      showNotification("error", formatError(error));
+      // CCC stops waiting after a minute, while the sent transaction may still confirm. Clearing the
+      // amount keeps a retry, which would build on the first send's change and send twice, from
+      // being one click away.
+      if (txHash && error instanceof ccc.ErrorClientWaitTransactionTimeout) {
+        showNotification("warning", withTx("notifications.stillPending", txHash));
+        setAmount("");
+        setShowMaxBalanceHint(false);
+      } else {
+        showNotification("error", formatError(error));
+      }
     } finally {
       if (progressId) removeNotification(progressId);
       if (progressId) refreshIckb();
@@ -318,15 +350,16 @@ const Transfer: React.FC = () => {
         <div className="relative flex items-center">
           <input
             id="transfer-amount"
-            className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-20"
+            className="w-full text-left border-white/10 focus:border-cyan-500 bg-white/5 hover:bg-white/10 focus:bg-white/5 rounded text-base p-3 pr-20 disabled:opacity-50"
             type="text"
             inputMode="decimal"
+            disabled={isSubmitting}
             onChange={handleAmountChange}
             value={amount}
             placeholder={t("transferForm.enterAmount")}
           />
           <span
-            className="absolute right-0 p-3 flex items-center text-teal-500 cursor-pointer"
+            className={`absolute right-0 p-3 flex items-center text-teal-500 ${isSubmitting ? "opacity-50" : "cursor-pointer"}`}
             onClick={handleMax}
           >
             {t("common.max")}
