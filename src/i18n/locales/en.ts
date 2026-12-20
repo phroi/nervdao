@@ -235,7 +235,6 @@ const en = {
     previewLoading: "Preparing...",
   },
   ickbTx: {
-    pending: "Transaction <tx>{{hash}}</tx> sent. Waiting for confirmation...",
     abandoned: "Transaction <tx>{{hash}}</tx> wasn't accepted by the network in time. It may still confirm: check it before trying again.",
     confirmed: "Transaction <tx>{{hash}}</tx> confirmed. Converting.",
     collected: "Transaction <tx>{{hash}}</tx> confirmed. Collected.",

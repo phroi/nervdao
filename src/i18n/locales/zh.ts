@@ -235,7 +235,6 @@ const zh = {
     previewLoading: "准备中……",
   },
   ickbTx: {
-    pending: "交易 <tx>{{hash}}</tx> 已发送，等待确认……",
     abandoned: "交易 <tx>{{hash}}</tx> 未被网络及时接受，但仍可能确认，请先查看再重试。",
     confirmed: "交易 <tx>{{hash}}</tx> 已确认，兑换中。",
     collected: "交易 <tx>{{hash}}</tx> 已确认，领取成功。",

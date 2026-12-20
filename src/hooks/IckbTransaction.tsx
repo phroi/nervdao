@@ -34,7 +34,7 @@ export function useConvert() {
     let progressId: string | undefined;
     // Once only: every pending step reads the same, and showing each would flicker every 10 s.
     const progress = (hash: string) => {
-      progressId ??= showNotification("progress", withTx("ickbTx.pending", hash));
+      progressId ??= showNotification("progress", withTx("notifications.pendingTransaction", hash));
     };
     // The sent step comes once, before every pending one.
     let sentAt = 0;
