@@ -11,6 +11,28 @@ import { clearCacheOnUnknownInput, formatError } from "@/utils/errorUtils";
 import { useGetExplorerLink } from "@/hooks/Explorer";
 import { ButtonLoadingContent } from "./ButtonLoadingContent";
 
+// The deployed xUDT script, which every iCKB send runs, fails a transaction with more than 2,048
+// inputs of any lock or type:
+// https://github.com/nervosnetwork/ckb-production-scripts/blob/abdcb117/c/xudt_rce.c#L42
+const ICKB_MAX_INPUTS = 2048;
+
+// The iCKB cells a send spends, and so Max: the first 2,048 the indexer returns. The length range
+// makes the type match exact; the filter alone matches a prefix.
+async function findIckbCells(signer: ccc.Signer) {
+  const size = ickb.UDT.occupiedSize;
+  const cells: ccc.Cell[] = [];
+  let balance = ccc.Zero;
+  for await (const cell of signer.findCells(
+    { script: ickb.UDT, scriptLenRange: [size, size + 1], outputDataLenRange: [16, 0xffffffff] },
+    true,
+  )) {
+    cells.push(cell);
+    balance += ccc.udtBalanceFrom(cell.outputData);
+    if (cells.length === ICKB_MAX_INPUTS) break;
+  }
+  return { cells, balance };
+}
+
 const Transfer: React.FC = () => {
   const signer = ccc.useSigner();
   const { client } = ccc.useCcc();
@@ -63,17 +85,7 @@ const Transfer: React.FC = () => {
     const read = ++lastIckbRead.current;
     let next: ccc.Num | undefined;
     try {
-      // completeInputsByUdt's search, so MAX is exactly what a send can spend. The length range
-      // makes the type match exact; the filter alone matches a prefix.
-      const size = ickb.UDT.occupiedSize;
-      let sum = ccc.Zero;
-      for await (const { outputData } of signer.findCells(
-        { script: ickb.UDT, scriptLenRange: [size, size + 1], outputDataLenRange: [16, 0xffffffff] },
-        true,
-      )) {
-        sum += ccc.udtBalanceFrom(outputData);
-      }
-      next = sum;
+      next = (await findIckbCells(signer)).balance;
     } catch {
       next = undefined;
     }
@@ -100,12 +112,24 @@ const Transfer: React.FC = () => {
       if (value === ccc.Zero) {
         throw new Error(t("transferForm.amountRequired"));
       }
+      // Scanned again, since the cells may have changed since Max. Every scanned cell goes in, not
+      // only enough for the amount: the input count never depends on the order in which CCC
+      // completes inputs, while each send consolidates the iCKB cells, zero-amount ones included.
+      // The fee stays within the limit: each iCKB input carries its occupied capacity, about 146
+      // CKB with the default lock, while the send outputs only two iCKB cells, so completeFeeBy
+      // adds plain cells only when few iCKB cells go in.
+      const { cells, balance } = await findIckbCells(signer);
+      if (balance < value) {
+        throw new ccc.ErrorTransactionInsufficientCoin(value - balance, ickb.UDT);
+      }
       const tx = ccc.Transaction.default();
+      for (const cell of cells) {
+        tx.addInput(cell);
+      }
       // No capacity: CCC fills the occupied size, CKB the recipient receives with the iCKB.
       tx.addOutput({ lock: recipient.script, type: ickb.UDT }, ccc.numLeToBytes(value, 16));
       await tx.addCellDepsOfKnownScripts(signer.client, ccc.KnownScript.XUdt);
-      await tx.completeInputsByUdt(signer, ickb.UDT);
-      const change = (await tx.getInputsUdtBalance(signer.client, ickb.UDT)) - tx.getOutputsUdtBalance(ickb.UDT);
+      const change = balance - value;
       if (change > ccc.Zero) {
         const { script: lock } = await signer.getRecommendedAddressObj();
         tx.addOutput({ lock, type: ickb.UDT }, ccc.numLeToBytes(change, 16));
