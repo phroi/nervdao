@@ -59,21 +59,19 @@ const Transfer: React.FC = () => {
   const unitNow = useRef(unit);
   unitNow.current = unit;
 
-  // The wallet connected now and the newest balance read: a read that finishes after a wallet
-  // switch, or after a newer read started, must not replace the balance shown. A send that
-  // confirms after a switch skips its read, so it cannot outdate the new wallet's read.
-  const signerNow = useRef(signer);
-  signerNow.current = signer;
+  // The newest balance read of each unit: a read that finishes after a newer one started must not
+  // replace the balance shown. A wallet switch remounts the page (its key in AppLayout), so a late
+  // read of the old wallet lands on the discarded copy.
   const lastRead = useRef(0);
   const lastIckbRead = useRef(0);
 
   const refreshBalance = useCallback(async () => {
-    if (!signer || signerNow.current !== signer) return;
+    if (!signer) return;
     const read = ++lastRead.current;
     const next = await signer
       .getBalance()
       .then((balance) => ccc.fixedPointToString(balance), () => "-");
-    if (signerNow.current === signer && lastRead.current === read) setBalance(next);
+    if (lastRead.current === read) setBalance(next);
   }, [signer]);
 
   useEffect(() => {
@@ -81,7 +79,7 @@ const Transfer: React.FC = () => {
   }, [refreshBalance]);
 
   const refreshIckbBalance = useCallback(async () => {
-    if (!signer || signerNow.current !== signer) return;
+    if (!signer) return;
     const read = ++lastIckbRead.current;
     let next: ccc.Num | undefined;
     try {
@@ -89,7 +87,7 @@ const Transfer: React.FC = () => {
     } catch {
       next = undefined;
     }
-    if (signerNow.current === signer && lastIckbRead.current === read) setIckbBalance(next);
+    if (lastIckbRead.current === read) setIckbBalance(next);
   }, [signer]);
 
   useEffect(() => {
